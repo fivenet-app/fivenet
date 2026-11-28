@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"path"
 	"slices"
 	"strings"
 
@@ -12,6 +13,7 @@ import (
 	permissionsattributes "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/permissions/attributes"
 	pbsettings "github.com/fivenet-app/fivenet/v2026/gen/go/proto/services/settings"
 	"github.com/fivenet-app/fivenet/v2026/pkg/dbutils"
+	"github.com/fivenet-app/fivenet/v2026/pkg/filestore"
 	"github.com/fivenet-app/fivenet/v2026/pkg/grpc/errswrap"
 	grpc_audit "github.com/fivenet-app/fivenet/v2026/pkg/grpc/interceptors/audit"
 	"github.com/fivenet-app/fivenet/v2026/pkg/utils/protoutils"
@@ -156,6 +158,22 @@ func (s *Server) RenameJob(
 		return nil, errswrap.NewError(err, errorssettings.ErrFailedQuery)
 	}
 	defer tx.Rollback() //nolint:errcheck // Commit below makes this a no-op.
+	logoMove, err := planJobLogoMove(ctx, tx, req.GetSourceJob(), req.GetTargetJob())
+	if err != nil {
+		return nil, errswrap.NewError(err, errorssettings.ErrFailedQuery)
+	}
+	var movedLogo *filestore.Move
+	committed := false
+	defer func() {
+		if !committed && movedLogo != nil {
+			if err := movedLogo.Rollback(ctx); err != nil {
+				s.logger.Warn(
+					"failed to clean up copied job logo after rename rollback",
+					zap.Error(err),
+				)
+			}
+		}
+	}()
 
 	if err := renameJob(ctx, tx, req.GetSourceJob(), req.GetTargetJob()); err != nil {
 		if errors.Is(err, qrm.ErrNoRows) {
@@ -163,8 +181,29 @@ func (s *Server) RenameJob(
 		}
 		return nil, errswrap.NewError(err, errorssettings.ErrFailedQuery)
 	}
+	if logoMove != nil {
+		movedLogo, err = s.jobPropsFileHandler.MoveFileInTx(
+			ctx,
+			tx,
+			logoMove.fileID,
+			logoMove.sourcePath,
+			logoMove.destinationPath,
+		)
+		if err != nil {
+			return nil, errswrap.NewError(err, errorssettings.ErrFailedQuery)
+		}
+	}
 	if err := tx.Commit(); err != nil {
 		return nil, errswrap.NewError(err, errorssettings.ErrFailedQuery)
+	}
+	committed = true
+	if movedLogo != nil {
+		// The database now points at the copied destination object. A failed
+		// cleanup is non-fatal; keeping the source object is safer than making
+		// callers retry an already-committed job rename.
+		if err := movedLogo.Finalize(ctx); err != nil {
+			s.logger.Warn("failed to remove old job logo after rename", zap.Error(err))
+		}
 	}
 	grpc_audit.SetAction(ctx, audit.EventAction_EVENT_ACTION_UPDATED)
 
@@ -201,12 +240,88 @@ func (s *Server) RenameJob(
 	return &pbsettings.RenameJobResponse{}, nil
 }
 
+type jobLogoMovePlan struct {
+	fileID          int64
+	sourcePath      string
+	destinationPath string
+}
+
+// planJobLogoMove determines whether the source logo survives the target-wins
+// job-props merge. It also locks the props and file rows so the move is based
+// on a stable file identity for the duration of the rename transaction.
+func planJobLogoMove(
+	ctx context.Context,
+	tx *sql.Tx,
+	source, target string,
+) (*jobLogoMovePlan, error) {
+	tJobProps := table.FivenetJobProps
+	tFiles := table.FivenetFiles
+
+	sourceProps := struct {
+		LogoFileID *int64 `alias:"logo_file_id"`
+	}{}
+	err := tJobProps.
+		SELECT(tJobProps.LogoFileID.AS("logo_file_id")).
+		FROM(tJobProps).
+		WHERE(tJobProps.Job.EQ(mysql.String(source))).
+		LIMIT(1).
+		FOR(mysql.UPDATE()).
+		QueryContext(ctx, tx, &sourceProps)
+	if errors.Is(err, qrm.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	if sourceProps.LogoFileID == nil || *sourceProps.LogoFileID == 0 {
+		return nil, nil
+	}
+
+	// renameJob resolves duplicate job-scoped rows in favor of target. Do not
+	// touch the source logo when that source props row will be discarded.
+	targetProps := struct {
+		Job string `alias:"job"`
+	}{}
+	err = tJobProps.
+		SELECT(tJobProps.Job.AS("job")).
+		FROM(tJobProps).
+		WHERE(tJobProps.Job.EQ(mysql.String(target))).
+		LIMIT(1).
+		FOR(mysql.UPDATE()).
+		QueryContext(ctx, tx, &targetProps)
+	if err == nil {
+		return nil, nil
+	}
+	if !errors.Is(err, qrm.ErrNoRows) {
+		return nil, err
+	}
+
+	file := struct {
+		Path string `alias:"file_path"`
+	}{}
+	if err := tFiles.
+		SELECT(tFiles.FilePath.AS("file_path")).
+		FROM(tFiles).
+		WHERE(tFiles.ID.EQ(mysql.Int64(*sourceProps.LogoFileID))).
+		LIMIT(1).
+		FOR(mysql.UPDATE()).
+		QueryContext(ctx, tx, &file); err != nil {
+		return nil, err
+	}
+
+	return &jobLogoMovePlan{
+		fileID:          *sourceProps.LogoFileID,
+		sourcePath:      file.Path,
+		destinationPath: fmt.Sprintf("joblogos/%s%s", target, path.Ext(file.Path)),
+	}, nil
+}
+
 func renameJob(ctx context.Context, tx *sql.Tx, source, target string) error {
 	tJobs := table.FivenetJobs
 	tJobGrades := table.FivenetJobsGrades
 
 	job := struct {
-		Label sql.NullString `alias:"label"`
+		Label *string `alias:"label"`
 	}{}
 	if err := tJobs.SELECT(tJobs.Label).
 		FROM(tJobs).

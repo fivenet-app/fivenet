@@ -688,7 +688,7 @@ func (s *DispatchDB) acceptDispatchAssignment(
 	// Lock the dispatch row while taking a snapshot of its latest status.
 	dispatchTable := table.FivenetCentrumDispatches.AS("dispatch_for_update")
 	statusRow := struct {
-		Status sql.NullInt32 `alias:"status"`
+		Status *int32 `alias:"status"`
 	}{}
 	statusStmt := dispatchTable.
 		SELECT(mysql.RawInt(
@@ -704,10 +704,10 @@ func (s *DispatchDB) acceptDispatchAssignment(
 		return errswrap.NewError(err, errorscentrum.ErrFailedQuery)
 	}
 
-	if !statusRow.Status.Valid {
+	if statusRow.Status == nil {
 		return errorscentrum.ErrNotPartOfDispatch
 	}
-	currentStatus := centrumdispatches.StatusDispatch(statusRow.Status.Int32)
+	currentStatus := centrumdispatches.StatusDispatch(*statusRow.Status)
 	if centrumutils.IsStatusDispatchComplete(currentStatus) {
 		return errorscentrum.ErrDispatchAlreadyCompleted
 	}
