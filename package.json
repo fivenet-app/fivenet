@@ -31,7 +31,7 @@
         "@iconify-json/simple-icons": "1.2.104",
         "@internationalized/date": "3.12.4",
         "@nuxt/content": "3.17.0",
-        "@nuxt/fonts": "1.2.1",
+        "@nuxt/fonts": "1.2.2",
         "@nuxt/image": "2.2.1",
         "@nuxt/ui": "4.13.1",
         "@nuxtjs/robots": "7.1.0",
