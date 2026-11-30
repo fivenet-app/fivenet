@@ -35,12 +35,14 @@ export default defineComponent({
             // Checkbox input
             if (value.tag === 'input' && value.attrs?.type === 'checkbox') {
                 return h(UCheckbox, {
+                    as: 'span',
                     disabled: true,
                     modelValue: !!value.attrs.checked,
                     ui: {
-                        wrapper: '',
-                        container: '',
-                        base: 'h-5 w-5',
+                        root: 'content-checkbox-control !opacity-100 !inline-block',
+                        container: '!h-[1em] inline-flex',
+                        base: '!size-[1em]',
+                        icon: '!size-[0.875em]',
                     },
                 });
             }

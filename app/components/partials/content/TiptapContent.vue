@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 import type { Extensions, JSONContent } from '@tiptap/core';
-import { h, type ComputedRef, type Ref } from 'vue';
+import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
+import { UCheckbox } from '#components';
+import { h, type ComputedRef, type Ref, type VNodeChild } from 'vue';
 import MapBlockContentView from '~/components/partials/content/extensions/MapBlockContentView.vue';
 import { normalizeMapBlockAttrs } from '~/composables/tiptap/extensions/MapBlock';
 import PenaltyCalculatorContentView from '~/components/quickbuttons/penaltycalculator/PenaltyCalculatorContentView.vue';
@@ -35,6 +37,31 @@ const options = computed(() => ({
         penaltyCalculator: () => h(PenaltyCalculatorContentView),
         image: ({ node }: { node: { attrs: Record<string, unknown> } }) =>
             h(EnhancedImageView, { ...normalizeImageViewAttrs(node.attrs) }),
+        checkboxStandalone: ({ node }: { node: ProseMirrorNode }) =>
+            h('span', { 'data-type': 'checkboxStandalone' }, [
+                h(UCheckbox, {
+                    as: 'span',
+                    disabled: true,
+                    modelValue: Boolean(node.attrs.checked),
+                    ui: {
+                        root: 'content-checkbox-control !opacity-100 !inline-block',
+                        container: '!h-[1em] inline-flex',
+                        base: '!size-[1em]',
+                        icon: '!size-[0.875em]',
+                    },
+                }),
+            ]),
+        taskItem: ({ node, children }: { node: ProseMirrorNode; children: VNodeChild[] }) =>
+            h('li', { 'data-checked': node.attrs.checked, 'data-type': 'taskItem' }, [
+                h(UCheckbox, {
+                    as: 'span',
+                    class: 'mr-2 shrink-0',
+                    disabled: true,
+                    modelValue: Boolean(node.attrs.checked),
+                    ui: { root: '!opacity-100 inline-flex', container: 'inline-flex' },
+                }),
+                h('div', null, children),
+            ]),
     },
 }));
 </script>

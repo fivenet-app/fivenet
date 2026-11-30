@@ -455,10 +455,6 @@ html {
         overflow-wrap: anywhere;
     }
 
-    input[type='checkbox']:checked {
-        opacity: 1;
-    }
-
     ol,
     ul {
         li {
@@ -543,13 +539,15 @@ html {
             align-items: flex-start;
             display: flex;
 
-            > label {
+            > label,
+            > [data-slot='root'] {
                 flex: 0 0 auto;
                 margin-right: 0.5rem;
+                margin-top: 0.325rem;
                 user-select: none;
             }
 
-            > div {
+            > div:not([data-slot='root']) {
                 flex: 1 1 auto;
 
                 p {
@@ -557,14 +555,29 @@ html {
                 }
             }
         }
+    }
 
-        input[type='checkbox'] {
-            cursor: pointer;
+    /* Center scalable rendered checkboxes within their current text line. */
+    .content-checkbox-control {
+        margin-top: 0.325em;
+    }
+
+    @supports (height: 1lh) {
+        .content-checkbox-control {
+            margin-top: calc(0.5lh - 0.5em);
         }
     }
 
-    span[data-type='checkboxStandalone'] {
-        display: inline-flex;
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        .content-checkbox-control {
+            margin-top: 0;
+            vertical-align: text-bottom;
+        }
     }
 
     /* Search And Replace */

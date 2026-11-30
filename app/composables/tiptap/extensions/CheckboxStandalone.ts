@@ -5,6 +5,9 @@
 
 import { mergeAttributes, Node } from '@tiptap/core';
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
+import { TextSelection } from '@tiptap/pm/state';
+import { VueNodeViewRenderer } from '@tiptap/vue-3';
+import CheckboxStandaloneNodeView from '~/components/partials/editor/CheckboxStandaloneNodeView.vue';
 
 export interface CheckboxStandaloneOptions {
     /**
@@ -45,6 +48,7 @@ export const CheckboxStandalone = Node.create<CheckboxStandaloneOptions>({
     atom: true,
     inline: true,
     group: 'inline',
+    selectable: false,
 
     addOptions() {
         return {
@@ -100,95 +104,23 @@ export const CheckboxStandalone = Node.create<CheckboxStandaloneOptions>({
     },
 
     addNodeView() {
-        return ({ node, HTMLAttributes, getPos, editor }) => {
-            const listItem = document.createElement('span');
-            const checkboxWrapper = document.createElement('label');
-            const checkboxStyler = document.createElement('span');
-            const checkbox = document.createElement('input');
-
-            checkboxWrapper.contentEditable = 'false';
-            checkbox.type = 'checkbox';
-            checkbox.addEventListener('mousedown', (event) => event.preventDefault());
-            checkbox.addEventListener('change', (event) => {
-                // if the editor isn’t editable and we don't have a handler for
-                // readonly checks we have to undo the latest change
-                if (!editor.isEditable && !this.options.onReadOnlyChecked) {
-                    checkbox.checked = !checkbox.checked;
-
-                    return;
-                }
-
-                const { checked } = event.target as any;
-
-                if (editor.isEditable && typeof getPos === 'function') {
-                    editor
-                        .chain()
-                        .focus(undefined, { scrollIntoView: false })
-                        .command(({ tr }) => {
-                            const position = getPos();
-
-                            if (typeof position !== 'number') {
-                                return false;
-                            }
-                            const currentNode = tr.doc.nodeAt(position);
-
-                            tr.setNodeMarkup(position, undefined, {
-                                ...currentNode?.attrs,
-                                checked,
-                            });
-
-                            return true;
-                        })
-                        .run();
-                }
-                if (!editor.isEditable && this.options.onReadOnlyChecked) {
-                    // Reset state if onReadOnlyChecked returns false
-                    if (!this.options.onReadOnlyChecked(node, checked)) {
-                        checkbox.checked = !checkbox.checked;
-                    }
-                }
-            });
-
-            checkboxStyler.innerHTML = '&nbsp;';
-
-            Object.entries(this.options.HTMLAttributes).forEach(([key, value]) => {
-                listItem.setAttribute(key, value);
-            });
-
-            listItem.dataset.checked = node.attrs.checked;
-            checkbox.checked = node.attrs.checked;
-
-            checkboxWrapper.append(checkbox, checkboxStyler);
-            listItem.append(checkboxWrapper);
-
-            Object.entries(HTMLAttributes).forEach(([key, value]) => {
-                listItem.setAttribute(key, value);
-            });
-
-            return {
-                dom: listItem,
-                update: (updatedNode) => {
-                    if (updatedNode.type !== this.type) {
-                        return false;
-                    }
-
-                    listItem.dataset.checked = updatedNode.attrs.checked;
-                    checkbox.checked = updatedNode.attrs.checked;
-
-                    return true;
-                },
-            };
-        };
+        return VueNodeViewRenderer(CheckboxStandaloneNodeView);
     },
 
     addCommands() {
         return {
             addCheckboxStandalone:
                 () =>
-                ({ commands }) => {
-                    return commands.insertContent({
-                        type: this.name,
-                    });
+                ({ tr, dispatch }) => {
+                    const { from, to } = tr.selection;
+                    const checkbox = this.type.create();
+
+                    tr.replaceWith(from, to, checkbox);
+                    tr.setSelection(TextSelection.near(tr.doc.resolve(from + checkbox.nodeSize), 1));
+
+                    if (dispatch) dispatch(tr);
+
+                    return true;
                 },
         };
     },

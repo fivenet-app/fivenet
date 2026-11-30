@@ -27,7 +27,9 @@ import { TextStyleKit } from '@tiptap/extension-text-style';
 import Underline from '@tiptap/extension-underline';
 import UniqueID from '@tiptap/extension-unique-id';
 import { CharacterCount, Dropcursor, Focus, Gapcursor, Placeholder } from '@tiptap/extensions';
+import { VueNodeViewRenderer } from '@tiptap/vue-3';
 import { v4 as uuidv4 } from 'uuid';
+import TaskItemNodeView from '~/components/partials/editor/TaskItemNodeView.vue';
 import { CheckboxStandalone } from '~/composables/tiptap/extensions/CheckboxStandalone';
 import { MapBlock } from '~/composables/tiptap/extensions/MapBlock';
 import SearchAndReplace from '~/composables/tiptap/extensions/SearchAndReplace';
@@ -135,6 +137,10 @@ export function useTiptapEditor(charLimit?: Ref<number>, placeholder?: Ref<strin
         TaskList,
         TaskItem.configure({
             nested: true,
+        }).extend({
+            addNodeView() {
+                return VueNodeViewRenderer(TaskItemNodeView);
+            },
         }),
         Text,
         TextAlign.configure({
