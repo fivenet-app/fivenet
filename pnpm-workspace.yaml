@@ -10,7 +10,7 @@ overrides:
   "@devframes/agentic": "1.4.0"
   "@devframes/hub": "1.4.0"
   "@internationalized/date": "3.12.4"
-  "@nuxt/kit": "4.7.0"
+  "@nuxt/kit": "4.7.1"
   "@tiptap/core": "3.35.1"
   "@tiptap/pm": "3.35.1"
   "@tiptap/vue-3": "3.35.1"
