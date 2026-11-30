@@ -1,0 +1,174 @@
+@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+.citynet {
+    --ink: #172132;
+    --blue: #0767c9;
+    --blue-dark: #05478d;
+    --paper: #f6f2e8;
+    --orange: #f36936;
+    min-height: 100dvh;
+    color: var(--ink);
+    font-family: 'Space Grotesk', sans-serif;
+    background: #d5e3ef;
+    background-image:
+        linear-gradient(90deg, rgba(255, 255, 255, 0.35) 1px, transparent 1px),
+        linear-gradient(rgba(255, 255, 255, 0.35) 1px, transparent 1px);
+    background-size: 24px 24px;
+}
+
+.citynet__shell {
+    width: min(1160px, calc(100% - 2rem));
+    margin: 0 auto;
+}
+.citynet__top {
+    background: var(--blue);
+    border-bottom: 5px solid var(--orange);
+    color: white;
+}
+.citynet__masthead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.2rem 0 0.9rem;
+}
+.citynet__brand {
+    color: white;
+    font-family: 'Archivo Black', sans-serif;
+    font-size: clamp(1.55rem, 4vw, 2.5rem);
+    letter-spacing: -0.08em;
+    line-height: 0.9;
+    text-decoration: none;
+    text-transform: uppercase;
+}
+.citynet__brand small {
+    display: block;
+    color: #a9d8ff;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.57rem;
+    letter-spacing: 0.22em;
+    margin: 0.6rem 0 0 0.12rem;
+}
+.citynet__weather {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: #e8f5ff;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    text-align: right;
+}
+.citynet__nav {
+    display: flex;
+    gap: 0.2rem;
+    overflow-x: auto;
+    padding-bottom: 0;
+}
+.citynet__nav a {
+    border: 1px solid transparent;
+    border-bottom: 0;
+    color: #d9efff;
+    font-size: 0.9rem;
+    font-weight: 700;
+    padding: 0.7rem 1rem;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.citynet__nav a:hover,
+.citynet__nav a.router-link-exact-active {
+    background: var(--paper);
+    border-color: var(--paper);
+    color: var(--blue-dark);
+}
+.citynet__main {
+    padding: 2.25rem 0 4rem;
+}
+.citynet__footer {
+    background: var(--ink);
+    color: #d4e4ef;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    padding: 1.25rem 0;
+}
+.citynet__footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.7rem;
+}
+.citynet__kicker {
+    color: var(--blue);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.76rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+.citynet__title {
+    font-family: 'Archivo Black', sans-serif;
+    font-size: clamp(2.4rem, 7vw, 5.4rem);
+    letter-spacing: -0.075em;
+    line-height: 0.86;
+    margin: 0.55rem 0 1rem;
+    text-transform: uppercase;
+}
+.citynet__lede {
+    font-size: 1.1rem;
+    line-height: 1.5;
+    max-width: 42rem;
+}
+.citynet__panel {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    box-shadow: 6px 6px 0 var(--ink);
+}
+.citynet__panel-title {
+    border-bottom: 2px solid var(--ink);
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.7rem 1rem;
+}
+.citynet__panel-title h2 {
+    font-family: 'Archivo Black', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: -0.04em;
+    margin: 0;
+    text-transform: uppercase;
+}
+.citynet__pill {
+    background: var(--orange);
+    color: white;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 500;
+    padding: 0.25rem 0.45rem;
+    text-transform: uppercase;
+}
+.citynet__button {
+    background: var(--orange);
+    border: 2px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    color: white;
+    display: inline-block;
+    font-size: 0.9rem;
+    font-weight: 700;
+    padding: 0.65rem 0.9rem;
+    text-decoration: none;
+}
+.citynet__button:hover {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 var(--ink);
+}
+.citynet__muted {
+    color: #506174;
+}
+
+@media (max-width: 560px) {
+    .citynet__weather {
+        display: none;
+    }
+    .citynet__main {
+        padding-top: 1.5rem;
+    }
+}
