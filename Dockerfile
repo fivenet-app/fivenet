@@ -37,7 +37,7 @@ RUN apk add --no-cache curl && \
     done
 
 # Frontend Build
-FROM docker.io/library/node:26.13.1-alpine3.24 AS frontendbuild
+FROM docker.io/library/node:26.14.0-alpine3.24 AS frontendbuild
 
 WORKDIR /app
 

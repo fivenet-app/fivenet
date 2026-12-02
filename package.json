@@ -121,7 +121,7 @@
     },
     "devDependencies": {
         "@csmith/release-it-calver-plugin": "2026.9.0",
-        "@nuxt/devtools": "4.2.2",
+        "@nuxt/devtools": "4.3.0",
         "@nuxt/eslint": "1.17.0",
         "@nuxt/test-utils": "4.4.0",
         "@nuxtjs/i18n": "10.7.0",
@@ -152,7 +152,7 @@
         "nuxt-tiptap-editor": "3.4.0",
         "nuxt-typed-router": "4.0.13",
         "pinia-plugin-persistedstate": "4.7.1",
-        "playwright-core": "1.65.1",
+        "playwright-core": "1.65.2",
         "postcss": "8.5.34",
         "postcss-preset-env": "11.6.3",
         "prettier": "3.10.1",
