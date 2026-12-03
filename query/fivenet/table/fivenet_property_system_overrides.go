@@ -21,8 +21,8 @@ type fivenetPropertySystemOverridesTable struct {
 	PropertyKey mysql.ColumnString
 	Enabled     mysql.ColumnBool
 	GroupKey    mysql.ColumnString
-	UpdatedAt   mysql.ColumnTimestamp
 	SortOrder   mysql.ColumnInteger
+	UpdatedAt   mysql.ColumnTimestamp
 
 	AllColumns     mysql.ColumnList
 	MutableColumns mysql.ColumnList
@@ -68,10 +68,10 @@ func newFivenetPropertySystemOverridesTableImpl(schemaName, tableName, alias str
 		PropertyKeyColumn = mysql.StringColumn("property_key")
 		EnabledColumn     = mysql.BoolColumn("enabled")
 		GroupKeyColumn    = mysql.StringColumn("group_key")
-		UpdatedAtColumn   = mysql.TimestampColumn("updated_at")
 		SortOrderColumn   = mysql.IntegerColumn("sort_order")
-		allColumns        = mysql.ColumnList{ScopeColumn, PropertyKeyColumn, EnabledColumn, GroupKeyColumn, UpdatedAtColumn, SortOrderColumn}
-		mutableColumns    = mysql.ColumnList{EnabledColumn, GroupKeyColumn, UpdatedAtColumn, SortOrderColumn}
+		UpdatedAtColumn   = mysql.TimestampColumn("updated_at")
+		allColumns        = mysql.ColumnList{ScopeColumn, PropertyKeyColumn, EnabledColumn, GroupKeyColumn, SortOrderColumn, UpdatedAtColumn}
+		mutableColumns    = mysql.ColumnList{EnabledColumn, GroupKeyColumn, SortOrderColumn, UpdatedAtColumn}
 		defaultColumns    = mysql.ColumnList{UpdatedAtColumn}
 	)
 
@@ -83,8 +83,8 @@ func newFivenetPropertySystemOverridesTableImpl(schemaName, tableName, alias str
 		PropertyKey: PropertyKeyColumn,
 		Enabled:     EnabledColumn,
 		GroupKey:    GroupKeyColumn,
-		UpdatedAt:   UpdatedAtColumn,
 		SortOrder:   SortOrderColumn,
+		UpdatedAt:   UpdatedAtColumn,
 
 		AllColumns:     allColumns,
 		MutableColumns: mutableColumns,
