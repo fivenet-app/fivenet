@@ -19,6 +19,7 @@ type fivenetDocumentsStampsTable struct {
 	// Columns
 	ID           mysql.ColumnInteger
 	Name         mysql.ColumnString
+	Job          mysql.ColumnString
 	SvgTemplate  mysql.ColumnString
 	VariantsJSON mysql.ColumnString
 	SortKey      mysql.ColumnString
@@ -68,15 +69,16 @@ func newFivenetDocumentsStampsTableImpl(schemaName, tableName, alias string) fiv
 	var (
 		IDColumn           = mysql.IntegerColumn("id")
 		NameColumn         = mysql.StringColumn("name")
+		JobColumn          = mysql.StringColumn("job")
 		SvgTemplateColumn  = mysql.StringColumn("svg_template")
 		VariantsJSONColumn = mysql.StringColumn("variants_json")
 		SortKeyColumn      = mysql.StringColumn("sort_key")
 		CreatedAtColumn    = mysql.TimestampColumn("created_at")
 		UpdatedAtColumn    = mysql.TimestampColumn("updated_at")
 		DeletedAtColumn    = mysql.TimestampColumn("deleted_at")
-		allColumns         = mysql.ColumnList{IDColumn, NameColumn, SvgTemplateColumn, VariantsJSONColumn, SortKeyColumn, CreatedAtColumn, UpdatedAtColumn, DeletedAtColumn}
-		mutableColumns     = mysql.ColumnList{NameColumn, SvgTemplateColumn, VariantsJSONColumn, SortKeyColumn, CreatedAtColumn, UpdatedAtColumn, DeletedAtColumn}
-		defaultColumns     = mysql.ColumnList{CreatedAtColumn, UpdatedAtColumn}
+		allColumns         = mysql.ColumnList{IDColumn, NameColumn, JobColumn, SvgTemplateColumn, VariantsJSONColumn, SortKeyColumn, CreatedAtColumn, UpdatedAtColumn, DeletedAtColumn}
+		mutableColumns     = mysql.ColumnList{NameColumn, JobColumn, SvgTemplateColumn, VariantsJSONColumn, SortKeyColumn, CreatedAtColumn, UpdatedAtColumn, DeletedAtColumn}
+		defaultColumns     = mysql.ColumnList{JobColumn, CreatedAtColumn, UpdatedAtColumn}
 	)
 
 	return fivenetDocumentsStampsTable{
@@ -85,6 +87,7 @@ func newFivenetDocumentsStampsTableImpl(schemaName, tableName, alias string) fiv
 		//Columns
 		ID:           IDColumn,
 		Name:         NameColumn,
+		Job:          JobColumn,
 		SvgTemplate:  SvgTemplateColumn,
 		VariantsJSON: VariantsJSONColumn,
 		SortKey:      SortKeyColumn,

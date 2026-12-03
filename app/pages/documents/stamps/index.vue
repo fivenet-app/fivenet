@@ -4,6 +4,7 @@ import DataErrorBlock from '~/components/partials/data/DataErrorBlock.vue';
 import DataNoDataBlock from '~/components/partials/data/DataNoDataBlock.vue';
 import DataPendingBlock from '~/components/partials/data/DataPendingBlock.vue';
 import Pagination from '~/components/partials/Pagination.vue';
+import ConfirmModal from '~/components/partials/ConfirmModal.vue';
 import { getDocumentsStampsClient } from '~~/gen/ts/clients';
 import type { ListUsableStampsResponse } from '~~/gen/ts/services/documents/stamps';
 
@@ -23,16 +24,18 @@ defineProps<{
 }>();
 
 const { can } = useAuth();
+const overlay = useOverlay();
 
 const stampsClient = await getDocumentsStampsClient();
 
 const { data, status, error, refresh } = useAuthedLazyAsyncData('userState', 'documents-stamps', ({ signal }) =>
-    listApprovalTasks(signal),
+    listStamps(signal),
 );
 
-async function listApprovalTasks(signal: AbortSignal): Promise<ListUsableStampsResponse> {
-    const call = stampsClient.listUsableStamps(
+async function listStamps(signal: AbortSignal): Promise<ListUsableStampsResponse> {
+    const call = stampsClient.listStamps(
         {
+            includeDeleted: true,
             pagination: {
                 offset: 0,
             },
@@ -43,6 +46,18 @@ async function listApprovalTasks(signal: AbortSignal): Promise<ListUsableStampsR
 
     return response;
 }
+
+async function deleteStamp(stampId: number): Promise<void> {
+    try {
+        const call = stampsClient.deleteStamp({ stampId });
+        await call.response;
+        await refresh();
+    } catch (e) {
+        handleGRPCError(e as RpcError);
+    }
+}
+
+const confirmModal = overlay.create(ConfirmModal);
 </script>
 
 <template>
@@ -89,13 +104,25 @@ async function listApprovalTasks(signal: AbortSignal): Promise<ListUsableStampsR
                         <template #title>
                             <span>{{ stamp.name }}</span>
 
-                            <UTooltip
-                                v-if="can('documents.StampsService/UpsertStamp').value"
-                                class="flex-1"
-                                :text="$t('common.edit')"
-                            >
-                                <UButton class="flex-1" block color="neutral" variant="ghost" icon="i-mdi-pencil" />
-                            </UTooltip>
+                            <div v-if="can('documents.StampsService/UpsertStamp').value" class="ml-auto flex gap-1">
+                                <UTooltip v-if="!stamp.deletedAt" :text="$t('common.edit')">
+                                    <UButton
+                                        color="neutral"
+                                        variant="ghost"
+                                        icon="i-mdi-pencil"
+                                        :to="`/documents/stamps/${stamp.id}`"
+                                    />
+                                </UTooltip>
+
+                                <UTooltip :text="$t(stamp.deletedAt ? 'common.restore' : 'common.delete')">
+                                    <UButton
+                                        :color="stamp.deletedAt ? 'success' : 'error'"
+                                        variant="ghost"
+                                        :icon="stamp.deletedAt ? 'i-mdi-restore' : 'i-mdi-delete'"
+                                        @click="confirmModal.open({ confirm: () => deleteStamp(stamp.id) })"
+                                    />
+                                </UTooltip>
+                            </div>
                         </template>
 
                         <template #description>

@@ -68,11 +68,12 @@ func (s *Store) ListApprovals(
 			tApprovals.RevokedAt,
 
 			tStamp.ID,
+			tStamp.Name,
 			tStamp.SvgTemplate,
 		).
 		FROM(
 			tApprovals.
-				LEFT_JOIN(tStamp, tApprovals.ID.EQ(tStamp.ID)),
+				LEFT_JOIN(tStamp, tApprovals.StampID.EQ(tStamp.ID)),
 		).
 		WHERE(condition).
 		ORDER_BY(tApprovals.Status.ASC(), tApprovals.CreatedAt.DESC()).

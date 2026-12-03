@@ -230,6 +230,15 @@ var (
 			Key: "errors.documents.ApprovalService.ErrApprovalSignatureRequired.title",
 		},
 	)
+	ErrApprovalInvalidStatus = common.NewI18nErr(
+		codes.InvalidArgument,
+		&common.I18NItem{
+			Key: "errors.documents.ApprovalService.ErrApprovalInvalidStatus.content",
+		},
+		&common.I18NItem{
+			Key: "errors.documents.ApprovalService.ErrApprovalInvalidStatus.title",
+		},
+	)
 	ErrApprovalDocIsDraft = common.NewI18nErr(
 		codes.InvalidArgument,
 		&common.I18NItem{Key: "errors.documents.ApprovalService.ErrApprovalDocIsDraft.content"},

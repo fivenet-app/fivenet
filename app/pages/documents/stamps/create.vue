@@ -60,6 +60,10 @@ async function createOrUpsertStamp(values: Schema) {
         });
         const { response } = await call;
 
+        if (response.stamp?.id) {
+            await navigateTo(`/documents/stamps/${response.stamp.id}`);
+        }
+
         return response;
     } catch (e) {
         handleGRPCError(e);

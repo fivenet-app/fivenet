@@ -16,9 +16,12 @@ import (
 func (s *Store) CheckJobStampCount(ctx context.Context, job string) (int64, error) {
 	tStamp := table.FivenetDocumentsStamps.AS("stamp")
 	countStmt := tStamp.
-		SELECT(mysql.COUNT(tStamp.ID).AS("data_count.total")).
+		SELECT(mysql.COUNT(tStamp.ID).AS("total")).
 		FROM(tStamp).
-		WHERE(tStamp.Name.EQ(mysql.String(job)))
+		WHERE(mysql.AND(
+			tStamp.Job.EQ(mysql.String(job)),
+			tStamp.DeletedAt.IS_NULL(),
+		))
 
 	var count struct {
 		Total int64 `alias:"total"`
@@ -39,7 +42,7 @@ func (s *Store) ListUsableStamps(
 	tStamp := table.FivenetDocumentsStamps.AS("stamp")
 
 	condition := mysql.Bool(true)
-	includeDeleted := q.UserInfo != nil && q.UserInfo.GetJobAdmin()
+	includeDeleted := q.IncludeDeleted && q.UserInfo != nil && q.UserInfo.GetJobAdmin()
 
 	visibleIDs := s.stampAccess.VisibleIDsByConditionQuery(
 		q.UserInfo,
@@ -75,10 +78,12 @@ func (s *Store) ListUsableStamps(
 	var stmt mysql.Statement = mysql.
 		SELECT(
 			tStamp.ID,
+			tStamp.Job,
 			tStamp.Name,
 			tStamp.SvgTemplate,
 			tStamp.VariantsJSON,
 			tStamp.CreatedAt,
+			tStamp.DeletedAt,
 		).
 		FROM(
 			visibleIDs.Table.
@@ -109,7 +114,10 @@ func (s *Store) GetStamp(ctx context.Context, stampID int64) (*documentsstamps.S
 	stmt := mysql.
 		SELECT(
 			tStamp.ID,
+			tStamp.Job,
 			tStamp.CreatedAt,
+			tStamp.UpdatedAt,
+			tStamp.DeletedAt,
 			tStamp.Name,
 			tStamp.SvgTemplate,
 			tStamp.VariantsJSON,
@@ -141,11 +149,13 @@ func (s *Store) CreateStamp(
 	tStamp := table.FivenetDocumentsStamps
 	res, err := tStamp.
 		INSERT(
+			tStamp.Job,
 			tStamp.Name,
 			tStamp.SvgTemplate,
 			tStamp.VariantsJSON,
 		).
 		VALUES(
+			stamp.GetJob(),
 			stamp.GetName(),
 			stamp.GetSvgTemplate(),
 			mysql.StringExp(mysql.NULL),

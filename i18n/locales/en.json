@@ -4656,6 +4656,10 @@
                     "title": "Approval signature required!",
                     "content": "You must provide a signature to approve this document."
                 },
+                "ErrApprovalInvalidStatus": {
+                    "title": "Invalid approval decision!",
+                    "content": "An approval can only be approved or declined."
+                },
                 "ErrApprovalDocIsDraft": {
                     "title": "Document is still a draft!",
                     "content": "You can't create approval tasks for draft documents."

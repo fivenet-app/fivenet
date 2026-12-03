@@ -63,7 +63,7 @@ async function createOrUpsertStamp(values: Schema) {
     try {
         const call = stampsClient.upsertStamp({
             stamp: {
-                id: 0,
+                id: Number.parseInt(route.params.id as string),
                 job: '',
                 name: values.name,
                 svgTemplate: values.svgData,
@@ -106,6 +106,11 @@ function setFromProps(): void {
 
     state.name = stamp.value.name || '';
     state.svgData = stamp.value.svgTemplate || '';
+    state.access = stamp.value.access ?? {
+        jobs: [],
+        users: [],
+        qualifications: [],
+    };
 }
 
 setFromProps();

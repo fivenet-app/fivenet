@@ -1,6 +1,7 @@
 package documentsstore
 
 import (
+	"regexp"
 	"testing"
 	"time"
 
@@ -10,6 +11,24 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
+
+func TestStoreCheckJobStampCountUsesStampOwnerAndExcludesDeleted(t *testing.T) {
+	t.Parallel()
+
+	db, mock, err := sqlmock.New()
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = db.Close() })
+
+	store := New(testParams(db))
+	mock.ExpectQuery(regexp.QuoteMeta(`FROM fivenet_documents_stamps AS stamp`) + `(?s).*` + regexp.QuoteMeta(`job = ?`) + `(?s).*` + regexp.QuoteMeta(`stamp.deleted_at IS NULL`)).
+		WithArgs("doj").
+		WillReturnRows(sqlmock.NewRows([]string{"total"}).AddRow(int64(3)))
+
+	count, err := store.CheckJobStampCount(t.Context(), "doj")
+	require.NoError(t, err)
+	assert.Equal(t, int64(3), count)
+	require.NoError(t, mock.ExpectationsWereMet())
+}
 
 func TestStoreListUsableStampsUsesVisibilityCteForNonSuperuser(t *testing.T) {
 	t.Parallel()

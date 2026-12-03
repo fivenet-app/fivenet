@@ -12,6 +12,7 @@ import (
 	documentsaccess "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/documents/access"
 	documentsactivity "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/documents/activity"
 	documentsapproval "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/documents/approval"
+	documentsstamps "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/documents/stamps"
 	"github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/notifications"
 	"github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/timestamp"
 	"github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/userinfo"
@@ -887,6 +888,10 @@ func (s *Server) DecideApproval(
 	})
 
 	userInfo := auth.MustGetUserInfoFromContext(ctx)
+	if req.GetNewStatus() != documentsapproval.ApprovalTaskStatus_APPROVAL_TASK_STATUS_APPROVED &&
+		req.GetNewStatus() != documentsapproval.ApprovalTaskStatus_APPROVAL_TASK_STATUS_DECLINED {
+		return nil, errorsdocuments.ErrApprovalInvalidStatus
+	}
 
 	// Access: must be able to VIEW the document to decide (tighten if you want)
 	ok, err := s.canUserAccessDocument(
@@ -933,6 +938,35 @@ func (s *Server) DecideApproval(
 		return nil, errorsdocuments.ErrApprovalSignatureRequired
 	}
 
+	// A stamp is an authorization-bound signing method. Resolve it before any
+	// task mutation and persist its current SVG as the approval artifact's
+	// immutable visual snapshot.
+	payloadSVG := req.GetPayloadSvg()
+	if req.GetStampId() > 0 {
+		check, err := s.signingStampAccess.CanUserAccessTarget(
+			ctx,
+			req.GetStampId(),
+			userInfo,
+			int32(documentsstamps.AccessLevel_ACCESS_LEVEL_USE),
+		)
+		if err != nil {
+			return nil, errswrap.NewError(err, errorsdocuments.ErrFailedQuery)
+		}
+		if !check {
+			return nil, errorsdocuments.ErrPermissionDenied
+		}
+
+		stamp, err := s.store.GetStamp(ctx, req.GetStampId())
+		if err != nil {
+			return nil, errswrap.NewError(err, errorsdocuments.ErrFailedQuery)
+		}
+		if stamp == nil || stamp.GetDeletedAt() != nil {
+			return nil, errorsdocuments.ErrPermissionDenied
+		}
+
+		payloadSVG = stamp.GetSvgTemplate()
+	}
+
 	snapDate := pol.GetSnapshotDate()
 
 	tApprovalTasks := table.FivenetDocumentsApprovalTasks.AS("approval_task")
@@ -974,7 +1008,7 @@ func (s *Server) DecideApproval(
 			return nil, errorsdocuments.ErrDocAccessViewDenied
 		} else if decidedTask.GetAssigneeKind() == documentsapproval.ApprovalAssigneeKind_APPROVAL_ASSIGNEE_KIND_JOB_GRADE {
 			if decidedTask.GetJob() != userInfo.GetJob() ||
-				decidedTask.GetMinimumGrade() >= userInfo.GetJobGrade() {
+				decidedTask.GetMinimumGrade() > userInfo.GetJobGrade() {
 				return nil, errorsdocuments.ErrDocAccessViewDenied
 			}
 		} else {
@@ -984,7 +1018,7 @@ func (s *Server) DecideApproval(
 		// Update task
 		tApprovalTasks = table.FivenetDocumentsApprovalTasks
 
-		if _, err := tApprovalTasks.
+		res, err := tApprovalTasks.
 			UPDATE(
 				tApprovalTasks.Status,
 				tApprovalTasks.DecisionCount,
@@ -997,10 +1031,23 @@ func (s *Server) DecideApproval(
 				now,
 				req.GetComment(),
 			).
-			WHERE(tApprovalTasks.ID.EQ(mysql.Int64(req.GetTaskId()))).
+			WHERE(mysql.AND(
+				tApprovalTasks.ID.EQ(mysql.Int64(req.GetTaskId())),
+				tApprovalTasks.Status.EQ(
+					mysql.Int32(
+						int32(documentsapproval.ApprovalTaskStatus_APPROVAL_TASK_STATUS_PENDING),
+					),
+				),
+			)).
 			LIMIT(1).
-			ExecContext(ctx, tx); err != nil {
+			ExecContext(ctx, tx)
+		if err != nil {
 			return nil, errswrap.NewError(err, errorsdocuments.ErrFailedQuery)
+		}
+		if affected, err := res.RowsAffected(); err != nil {
+			return nil, errswrap.NewError(err, errorsdocuments.ErrFailedQuery)
+		} else if affected == 0 {
+			return nil, errorsdocuments.ErrApprovalTaskAlreadyHandled
 		}
 
 		taskIDForArtifact = req.GetTaskId()
@@ -1041,15 +1088,9 @@ func (s *Server) DecideApproval(
 					),
 				),
 				tApprovalTasks.UserID.EQ(mysql.Int32(userInfo.GetUserId())),
-				tApprovalTasks.Status.IN(
+				tApprovalTasks.Status.EQ(
 					mysql.Int32(
 						int32(documentsapproval.ApprovalTaskStatus_APPROVAL_TASK_STATUS_PENDING),
-					),
-					mysql.Int32(
-						int32(documentsapproval.ApprovalTaskStatus_APPROVAL_TASK_STATUS_DECLINED),
-					),
-					mysql.Int32(
-						int32(documentsapproval.ApprovalTaskStatus_APPROVAL_TASK_STATUS_CANCELLED),
 					),
 				),
 			)).
@@ -1100,20 +1141,10 @@ func (s *Server) DecideApproval(
 					),
 					tApprovalTasks.Job.EQ(mysql.String(userInfo.GetJob())),
 					tApprovalTasks.MinimumGrade.LT_EQ(mysql.Int32(userInfo.GetJobGrade())),
-					tApprovalTasks.Status.IN(
+					tApprovalTasks.Status.EQ(
 						mysql.Int32(
 							int32(
 								documentsapproval.ApprovalTaskStatus_APPROVAL_TASK_STATUS_PENDING,
-							),
-						),
-						mysql.Int32(
-							int32(
-								documentsapproval.ApprovalTaskStatus_APPROVAL_TASK_STATUS_DECLINED,
-							),
-						),
-						mysql.Int32(
-							int32(
-								documentsapproval.ApprovalTaskStatus_APPROVAL_TASK_STATUS_CANCELLED,
 							),
 						),
 					),
@@ -1133,7 +1164,7 @@ func (s *Server) DecideApproval(
 		if useCandidate {
 			tApprovalTasks = table.FivenetDocumentsApprovalTasks
 
-			if _, err := tApprovalTasks.
+			res, err := tApprovalTasks.
 				UPDATE().
 				SET(
 					tApprovalTasks.Status.SET(mysql.Int32(int32(req.GetNewStatus()))),
@@ -1141,10 +1172,25 @@ func (s *Server) DecideApproval(
 					tApprovalTasks.CompletedAt.SET(mysql.DateTimeT(now)),
 					tApprovalTasks.Comment.SET(mysql.String(req.GetComment())),
 				).
-				WHERE(tApprovalTasks.ID.EQ(mysql.Int64(candidate.GetId()))).
+				WHERE(mysql.AND(
+					tApprovalTasks.ID.EQ(mysql.Int64(candidate.GetId())),
+					tApprovalTasks.Status.EQ(
+						mysql.Int32(
+							int32(
+								documentsapproval.ApprovalTaskStatus_APPROVAL_TASK_STATUS_PENDING,
+							),
+						),
+					),
+				)).
 				LIMIT(1).
-				ExecContext(ctx, tx); err != nil {
+				ExecContext(ctx, tx)
+			if err != nil {
 				return nil, errswrap.NewError(err, errorsdocuments.ErrFailedQuery)
+			}
+			if affected, err := res.RowsAffected(); err != nil {
+				return nil, errswrap.NewError(err, errorsdocuments.ErrFailedQuery)
+			} else if affected == 0 {
+				return nil, errorsdocuments.ErrApprovalTaskAlreadyHandled
 			}
 
 			decidedTask = &candidate
@@ -1206,7 +1252,7 @@ func (s *Server) DecideApproval(
 				userInfo.GetUserId(),
 				userInfo.GetJob(),
 				mysql.Int32(userInfo.GetJobGrade()),
-				req.GetPayloadSvg(),
+				payloadSVG,
 				dbutils.Int64P(req.GetStampId()),
 				int32(artifactStatus),
 				req.GetComment(),
@@ -1235,7 +1281,7 @@ func (s *Server) DecideApproval(
 				userInfo.GetUserId(),
 				userInfo.GetJob(),
 				mysql.Int32(userInfo.GetJobGrade()),
-				req.GetPayloadSvg(),
+				payloadSVG,
 				dbutils.Int64P(req.GetStampId()),
 				artifactStatus,
 				req.GetComment(),

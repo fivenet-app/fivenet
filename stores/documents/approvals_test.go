@@ -80,6 +80,30 @@ func TestStoreListApprovals(t *testing.T) {
 	require.NoError(t, mock.ExpectationsWereMet())
 }
 
+func TestStoreListApprovalsJoinsStampByStampID(t *testing.T) {
+	t.Parallel()
+
+	db, mock, err := sqlmock.New()
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = db.Close() })
+
+	store := New(testParams(db))
+	mock.ExpectQuery(regexp.QuoteMeta(`FROM fivenet_documents_approvals AS approval`) + `(?s).*` + regexp.QuoteMeta(`approval.document_id = ?`)).
+		WithArgs(int64(42)).
+		WillReturnRows(sqlmock.NewRows([]string{"data_count.total"}).AddRow(int64(1)))
+	mock.ExpectQuery(`LEFT JOIN fivenet_documents_stamps AS stamp ON \(approval\.stamp_id = stamp\.id\)`).
+		WithArgs(int64(42), int64(15)).
+		WillReturnRows(sqlmock.NewRows([]string{}))
+
+	_, approvals, err := store.ListApprovals(
+		t.Context(),
+		ListApprovalsQuery{DocumentID: 42, Pagination: &resourcesdatabase.PaginationRequest{}},
+	)
+	require.NoError(t, err)
+	assert.Empty(t, approvals)
+	require.NoError(t, mock.ExpectationsWereMet())
+}
+
 func TestStoreApprovalTaskWrites(t *testing.T) {
 	t.Parallel()
 

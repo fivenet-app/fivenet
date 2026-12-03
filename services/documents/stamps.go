@@ -2,9 +2,11 @@ package documents
 
 import (
 	"context"
+	"strconv"
 
 	resourcesaccess "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/access"
 	"github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/audit"
+	"github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/common/database"
 	documentsstamps "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/documents/stamps"
 	"github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/timestamp"
 	pbdocuments "github.com/fivenet-app/fivenet/v2026/gen/go/proto/services/documents"
@@ -30,11 +32,27 @@ func (s *Server) ListUsableStamps(
 	ctx context.Context,
 	req *pbdocuments.ListUsableStampsRequest,
 ) (*pbdocuments.ListUsableStampsResponse, error) {
-	userInfo := auth.MustGetUserInfoFromContext(ctx)
+	grpc_audit.AddMeta(ctx, "document_id", strconv.FormatInt(req.GetDocumentId(), 10))
+	return s.listStamps(ctx, req.GetPagination(), false)
+}
 
+func (s *Server) ListStamps(
+	ctx context.Context,
+	req *pbdocuments.ListStampsRequest,
+) (*pbdocuments.ListUsableStampsResponse, error) {
+	return s.listStamps(ctx, req.GetPagination(), req.GetIncludeDeleted())
+}
+
+func (s *Server) listStamps(
+	ctx context.Context,
+	pagination *database.PaginationRequest,
+	includeDeleted bool,
+) (*pbdocuments.ListUsableStampsResponse, error) {
+	userInfo := auth.MustGetUserInfoFromContext(ctx)
 	pag, stamps, err := s.store.ListUsableStamps(ctx, documentsstore.ListUsableStampsQuery{
-		Pagination: req.GetPagination(),
-		UserInfo:   userInfo,
+		Pagination:     pagination,
+		UserInfo:       userInfo,
+		IncludeDeleted: includeDeleted && userInfo.GetJobAdmin(),
 	})
 	if err != nil {
 		return nil, errswrap.NewError(err, errorsdocuments.ErrFailedQuery)
@@ -108,6 +126,9 @@ func (s *Server) UpsertStamp(
 ) (*pbdocuments.UpsertStampResponse, error) {
 	userInfo := auth.MustGetUserInfoFromContext(ctx)
 	st := req.GetStamp()
+	if st.GetId() <= 0 {
+		st.Job = userInfo.GetJob()
+	}
 
 	// Stamps are job only and are currently limited to 5!
 	if st.GetAccess() == nil {
@@ -214,7 +235,7 @@ func (s *Server) DeleteStamp(
 ) (*pbdocuments.DeleteStampResponse, error) {
 	userInfo := auth.MustGetUserInfoFromContext(ctx)
 
-	check, err := s.signingStampAccess.CanUserAccessTarget(
+	check, err := s.signingStampAccess.CanUserAccessTargetIncludingDeleted(
 		ctx,
 		req.GetStampId(),
 		userInfo,
@@ -230,6 +251,9 @@ func (s *Server) DeleteStamp(
 	stamp, err := s.store.GetStamp(ctx, req.GetStampId())
 	if err != nil {
 		return nil, errswrap.NewError(err, errorsdocuments.ErrFailedQuery)
+	}
+	if stamp == nil {
+		return nil, errorsdocuments.ErrPermissionDenied
 	}
 
 	var deletedAtTime *timestamp.Timestamp

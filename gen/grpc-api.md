@@ -11802,13 +11802,25 @@ Upsert = insert missing PENDING tasks/slots; will NOT delete existing tasks. Ide
 
 
 
+### services.documents.ListStampsRequest
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| `pagination` | [resources.common.database.PaginationRequest](#resourcescommondatabasePaginationRequest) |  |  |
+| `include_deleted` | [bool](#bool) |  | Restricted to job admins. The catalog only; deleted stamps are never usable for approvals. |
+
+
+
+
+
 ### services.documents.ListUsableStampsRequest
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | `pagination` | [resources.common.database.PaginationRequest](#resourcescommondatabasePaginationRequest) |  |  |
-| `document_id` | [int64](#int64) | optional | If set, only stamps usable for signing this document are returned |
+| `document_id` | [int64](#int64) |  | Recorded with the request for document approval audit context. It does not affect which ACL-authorized stamps are returned. |
 
 
 
@@ -11859,6 +11871,7 @@ Upsert = insert missing PENDING tasks/slots; will NOT delete existing tasks. Ide
 | Method Name | Request Type | Response Type | Description |
 | ----------- | ------------ | ------------- | ------------|
 | `ListUsableStamps` | [ListUsableStampsRequest](#servicesdocumentsListUsableStampsRequest) | [ListUsableStampsResponse](#servicesdocumentsListUsableStampsResponse) | |
+| `ListStamps` | [ListStampsRequest](#servicesdocumentsListStampsRequest) | [ListUsableStampsResponse](#servicesdocumentsListUsableStampsResponse) | |
 | `GetStamp` | [GetStampRequest](#servicesdocumentsGetStampRequest) | [GetStampResponse](#servicesdocumentsGetStampResponse) | |
 | `UpsertStamp` | [UpsertStampRequest](#servicesdocumentsUpsertStampRequest) | [UpsertStampResponse](#servicesdocumentsUpsertStampResponse) | |
 | `DeleteStamp` | [DeleteStampRequest](#servicesdocumentsDeleteStampRequest) | [DeleteStampResponse](#servicesdocumentsDeleteStampResponse) | |

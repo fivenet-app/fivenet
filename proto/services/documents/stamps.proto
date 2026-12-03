@@ -12,8 +12,16 @@ option go_package = "github.com/fivenet-app/fivenet/v2026/gen/go/proto/services/
 
 message ListUsableStampsRequest {
   resources.common.database.PaginationRequest pagination = 1 [(buf.validate.field).required = true];
-  // If set, only stamps usable for signing this document are returned
-  optional int64 document_id = 2;
+  // Recorded with the request for document approval audit context. It does not
+  // affect which ACL-authorized stamps are returned.
+  int64 document_id = 2 [(buf.validate.field).int64.gt = 0];
+}
+
+message ListStampsRequest {
+  resources.common.database.PaginationRequest pagination = 1 [(buf.validate.field).required = true];
+  // Restricted to job admins. The catalog only; deleted stamps are never
+  // usable for approvals.
+  bool include_deleted = 2;
 }
 
 message ListUsableStampsResponse {
@@ -51,6 +59,12 @@ service StampsService {
 
   rpc ListUsableStamps(ListUsableStampsRequest) returns (ListUsableStampsResponse) {
     option (codegen.perms.perms) = {enabled: true};
+  }
+  rpc ListStamps(ListStampsRequest) returns (ListUsableStampsResponse) {
+    option (codegen.perms.perms) = {
+      enabled: true
+      name: "ListUsableStamps"
+    };
   }
   rpc GetStamp(GetStampRequest) returns (GetStampResponse) {
     option (codegen.perms.perms) = {

@@ -434,8 +434,9 @@ type ListApprovalTasksInboxQuery struct {
 }
 
 type ListUsableStampsQuery struct {
-	Pagination *resourcesdatabase.PaginationRequest
-	UserInfo   *userinfo.UserInfo
+	Pagination     *resourcesdatabase.PaginationRequest
+	UserInfo       *userinfo.UserInfo
+	IncludeDeleted bool
 }
 
 type ListApprovalsQuery struct {

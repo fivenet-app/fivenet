@@ -4656,6 +4656,10 @@
                     "title": "Genehmigungsunterschrift erforderlich!",
                     "content": "Sie müssen eine Unterschrift leisten, um dieses Dokument zu genehmigen."
                 },
+                "ErrApprovalInvalidStatus": {
+                    "title": "Ungültige Genehmigungsentscheidung!",
+                    "content": "Eine Genehmigung kann nur genehmigt oder abgelehnt werden."
+                },
                 "ErrApprovalDocIsDraft": {
                     "title": "Dokument ist ein Entwurf!",
                     "content": "Nur veröffentlichte Dokumente können genehmigt werden."

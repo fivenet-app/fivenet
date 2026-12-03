@@ -14,6 +14,7 @@ import (
 type FivenetDocumentsStamps struct {
 	ID           int64      `sql:"primary_key" json:"id"`
 	Name         string     `json:"name"`
+	Job          string     `json:"job"`
 	SvgTemplate  string     `json:"svg_template"`
 	VariantsJSON *string    `json:"variants_json"`
 	SortKey      *string    `json:"sort_key"`

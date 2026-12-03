@@ -148,12 +148,15 @@ const confirmModal = overlay.create(ConfirmModalWithReason);
                     </div>
                 </div>
 
-                <div v-if="approval.payloadSvg || policy?.signatureRequired" class="flex items-center justify-center py-2">
+                <div
+                    v-if="approval.payloadSvg || approval.stamp?.svgTemplate || policy?.signatureRequired"
+                    class="flex items-center justify-center py-2"
+                >
                     <div
-                        v-if="approval.payloadSvg"
+                        v-if="approval.payloadSvg || approval.stamp?.svgTemplate"
                         class="mx-auto inline-block w-[clamp(220px,80vw,560px)] rounded-md bg-white p-2 shadow-sm sm:w-[clamp(280px,60vw,680px)]"
                     >
-                        <div class="bg-svg" v-html="approval.payloadSvg" />
+                        <div class="bg-svg" v-html="approval.payloadSvg || approval.stamp?.svgTemplate" />
                     </div>
                     <UBadge v-else-if="policy?.signatureRequired" :label="$t('common.no_signature')" />
                 </div>

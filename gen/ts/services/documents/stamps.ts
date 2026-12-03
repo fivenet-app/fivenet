@@ -24,11 +24,28 @@ export interface ListUsableStampsRequest {
      */
     pagination?: PaginationRequest;
     /**
-     * If set, only stamps usable for signing this document are returned
+     * Recorded with the request for document approval audit context. It does not
+     * affect which ACL-authorized stamps are returned.
      *
-     * @generated from protobuf field: optional int64 document_id = 2
+     * @generated from protobuf field: int64 document_id = 2
      */
-    documentId?: number;
+    documentId: number;
+}
+/**
+ * @generated from protobuf message services.documents.ListStampsRequest
+ */
+export interface ListStampsRequest {
+    /**
+     * @generated from protobuf field: resources.common.database.PaginationRequest pagination = 1
+     */
+    pagination?: PaginationRequest;
+    /**
+     * Restricted to job admins. The catalog only; deleted stamps are never
+     * usable for approvals.
+     *
+     * @generated from protobuf field: bool include_deleted = 2
+     */
+    includeDeleted: boolean;
 }
 /**
  * @generated from protobuf message services.documents.ListUsableStampsResponse
@@ -98,11 +115,12 @@ class ListUsableStampsRequest$Type extends MessageType<ListUsableStampsRequest> 
     constructor() {
         super("services.documents.ListUsableStampsRequest", [
             { no: 1, name: "pagination", kind: "message", T: () => PaginationRequest, options: { "buf.validate.field": { required: true } } },
-            { no: 2, name: "document_id", kind: "scalar", opt: true, T: 3 /*ScalarType.INT64*/, L: 2 /*LongType.NUMBER*/ }
+            { no: 2, name: "document_id", kind: "scalar", T: 3 /*ScalarType.INT64*/, L: 2 /*LongType.NUMBER*/, options: { "buf.validate.field": { int64: { gt: "0" } } } }
         ]);
     }
     create(value?: PartialMessage<ListUsableStampsRequest>): ListUsableStampsRequest {
         const message = globalThis.Object.create((this.messagePrototype!));
+        message.documentId = 0;
         if (value !== undefined)
             reflectionMergePartial<ListUsableStampsRequest>(this, message, value);
         return message;
@@ -115,7 +133,7 @@ class ListUsableStampsRequest$Type extends MessageType<ListUsableStampsRequest> 
                 case /* resources.common.database.PaginationRequest pagination */ 1:
                     message.pagination = PaginationRequest.internalBinaryRead(reader, reader.uint32(), options, message.pagination);
                     break;
-                case /* optional int64 document_id */ 2:
+                case /* int64 document_id */ 2:
                     message.documentId = reader.int64().toNumber();
                     break;
                 default:
@@ -133,8 +151,8 @@ class ListUsableStampsRequest$Type extends MessageType<ListUsableStampsRequest> 
         /* resources.common.database.PaginationRequest pagination = 1; */
         if (message.pagination)
             PaginationRequest.internalBinaryWrite(message.pagination, writer.tag(1, WireType.LengthDelimited).fork(), options).join();
-        /* optional int64 document_id = 2; */
-        if (message.documentId !== undefined)
+        /* int64 document_id = 2; */
+        if (message.documentId !== 0)
             writer.tag(2, WireType.Varint).int64(message.documentId);
         let u = options.writeUnknownFields;
         if (u !== false)
@@ -146,6 +164,60 @@ class ListUsableStampsRequest$Type extends MessageType<ListUsableStampsRequest> 
  * @generated MessageType for protobuf message services.documents.ListUsableStampsRequest
  */
 export const ListUsableStampsRequest = new ListUsableStampsRequest$Type();
+// @generated message type with reflection information, may provide speed optimized methods
+class ListStampsRequest$Type extends MessageType<ListStampsRequest> {
+    constructor() {
+        super("services.documents.ListStampsRequest", [
+            { no: 1, name: "pagination", kind: "message", T: () => PaginationRequest, options: { "buf.validate.field": { required: true } } },
+            { no: 2, name: "include_deleted", kind: "scalar", T: 8 /*ScalarType.BOOL*/ }
+        ]);
+    }
+    create(value?: PartialMessage<ListStampsRequest>): ListStampsRequest {
+        const message = globalThis.Object.create((this.messagePrototype!));
+        message.includeDeleted = false;
+        if (value !== undefined)
+            reflectionMergePartial<ListStampsRequest>(this, message, value);
+        return message;
+    }
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: ListStampsRequest): ListStampsRequest {
+        let message = target ?? this.create(), end = reader.pos + length;
+        while (reader.pos < end) {
+            let [fieldNo, wireType] = reader.tag();
+            switch (fieldNo) {
+                case /* resources.common.database.PaginationRequest pagination */ 1:
+                    message.pagination = PaginationRequest.internalBinaryRead(reader, reader.uint32(), options, message.pagination);
+                    break;
+                case /* bool include_deleted */ 2:
+                    message.includeDeleted = reader.bool();
+                    break;
+                default:
+                    let u = options.readUnknownField;
+                    if (u === "throw")
+                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
+                    let d = reader.skip(wireType);
+                    if (u !== false)
+                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
+            }
+        }
+        return message;
+    }
+    internalBinaryWrite(message: ListStampsRequest, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
+        /* resources.common.database.PaginationRequest pagination = 1; */
+        if (message.pagination)
+            PaginationRequest.internalBinaryWrite(message.pagination, writer.tag(1, WireType.LengthDelimited).fork(), options).join();
+        /* bool include_deleted = 2; */
+        if (message.includeDeleted !== false)
+            writer.tag(2, WireType.Varint).bool(message.includeDeleted);
+        let u = options.writeUnknownFields;
+        if (u !== false)
+            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
+        return writer;
+    }
+}
+/**
+ * @generated MessageType for protobuf message services.documents.ListStampsRequest
+ */
+export const ListStampsRequest = new ListStampsRequest$Type();
 // @generated message type with reflection information, may provide speed optimized methods
 class ListUsableStampsResponse$Type extends MessageType<ListUsableStampsResponse> {
     constructor() {
@@ -475,6 +547,7 @@ export const DeleteStampResponse = new DeleteStampResponse$Type();
  */
 export const StampsService = new ServiceType("services.documents.StampsService", [
     { name: "ListUsableStamps", options: { "codegen.perms.perms": { enabled: true } }, I: ListUsableStampsRequest, O: ListUsableStampsResponse },
+    { name: "ListStamps", options: { "codegen.perms.perms": { enabled: true, name: "ListUsableStamps" } }, I: ListStampsRequest, O: ListUsableStampsResponse },
     { name: "GetStamp", options: { "codegen.perms.perms": { enabled: true, name: "ListUsableStamps" } }, I: GetStampRequest, O: GetStampResponse },
     { name: "UpsertStamp", options: { "codegen.perms.perms": { enabled: true } }, I: UpsertStampRequest, O: UpsertStampResponse },
     { name: "DeleteStamp", options: { "codegen.perms.perms": { enabled: true } }, I: DeleteStampRequest, O: DeleteStampResponse }

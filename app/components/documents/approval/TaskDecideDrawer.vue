@@ -2,10 +2,11 @@
 import type { FormSubmitEvent } from '@nuxt/ui';
 import { z } from 'zod';
 import SignaturePad from '~/components/partials/SignaturePad.vue';
-import { getDocumentsApprovalClient } from '~~/gen/ts/clients';
+import { getDocumentsApprovalClient, getDocumentsStampsClient } from '~~/gen/ts/clients';
 import { type ApprovalPolicy, ApprovalTaskStatus } from '~~/gen/ts/resources/documents/approval/approval';
 import type { DocumentMeta } from '~~/gen/ts/resources/documents/documents';
 import { NotificationType } from '~~/gen/ts/resources/notifications/notifications';
+import type { ListUsableStampsResponse } from '~~/gen/ts/services/documents/stamps';
 
 const props = defineProps<{
     documentId: number;
@@ -23,10 +24,12 @@ const policy = defineModel<ApprovalPolicy | undefined>('policy', { default: unde
 const notifications = useNotificationsStore();
 
 const approvalClient = await getDocumentsApprovalClient();
+const stampsClient = await getDocumentsStampsClient();
 
 const schema = z.object({
     reason: z.string().max(255).optional(),
     signature: z.string().optional(),
+    stampId: z.number().int().positive().optional(),
 });
 
 type Schema = z.output<typeof schema>;
@@ -34,7 +37,36 @@ type Schema = z.output<typeof schema>;
 const state = reactive<Schema>({
     reason: '',
     signature: undefined,
+    stampId: undefined,
 });
+
+const { data: usableStamps, status: usableStampsStatus } = useAuthedLazyAsyncData(
+    'userState',
+    () => `documents-usable-stamps-${props.documentId}`,
+    ({ signal }) => listUsableStamps(signal),
+);
+
+async function listUsableStamps(signal: AbortSignal): Promise<ListUsableStampsResponse> {
+    const call = stampsClient.listUsableStamps(
+        {
+            documentId: props.documentId,
+            pagination: { offset: 0 },
+        },
+        { abort: signal },
+    );
+    const { response } = await call;
+    return response;
+}
+
+const stampItems = computed(() =>
+    (usableStamps.value?.stamps ?? []).map((stamp) => ({
+        label: stamp.name,
+        value: stamp.id,
+        svgTemplate: stamp.svgTemplate,
+    })),
+);
+
+const selectedStamp = computed(() => usableStamps.value?.stamps.find((stamp) => stamp.id === state.stampId));
 
 const isOpen = ref<boolean>(false);
 
@@ -46,14 +78,21 @@ watch(isOpen, (newVal) => {
     if (!newVal) emits('close', false);
 });
 
+watch(
+    () => state.stampId,
+    (stampId) => {
+        if (stampId) state.signature = undefined;
+    },
+);
+
 const { submit, isSubmitting, canSubmit } = useSubmitGuard(async (values: FormSubmitEvent<Schema>) => {
     try {
         const call = approvalClient.decideApproval({
             documentId: props.documentId,
             newStatus: props.approve ? ApprovalTaskStatus.APPROVED : ApprovalTaskStatus.DECLINED,
             comment: values.data.reason ?? '',
-            payloadSvg: state.signature,
-            stampId: undefined,
+            payloadSvg: state.stampId ? undefined : state.signature,
+            stampId: state.stampId,
         });
         const { response } = await call;
 
@@ -65,6 +104,7 @@ const { submit, isSubmitting, canSubmit } = useSubmitGuard(async (values: FormSu
 
         state.reason = '';
         state.signature = undefined;
+        state.stampId = undefined;
         syncSnapshot();
 
         notifications.add({
@@ -108,8 +148,35 @@ async function closeDrawer(): Promise<void> {
         <template #body>
             <div class="mx-auto w-full max-w-[80%] min-w-3/4">
                 <UForm class="flex flex-1 flex-col gap-4" :schema="schema" :state="state" @submit="submit">
+                    <UFormField v-if="approve" name="stampId" :label="$t('common.stamp')" :description="$t('common.optional')">
+                        <USelectMenu
+                            v-model="state.stampId"
+                            class="w-full"
+                            value-key="value"
+                            clear
+                            :items="stampItems"
+                            :loading="isRequestPending(usableStampsStatus)"
+                            :placeholder="$t('common.stamp')"
+                        >
+                            <template #item="{ item }">
+                                <div class="flex min-w-0 items-center gap-2">
+                                    <!-- eslint-disable-next-line vue/no-v-html -->
+                                    <div class="stamp-option-preview" v-html="item.svgTemplate" />
+                                    <span class="truncate">{{ item.label }}</span>
+                                </div>
+                            </template>
+                        </USelectMenu>
+                    </UFormField>
+
+                    <div v-if="approve && selectedStamp" class="rounded-md border border-default bg-default p-2">
+                        <!-- eslint-disable-next-line vue/no-v-html -->
+                        <div class="stamp-preview" v-html="selectedStamp.svgTemplate" />
+                    </div>
+
+                    <USeparator v-if="approve && !state.stampId" :label="$t('common.or')" />
+
                     <UFormField
-                        v-if="approve"
+                        v-if="approve && !state.stampId"
                         class="mx-auto"
                         name="signature"
                         :label="$t('common.signature')"
@@ -148,3 +215,17 @@ async function closeDrawer(): Promise<void> {
         </template>
     </UDrawer>
 </template>
+
+<style scoped>
+.stamp-option-preview {
+    width: 4rem;
+    height: 2rem;
+}
+
+.stamp-option-preview :deep(svg),
+.stamp-preview :deep(svg) {
+    width: 100%;
+    height: 100%;
+    max-height: 12rem;
+}
+</style>

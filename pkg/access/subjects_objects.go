@@ -128,11 +128,10 @@ func NewDocumentStampsSubjectObjectAccess(db *sql.DB) *DocumentStampsObjectAcces
 	return &DocumentStampsObjectAccess{NewSubjectObjectAccess(db, SubjectObjectAccessConfig{
 		TargetTable: table.FivenetDocumentsStamps,
 		TargetColumns: &SubjectTargetTableColumns{
-			ID:         table.FivenetDocumentsStamps.ID,
-			CreatedAt:  table.FivenetDocumentsStamps.CreatedAt,
-			UpdatedAt:  table.FivenetDocumentsStamps.UpdatedAt,
-			DeletedAt:  table.FivenetDocumentsStamps.DeletedAt,
-			CreatorJob: table.FivenetDocumentsStamps.Name,
+			ID:        table.FivenetDocumentsStamps.ID,
+			CreatedAt: table.FivenetDocumentsStamps.CreatedAt,
+			UpdatedAt: table.FivenetDocumentsStamps.UpdatedAt,
+			DeletedAt: table.FivenetDocumentsStamps.DeletedAt,
 		},
 		AccessTable: table.FivenetDocumentsStampsAccess,
 		AccessColumns: &SubjectAccessColumns{
@@ -150,10 +149,7 @@ func NewDocumentStampsSubjectObjectAccess(db *sql.DB) *DocumentStampsObjectAcces
 		CalculatedVisibilitySubjectSubjectID:  table.FivenetDocumentsStampsVisibilitySubject.SubjectID,
 		CalculatedVisibilitySubjectAccess:     table.FivenetDocumentsStampsVisibilitySubject.Access,
 		CalculatedVisibilitySubjectEffect:     table.FivenetDocumentsStampsVisibilitySubject.Effect,
-		Visibility: VisibilityPolicy{
-			Rules: []VisibilityRule{{Kind: VisibilityRuleCreator}},
-		},
-		CalculatedVisibilityMaps: true,
+		CalculatedVisibilityMaps:              true,
 	})}
 }
 

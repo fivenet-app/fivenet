@@ -292,6 +292,9 @@ var PermsRemap = map[string][]perms.PermissionRef{
 	"documents.StampsService/GetStamp": {
 		permsdocuments.StampsService.ListUsableStamps.Perm,
 	},
+	"documents.StampsService/ListStamps": {
+		permsdocuments.StampsService.ListUsableStamps.Perm,
+	},
 
 	// Service: documents.TemplatesService
 	"documents.TemplatesService/GetTemplate": {

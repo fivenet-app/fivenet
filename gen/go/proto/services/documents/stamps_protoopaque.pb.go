@@ -27,13 +27,11 @@ const (
 )
 
 type ListUsableStampsRequest struct {
-	state                  protoimpl.MessageState      `protogen:"opaque.v1"`
-	xxx_hidden_Pagination  *database.PaginationRequest `protobuf:"bytes,1,opt,name=pagination,proto3"`
-	xxx_hidden_DocumentId  int64                       `protobuf:"varint,2,opt,name=document_id,json=documentId,proto3,oneof"`
-	XXX_raceDetectHookData protoimpl.RaceDetectHookData
-	XXX_presence           [1]uint32
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	state                 protoimpl.MessageState      `protogen:"opaque.v1"`
+	xxx_hidden_Pagination *database.PaginationRequest `protobuf:"bytes,1,opt,name=pagination,proto3"`
+	xxx_hidden_DocumentId int64                       `protobuf:"varint,2,opt,name=document_id,json=documentId,proto3"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
 }
 
 func (x *ListUsableStampsRequest) Reset() {
@@ -81,7 +79,6 @@ func (x *ListUsableStampsRequest) SetPagination(v *database.PaginationRequest) {
 
 func (x *ListUsableStampsRequest) SetDocumentId(v int64) {
 	x.xxx_hidden_DocumentId = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
 }
 
 func (x *ListUsableStampsRequest) HasPagination() bool {
@@ -91,28 +88,17 @@ func (x *ListUsableStampsRequest) HasPagination() bool {
 	return x.xxx_hidden_Pagination != nil
 }
 
-func (x *ListUsableStampsRequest) HasDocumentId() bool {
-	if x == nil {
-		return false
-	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
-}
-
 func (x *ListUsableStampsRequest) ClearPagination() {
 	x.xxx_hidden_Pagination = nil
-}
-
-func (x *ListUsableStampsRequest) ClearDocumentId() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
-	x.xxx_hidden_DocumentId = 0
 }
 
 type ListUsableStampsRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
 	Pagination *database.PaginationRequest
-	// If set, only stamps usable for signing this document are returned
-	DocumentId *int64
+	// Recorded with the request for document approval audit context. It does not
+	// affect which ACL-authorized stamps are returned.
+	DocumentId int64
 }
 
 func (b0 ListUsableStampsRequest_builder) Build() *ListUsableStampsRequest {
@@ -120,10 +106,91 @@ func (b0 ListUsableStampsRequest_builder) Build() *ListUsableStampsRequest {
 	b, x := &b0, m0
 	_, _ = b, x
 	x.xxx_hidden_Pagination = b.Pagination
-	if b.DocumentId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
-		x.xxx_hidden_DocumentId = *b.DocumentId
+	x.xxx_hidden_DocumentId = b.DocumentId
+	return m0
+}
+
+type ListStampsRequest struct {
+	state                     protoimpl.MessageState      `protogen:"opaque.v1"`
+	xxx_hidden_Pagination     *database.PaginationRequest `protobuf:"bytes,1,opt,name=pagination,proto3"`
+	xxx_hidden_IncludeDeleted bool                        `protobuf:"varint,2,opt,name=include_deleted,json=includeDeleted,proto3"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
+}
+
+func (x *ListStampsRequest) Reset() {
+	*x = ListStampsRequest{}
+	mi := &file_services_documents_stamps_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListStampsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListStampsRequest) ProtoMessage() {}
+
+func (x *ListStampsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_services_documents_stamps_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
 	}
+	return mi.MessageOf(x)
+}
+
+func (x *ListStampsRequest) GetPagination() *database.PaginationRequest {
+	if x != nil {
+		return x.xxx_hidden_Pagination
+	}
+	return nil
+}
+
+func (x *ListStampsRequest) GetIncludeDeleted() bool {
+	if x != nil {
+		return x.xxx_hidden_IncludeDeleted
+	}
+	return false
+}
+
+func (x *ListStampsRequest) SetPagination(v *database.PaginationRequest) {
+	x.xxx_hidden_Pagination = v
+}
+
+func (x *ListStampsRequest) SetIncludeDeleted(v bool) {
+	x.xxx_hidden_IncludeDeleted = v
+}
+
+func (x *ListStampsRequest) HasPagination() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Pagination != nil
+}
+
+func (x *ListStampsRequest) ClearPagination() {
+	x.xxx_hidden_Pagination = nil
+}
+
+type ListStampsRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Pagination *database.PaginationRequest
+	// Restricted to job admins. The catalog only; deleted stamps are never
+	// usable for approvals.
+	IncludeDeleted bool
+}
+
+func (b0 ListStampsRequest_builder) Build() *ListStampsRequest {
+	m0 := &ListStampsRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Pagination = b.Pagination
+	x.xxx_hidden_IncludeDeleted = b.IncludeDeleted
 	return m0
 }
 
@@ -137,7 +204,7 @@ type ListUsableStampsResponse struct {
 
 func (x *ListUsableStampsResponse) Reset() {
 	*x = ListUsableStampsResponse{}
-	mi := &file_services_documents_stamps_proto_msgTypes[1]
+	mi := &file_services_documents_stamps_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -149,7 +216,7 @@ func (x *ListUsableStampsResponse) String() string {
 func (*ListUsableStampsResponse) ProtoMessage() {}
 
 func (x *ListUsableStampsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_services_documents_stamps_proto_msgTypes[1]
+	mi := &file_services_documents_stamps_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -220,7 +287,7 @@ type GetStampRequest struct {
 
 func (x *GetStampRequest) Reset() {
 	*x = GetStampRequest{}
-	mi := &file_services_documents_stamps_proto_msgTypes[2]
+	mi := &file_services_documents_stamps_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -232,7 +299,7 @@ func (x *GetStampRequest) String() string {
 func (*GetStampRequest) ProtoMessage() {}
 
 func (x *GetStampRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_services_documents_stamps_proto_msgTypes[2]
+	mi := &file_services_documents_stamps_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -277,7 +344,7 @@ type GetStampResponse struct {
 
 func (x *GetStampResponse) Reset() {
 	*x = GetStampResponse{}
-	mi := &file_services_documents_stamps_proto_msgTypes[3]
+	mi := &file_services_documents_stamps_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -289,7 +356,7 @@ func (x *GetStampResponse) String() string {
 func (*GetStampResponse) ProtoMessage() {}
 
 func (x *GetStampResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_services_documents_stamps_proto_msgTypes[3]
+	mi := &file_services_documents_stamps_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -345,7 +412,7 @@ type UpsertStampRequest struct {
 
 func (x *UpsertStampRequest) Reset() {
 	*x = UpsertStampRequest{}
-	mi := &file_services_documents_stamps_proto_msgTypes[4]
+	mi := &file_services_documents_stamps_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -357,7 +424,7 @@ func (x *UpsertStampRequest) String() string {
 func (*UpsertStampRequest) ProtoMessage() {}
 
 func (x *UpsertStampRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_services_documents_stamps_proto_msgTypes[4]
+	mi := &file_services_documents_stamps_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -413,7 +480,7 @@ type UpsertStampResponse struct {
 
 func (x *UpsertStampResponse) Reset() {
 	*x = UpsertStampResponse{}
-	mi := &file_services_documents_stamps_proto_msgTypes[5]
+	mi := &file_services_documents_stamps_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -425,7 +492,7 @@ func (x *UpsertStampResponse) String() string {
 func (*UpsertStampResponse) ProtoMessage() {}
 
 func (x *UpsertStampResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_services_documents_stamps_proto_msgTypes[5]
+	mi := &file_services_documents_stamps_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -481,7 +548,7 @@ type DeleteStampRequest struct {
 
 func (x *DeleteStampRequest) Reset() {
 	*x = DeleteStampRequest{}
-	mi := &file_services_documents_stamps_proto_msgTypes[6]
+	mi := &file_services_documents_stamps_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -493,7 +560,7 @@ func (x *DeleteStampRequest) String() string {
 func (*DeleteStampRequest) ProtoMessage() {}
 
 func (x *DeleteStampRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_services_documents_stamps_proto_msgTypes[6]
+	mi := &file_services_documents_stamps_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -537,7 +604,7 @@ type DeleteStampResponse struct {
 
 func (x *DeleteStampResponse) Reset() {
 	*x = DeleteStampResponse{}
-	mi := &file_services_documents_stamps_proto_msgTypes[7]
+	mi := &file_services_documents_stamps_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -549,7 +616,7 @@ func (x *DeleteStampResponse) String() string {
 func (*DeleteStampResponse) ProtoMessage() {}
 
 func (x *DeleteStampResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_services_documents_stamps_proto_msgTypes[7]
+	mi := &file_services_documents_stamps_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -576,14 +643,18 @@ var File_services_documents_stamps_proto protoreflect.FileDescriptor
 
 const file_services_documents_stamps_proto_rawDesc = "" +
 	"\n" +
-	"\x1fservices/documents/stamps.proto\x12\x12services.documents\x1a\x1fcodegen/itemslen/itemslen.proto\x1a\x19codegen/perms/perms.proto\x1a(resources/common/database/database.proto\x1a&resources/documents/stamps/stamp.proto\"\x9d\x01\n" +
+	"\x1fservices/documents/stamps.proto\x12\x12services.documents\x1a\x1fcodegen/itemslen/itemslen.proto\x1a\x19codegen/perms/perms.proto\x1a(resources/common/database/database.proto\x1a&resources/documents/stamps/stamp.proto\"\x88\x01\n" +
 	"\x17ListUsableStampsRequest\x12L\n" +
 	"\n" +
 	"pagination\x18\x01 \x01(\v2,.resources.common.database.PaginationRequestR\n" +
-	"pagination\x12$\n" +
-	"\vdocument_id\x18\x02 \x01(\x03H\x00R\n" +
-	"documentId\x88\x01\x01B\x0e\n" +
-	"\f_document_id\"\xaa\x01\n" +
+	"pagination\x12\x1f\n" +
+	"\vdocument_id\x18\x02 \x01(\x03R\n" +
+	"documentId\"\x8a\x01\n" +
+	"\x11ListStampsRequest\x12L\n" +
+	"\n" +
+	"pagination\x18\x01 \x01(\v2,.resources.common.database.PaginationRequestR\n" +
+	"pagination\x12'\n" +
+	"\x0finclude_deleted\x18\x02 \x01(\bR\x0eincludeDeleted\"\xaa\x01\n" +
 	"\x18ListUsableStampsResponse\x12M\n" +
 	"\n" +
 	"pagination\x18\x01 \x01(\v2-.resources.common.database.PaginationResponseR\n" +
@@ -599,47 +670,53 @@ const file_services_documents_stamps_proto_rawDesc = "" +
 	"\x05stamp\x18\x01 \x01(\v2!.resources.documents.stamps.StampR\x05stamp\"/\n" +
 	"\x12DeleteStampRequest\x12\x19\n" +
 	"\bstamp_id\x18\x01 \x01(\x03R\astampId\"\x15\n" +
-	"\x13DeleteStampResponse2\xde\x03\n" +
+	"\x13DeleteStampResponse2\xdb\x04\n" +
 	"\rStampsService\x12u\n" +
-	"\x10ListUsableStamps\x12+.services.documents.ListUsableStampsRequest\x1a,.services.documents.ListUsableStampsResponse\"\x06\xd2\xf3\x18\x02\b\x01\x12o\n" +
+	"\x10ListUsableStamps\x12+.services.documents.ListUsableStampsRequest\x1a,.services.documents.ListUsableStampsResponse\"\x06\xd2\xf3\x18\x02\b\x01\x12{\n" +
+	"\n" +
+	"ListStamps\x12%.services.documents.ListStampsRequest\x1a,.services.documents.ListUsableStampsResponse\"\x18\xd2\xf3\x18\x14\b\x01\"\x10ListUsableStamps\x12o\n" +
 	"\bGetStamp\x12#.services.documents.GetStampRequest\x1a$.services.documents.GetStampResponse\"\x18\xd2\xf3\x18\x14\b\x01\"\x10ListUsableStamps\x12f\n" +
 	"\vUpsertStamp\x12&.services.documents.UpsertStampRequest\x1a'.services.documents.UpsertStampResponse\"\x06\xd2\xf3\x18\x02\b\x01\x12f\n" +
 	"\vDeleteStamp\x12&.services.documents.DeleteStampRequest\x1a'.services.documents.DeleteStampResponse\"\x06\xd2\xf3\x18\x02\b\x01\x1a\x15\xea\xf3\x18\x11\b9\x12\ri-mdi-stamperBPZNgithub.com/fivenet-app/fivenet/v2026/gen/go/proto/services/documents;documentsb\x06proto3"
 
-var file_services_documents_stamps_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_services_documents_stamps_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_services_documents_stamps_proto_goTypes = []any{
 	(*ListUsableStampsRequest)(nil),     // 0: services.documents.ListUsableStampsRequest
-	(*ListUsableStampsResponse)(nil),    // 1: services.documents.ListUsableStampsResponse
-	(*GetStampRequest)(nil),             // 2: services.documents.GetStampRequest
-	(*GetStampResponse)(nil),            // 3: services.documents.GetStampResponse
-	(*UpsertStampRequest)(nil),          // 4: services.documents.UpsertStampRequest
-	(*UpsertStampResponse)(nil),         // 5: services.documents.UpsertStampResponse
-	(*DeleteStampRequest)(nil),          // 6: services.documents.DeleteStampRequest
-	(*DeleteStampResponse)(nil),         // 7: services.documents.DeleteStampResponse
-	(*database.PaginationRequest)(nil),  // 8: resources.common.database.PaginationRequest
-	(*database.PaginationResponse)(nil), // 9: resources.common.database.PaginationResponse
-	(*stamps.Stamp)(nil),                // 10: resources.documents.stamps.Stamp
+	(*ListStampsRequest)(nil),           // 1: services.documents.ListStampsRequest
+	(*ListUsableStampsResponse)(nil),    // 2: services.documents.ListUsableStampsResponse
+	(*GetStampRequest)(nil),             // 3: services.documents.GetStampRequest
+	(*GetStampResponse)(nil),            // 4: services.documents.GetStampResponse
+	(*UpsertStampRequest)(nil),          // 5: services.documents.UpsertStampRequest
+	(*UpsertStampResponse)(nil),         // 6: services.documents.UpsertStampResponse
+	(*DeleteStampRequest)(nil),          // 7: services.documents.DeleteStampRequest
+	(*DeleteStampResponse)(nil),         // 8: services.documents.DeleteStampResponse
+	(*database.PaginationRequest)(nil),  // 9: resources.common.database.PaginationRequest
+	(*database.PaginationResponse)(nil), // 10: resources.common.database.PaginationResponse
+	(*stamps.Stamp)(nil),                // 11: resources.documents.stamps.Stamp
 }
 var file_services_documents_stamps_proto_depIdxs = []int32{
-	8,  // 0: services.documents.ListUsableStampsRequest.pagination:type_name -> resources.common.database.PaginationRequest
-	9,  // 1: services.documents.ListUsableStampsResponse.pagination:type_name -> resources.common.database.PaginationResponse
-	10, // 2: services.documents.ListUsableStampsResponse.stamps:type_name -> resources.documents.stamps.Stamp
-	10, // 3: services.documents.GetStampResponse.stamp:type_name -> resources.documents.stamps.Stamp
-	10, // 4: services.documents.UpsertStampRequest.stamp:type_name -> resources.documents.stamps.Stamp
-	10, // 5: services.documents.UpsertStampResponse.stamp:type_name -> resources.documents.stamps.Stamp
-	0,  // 6: services.documents.StampsService.ListUsableStamps:input_type -> services.documents.ListUsableStampsRequest
-	2,  // 7: services.documents.StampsService.GetStamp:input_type -> services.documents.GetStampRequest
-	4,  // 8: services.documents.StampsService.UpsertStamp:input_type -> services.documents.UpsertStampRequest
-	6,  // 9: services.documents.StampsService.DeleteStamp:input_type -> services.documents.DeleteStampRequest
-	1,  // 10: services.documents.StampsService.ListUsableStamps:output_type -> services.documents.ListUsableStampsResponse
-	3,  // 11: services.documents.StampsService.GetStamp:output_type -> services.documents.GetStampResponse
-	5,  // 12: services.documents.StampsService.UpsertStamp:output_type -> services.documents.UpsertStampResponse
-	7,  // 13: services.documents.StampsService.DeleteStamp:output_type -> services.documents.DeleteStampResponse
-	10, // [10:14] is the sub-list for method output_type
-	6,  // [6:10] is the sub-list for method input_type
-	6,  // [6:6] is the sub-list for extension type_name
-	6,  // [6:6] is the sub-list for extension extendee
-	0,  // [0:6] is the sub-list for field type_name
+	9,  // 0: services.documents.ListUsableStampsRequest.pagination:type_name -> resources.common.database.PaginationRequest
+	9,  // 1: services.documents.ListStampsRequest.pagination:type_name -> resources.common.database.PaginationRequest
+	10, // 2: services.documents.ListUsableStampsResponse.pagination:type_name -> resources.common.database.PaginationResponse
+	11, // 3: services.documents.ListUsableStampsResponse.stamps:type_name -> resources.documents.stamps.Stamp
+	11, // 4: services.documents.GetStampResponse.stamp:type_name -> resources.documents.stamps.Stamp
+	11, // 5: services.documents.UpsertStampRequest.stamp:type_name -> resources.documents.stamps.Stamp
+	11, // 6: services.documents.UpsertStampResponse.stamp:type_name -> resources.documents.stamps.Stamp
+	0,  // 7: services.documents.StampsService.ListUsableStamps:input_type -> services.documents.ListUsableStampsRequest
+	1,  // 8: services.documents.StampsService.ListStamps:input_type -> services.documents.ListStampsRequest
+	3,  // 9: services.documents.StampsService.GetStamp:input_type -> services.documents.GetStampRequest
+	5,  // 10: services.documents.StampsService.UpsertStamp:input_type -> services.documents.UpsertStampRequest
+	7,  // 11: services.documents.StampsService.DeleteStamp:input_type -> services.documents.DeleteStampRequest
+	2,  // 12: services.documents.StampsService.ListUsableStamps:output_type -> services.documents.ListUsableStampsResponse
+	2,  // 13: services.documents.StampsService.ListStamps:output_type -> services.documents.ListUsableStampsResponse
+	4,  // 14: services.documents.StampsService.GetStamp:output_type -> services.documents.GetStampResponse
+	6,  // 15: services.documents.StampsService.UpsertStamp:output_type -> services.documents.UpsertStampResponse
+	8,  // 16: services.documents.StampsService.DeleteStamp:output_type -> services.documents.DeleteStampResponse
+	12, // [12:17] is the sub-list for method output_type
+	7,  // [7:12] is the sub-list for method input_type
+	7,  // [7:7] is the sub-list for extension type_name
+	7,  // [7:7] is the sub-list for extension extendee
+	0,  // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_services_documents_stamps_proto_init() }
@@ -647,14 +724,13 @@ func file_services_documents_stamps_proto_init() {
 	if File_services_documents_stamps_proto != nil {
 		return
 	}
-	file_services_documents_stamps_proto_msgTypes[0].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_services_documents_stamps_proto_rawDesc), len(file_services_documents_stamps_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   8,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
