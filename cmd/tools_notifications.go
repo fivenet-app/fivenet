@@ -25,7 +25,7 @@ type ToolsNotificationsCmd struct {
 }
 
 type NotificationSendCmd struct {
-	UserID int32 `help:"Target user ID." required:""`
+	UserID int32 `help:"Target character/citizen ID (not the account ID)." required:""`
 
 	Type     string `help:"Notification type."     default:"info"    enum:"error,warning,info,success"`
 	Category string `help:"Notification category." default:"general" enum:"general,document,calendar"`
@@ -75,7 +75,7 @@ func (c *NotificationSendCmd) Run(_ *kong.Context) error {
 	}
 
 	fmt.Printf(
-		"Published notification to %s (stream: %s, seq: %d)\n",
+		"Published transient notification to %s (stream: %s, seq: %d). It is delivered only to an active browser stream and is not saved to the notification center.\n",
 		subject,
 		ack.Stream,
 		ack.Sequence,

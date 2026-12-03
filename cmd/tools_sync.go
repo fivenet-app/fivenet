@@ -54,11 +54,18 @@ func syncStatusRequestError(err error) error {
 	errMessage := err.Error()
 
 	if strings.Contains(errMessage, "HTTP status code received from server: 404") {
-		return fmt.Errorf("sync status request failed: the sync API endpoint returned HTTP 404 (Not Found); the sync API may be disabled or the host/port points to a different service\nunderlying error: %w", err)
+		return fmt.Errorf(
+			"sync status request failed: the sync API endpoint returned HTTP 404 (Not Found); the sync API may be disabled or the host/port points to a different service\nunderlying error: %w",
+			err,
+		)
 	}
 
-	if strings.Contains(strings.ToLower(errMessage), "http2") || strings.Contains(errMessage, "HTTP/2") {
-		return fmt.Errorf("sync status request failed: the target does not support HTTP/2; gRPC requires HTTP/2, so configure the proxy or load balancer to accept and forward HTTP/2 (gRPC) traffic\nunderlying error: %w", err)
+	if strings.Contains(strings.ToLower(errMessage), "http2") ||
+		strings.Contains(errMessage, "HTTP/2") {
+		return fmt.Errorf(
+			"sync status request failed: the target does not support HTTP/2; gRPC requires HTTP/2, so configure the proxy or load balancer to accept and forward HTTP/2 (gRPC) traffic\nunderlying error: %w",
+			err,
+		)
 	}
 
 	return fmt.Errorf("sync status request failed\nunderlying error: %w", err)

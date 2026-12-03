@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -18,8 +18,11 @@ func TestSyncStatusRequestError(t *testing.T) {
 		contains string
 	}{
 		{
-			name:     "http 404",
-			err:      status.Error(codes.Unimplemented, "unexpected HTTP status code received from server: 404 (Not Found)"),
+			name: "http 404",
+			err: status.Error(
+				codes.Unimplemented,
+				"unexpected HTTP status code received from server: 404 (Not Found)",
+			),
 			contains: "sync API endpoint returned HTTP 404",
 		},
 		{
@@ -36,11 +39,13 @@ func TestSyncStatusRequestError(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			err := syncStatusRequestError(tt.err)
 
-			assert.ErrorContains(t, err, tt.contains)
-			assert.ErrorContains(t, err, "\nunderlying error: ")
-			assert.ErrorIs(t, err, tt.err)
+			require.ErrorContains(t, err, tt.contains)
+			require.ErrorContains(t, err, "\nunderlying error: ")
+			require.ErrorIs(t, err, tt.err)
 		})
 	}
 }
