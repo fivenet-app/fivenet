@@ -209,6 +209,11 @@ function createFabricEditor() {
         canvasElement: HTMLCanvasElement,
         opts: Partial<CanvasOptions>,
     ) => {
+        history.value = [];
+        redoStack.value = [];
+        activeObject.value = null;
+        clipboard.value = null;
+
         const fabricCanvas = new Canvas(canvasElement, {
             backgroundColor: '#ffffff00', // Transparent
             selection: true,
@@ -261,6 +266,7 @@ function createFabricEditor() {
         fabricCanvas.on('object:modified', saveHistory);
         fabricCanvas.on('object:added', saveHistory);
         fabricCanvas.on('object:removed', saveHistory);
+        saveHistory();
 
         const handleWheel = (evt: WheelEvent) => {
             evt.preventDefault();

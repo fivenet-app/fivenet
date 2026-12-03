@@ -76,7 +76,7 @@ const text = ref<string>(t('components.fabric_editor.curved_text.title').valueOf
                     </template>
                 </UPopover>
 
-                <template v-if="disableShapeInput">
+                <template v-if="!disableShapeInput">
                     <UButton
                         size="xs"
                         icon="i-mdi-note-text"

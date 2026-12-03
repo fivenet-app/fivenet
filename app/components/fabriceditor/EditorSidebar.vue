@@ -430,7 +430,7 @@ const updateCurvedTextFillColor = (val: string) => {
                 </div>
 
                 <!-- HTML Input properties -->
-                <div v-else-if="activeObject.isType('html-input')" class="flex flex-col gap-2">
+                <div v-else-if="!disableShapeInput && activeObject.isType('html-input')" class="flex flex-col gap-2">
                     <UFormField name="name" label="Name" required>
                         <UInput
                             class="w-full"

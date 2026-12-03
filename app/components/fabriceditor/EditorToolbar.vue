@@ -140,10 +140,10 @@ const fileMenuItems = computed<DropdownMenuItem[][]>(() => [
 
         <UFieldGroup>
             <UTooltip :text="$t('components.fabric_editor.bring_forward')">
-                <UButton variant="ghost" icon="i-mdi-arrange-bring-forward" @click="bringToFront" />
+                <UButton variant="ghost" icon="i-mdi-arrange-bring-forward" @click="bringForward" />
             </UTooltip>
             <UTooltip :text="$t('components.fabric_editor.bring_to_front')">
-                <UButton variant="ghost" icon="i-mdi-arrange-bring-to-front" @click="bringForward" />
+                <UButton variant="ghost" icon="i-mdi-arrange-bring-to-front" @click="bringToFront" />
             </UTooltip>
             <UTooltip :text="$t('components.fabric_editor.send_to_back')">
                 <UButton variant="ghost" icon="i-mdi-arrange-send-to-back" @click="sendToBack" />

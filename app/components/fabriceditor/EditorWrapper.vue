@@ -57,14 +57,23 @@ onMounted(async () => {
 
     initCanvas(canvasContainer.value, canvasEl.value, { width, height });
 
-    if (svgData.value && svgData.value !== '') importSVG(svgData.value);
+    if (svgData.value) await importSVG(svgData.value);
+
+    // Imported SVG dimensions must not override a fixed-size editor such as a stamp.
+    if (props.maxHeight) documentSize.value.height = props.maxHeight;
+    if (props.maxWidth) documentSize.value.width = props.maxWidth;
 
     fitToView();
 
-    const emitChange = () => (svgData.value = canvas.value?.toSVG());
-    canvas.value?.on('object:added', emitChange);
-    canvas.value?.on('object:modified', emitChange);
-    canvas.value?.on('object:removed', emitChange);
+    // Property-panel changes call renderAll(), but Fabric does not emit an
+    // object:modified event for those programmatic updates. Sync after every
+    // render so all edits, including styling changes, are saved to the model.
+    const emitChange = () => {
+        if (canvas.value) svgData.value = canvas.value.toSVG();
+    };
+    canvas.value?.on('after:render', emitChange);
+
+    onBeforeUnmount(() => canvas.value?.off('after:render', emitChange));
 });
 </script>
 
