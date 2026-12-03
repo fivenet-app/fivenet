@@ -96,6 +96,8 @@ const fileMenuItems = computed<DropdownMenuItem[][]>(() => [
                     },
                 }),
         },
+    ],
+    [
         {
             label: t('components.fabric_editor.export.title'),
             icon: 'i-mdi-export',
