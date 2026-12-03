@@ -61,3 +61,6 @@ minimumReleaseAgeExclude:
   - '@nuxt/*'
   - '@nuxtjs/*'
   - '@galexrt/*'
+permissions:
+  "@nuxtjs/robots":
+    skills: false

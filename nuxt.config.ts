@@ -292,11 +292,12 @@ export default defineNuxtConfig({
                 '@tiptap/pm/state',
                 '@tiptap/pm/view',
                 '@tiptap/y-tiptap',
+                '@vue-leaflet/vue-leaflet',
                 '@vueuse/integrations/useSortable',
                 'browser-headers', // CJS
                 'css-blank-pseudo/browser',
                 'css-has-pseudo/browser',
-                'diff-match-patch',
+                'diff-match-patch', // CJS
                 'fabric',
                 'fabric/extensions',
                 'howler', // CJS
