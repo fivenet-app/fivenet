@@ -26,6 +26,18 @@ const canvasEl = useTemplateRef('canvasEl');
 // Get composable state and methods
 const { canvas, documentSize, initCanvas, importSVG, fitToView } = useFabricEditor();
 
+/**
+ * Serialize on demand for consumers that persist the editor state. Fabric
+ * batches renders in an animation frame, so relying solely on `after:render`
+ * can leave the v-model one frame behind when a form is submitted.
+ */
+const syncSvgData = (): string | undefined => {
+    if (canvas.value) svgData.value = canvas.value.toSVG();
+    return svgData.value;
+};
+
+defineExpose({ syncSvgData });
+
 onMounted(async () => {
     if (!canvasContainer.value) {
         console.error('EditorCanvas requires a container element');
@@ -68,9 +80,7 @@ onMounted(async () => {
     // Property-panel changes call renderAll(), but Fabric does not emit an
     // object:modified event for those programmatic updates. Sync after every
     // render so all edits, including styling changes, are saved to the model.
-    const emitChange = () => {
-        if (canvas.value) svgData.value = canvas.value.toSVG();
-    };
+    const emitChange = () => syncSvgData();
     canvas.value?.on('after:render', emitChange);
 
     onBeforeUnmount(() => canvas.value?.off('after:render', emitChange));

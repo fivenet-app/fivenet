@@ -43,10 +43,13 @@ const state = reactive<Schema>({
     },
 });
 
+const editorWrapper = useTemplateRef<InstanceType<typeof EditorWrapper>>('editorWrapper');
+
 const stampsClient = await getDocumentsStampsClient();
 
 async function createOrUpsertStamp(values: Schema) {
     normalizeAccessEntryIds(values.access.jobs);
+    editorWrapper.value?.syncSvgData();
 
     try {
         const call = stampsClient.upsertStamp({
@@ -54,7 +57,7 @@ async function createOrUpsertStamp(values: Schema) {
                 id: 0,
                 job: '',
                 name: values.name,
-                svgTemplate: values.svgData,
+                svgTemplate: state.svgData,
                 access: values.access,
             },
         });
@@ -113,6 +116,7 @@ const { submit } = useSubmitGuard(async (event: FormSubmitEvent<Schema>) => {
 
             <template #body>
                 <EditorWrapper
+                    ref="editorWrapper"
                     v-model="state.svgData"
                     :max-width="900"
                     :max-height="350"
