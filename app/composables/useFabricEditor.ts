@@ -430,6 +430,20 @@ function createFabricEditor() {
         return tag === 'input' || tag === 'textarea' || document.activeElement?.getAttribute('contenteditable') === 'true';
     };
 
+    const selectAll = () => {
+        if (!canvas.value) return;
+
+        const objects = canvas.value.getObjects().filter((object) => object !== borderBox.value && object.selectable !== false);
+
+        canvas.value.discardActiveObject();
+        if (objects.length === 1) {
+            canvas.value.setActiveObject(objects[0]);
+        } else if (objects.length > 1) {
+            canvas.value.setActiveObject(new ActiveSelection(objects, { canvas: canvas.value }));
+        }
+        canvas.value.requestRenderAll();
+    };
+
     // Keyboard event handler for shortcuts
     async function handleKeydown(e: KeyboardEvent) {
         if (!canvas.value || isInputFocused()) return;
@@ -483,6 +497,13 @@ function createFabricEditor() {
         const ctrlKey = isMac ? e.metaKey : e.ctrlKey;
 
         if (ctrlKey) {
+            // Select all editable objects, excluding the document background.
+            if (e.key.toLowerCase() === 'a') {
+                selectAll();
+                e.preventDefault();
+                return;
+            }
+
             // Copy (Ctrl/Cmd+C)
             if (e.key === 'c') {
                 if (active) {
