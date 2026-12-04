@@ -5,7 +5,7 @@ go 1.27.4
 require (
 	github.com/fivenet-app/fivenet/v2026 v2026.11.3
 	github.com/go-sprout/sprout v1.1.2
-	github.com/lyft/protoc-gen-star/v2 v2.0.4
+	github.com/lyft/protoc-gen-star/v2 v2.3.0
 	google.golang.org/protobuf v1.36.12
 )
 
