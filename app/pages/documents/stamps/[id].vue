@@ -12,6 +12,7 @@ import DataPendingBlock from '~/components/partials/data/DataPendingBlock.vue';
 import { getDocumentsStampsClient } from '~~/gen/ts/clients';
 import type { JobAccess, QualificationAccess, UserAccess } from '~~/gen/ts/resources/access/access';
 import { AccessLevel } from '~~/gen/ts/resources/documents/stamps/access';
+import { NotificationType } from '~~/gen/ts/resources/notifications/notifications';
 
 useHead({
     title: 'pages.documents.stamps.update',
@@ -32,6 +33,7 @@ definePageMeta({
 });
 
 const { can } = useAuth();
+const notifications = useNotificationsStore();
 
 const schema = z.object({
     name: z.string().min(1).max(120),
@@ -74,6 +76,12 @@ async function createOrUpsertStamp(values: Schema) {
             },
         });
         const { response } = await call;
+
+        notifications.add({
+            title: { key: 'notifications.action_successful.title', parameters: {} },
+            description: { key: 'notifications.action_successful.content', parameters: {} },
+            type: NotificationType.SUCCESS,
+        });
 
         return response;
     } catch (e) {

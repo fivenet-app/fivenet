@@ -32,7 +32,15 @@ const { canvas, documentSize, initCanvas, importSVG, fitToView } = useFabricEdit
  * can leave the v-model one frame behind when a form is submitted.
  */
 const syncSvgData = (): string | undefined => {
-    if (canvas.value) svgData.value = canvas.value.toSVG();
+    if (canvas.value) {
+        const { width, height } = documentSize.value;
+        svgData.value = canvas.value.toSVG({
+            width: `${width}px`,
+            height: `${height}px`,
+            // Persist document coordinates, not the editor's zoomed or panned viewport.
+            viewBox: { x: 0, y: 0, width, height },
+        });
+    }
     return svgData.value;
 };
 
