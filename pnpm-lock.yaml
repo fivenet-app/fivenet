@@ -567,8 +567,8 @@ importers:
         specifier: 10.7.1
         version: 10.7.1(postcss@8.5.34)
       cssnano:
-        specifier: 9.9.0
-        version: 9.9.0(postcss@8.5.34)
+        specifier: 10.0.1
+        version: 10.0.1(postcss@8.5.34)
       eslint:
         specifier: 10.16.0
         version: 10.16.0(jiti@2.7.0)(supports-color@10.2.2)
@@ -5402,6 +5402,12 @@ packages:
     resolution: {integrity: sha512-/Tb/JcjK111nNScGob5MNtsntNM1aCNUDipB/TkwZFhyDrrE47SOx/18wF2bbjgc3ZzCSKW1T5nt5EbFoAz/Vg==}
     engines: {node: '>=4'}
     hasBin: true
+
+  cssnano@10.0.1:
+    resolution: {integrity: sha512-DQme3LsWE8PlaM4pyNY4XeCtRTLBSm1I82ovKUPcZHtsnHYbgxvxgGm187J+tyTj7j0zoWCOKClvJR/ugMu2MQ==}
+    engines: {node: ^22.22.3 || ^24.15.0 || >=26.0}
+    peerDependencies:
+      postcss: ^8.5.34
 
   cssnano@9.9.0:
     resolution: {integrity: sha512-JS914Th2NRk2979JHJvbE3UjPtLmyXtPnr23NNul9BOQwEt9r/A2aM1STrKtKHAPc3XRaUDwMoqkXnjEpgHkAw==}
@@ -14872,6 +14878,15 @@ snapshots:
   cssdb@8.12.1: {}
 
   cssesc@3.0.0: {}
+
+  cssnano@10.0.1(postcss@8.5.34):
+    dependencies:
+      '@colordx/core': 7.5.0
+      '@csstools/css-tokenizer': 4.0.3
+      browserslist: 4.29.6
+      caniuse-lite: 1.0.30001830
+      postcss: 8.5.34
+      postcss-calc: 11.3.0(postcss@8.5.34)
 
   cssnano@9.9.0(postcss@8.5.34):
     dependencies:
