@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.29-labs
 
 # Version helper, computed once for the whole image build.
-FROM docker.io/library/alpine:3.24.4 AS version
+FROM docker.io/library/alpine:3.25.0 AS version
 
 WORKDIR /app
 
@@ -13,7 +13,7 @@ COPY internal/scripts/get-version.sh ./internal/scripts/get-version.sh
 RUN sh ./internal/scripts/get-version.sh > /version
 
 # Livemap Tiles Layer for improved caching
-FROM docker.io/library/alpine:3.24.4 AS livemaptiles
+FROM docker.io/library/alpine:3.25.0 AS livemaptiles
 
 WORKDIR /app
 
@@ -21,7 +21,7 @@ COPY ./public/images/livemap/tiles/ ./public/images/livemap/tiles/
 COPY ./public/images/livemap/overlays/ ./public/images/livemap/overlays/
 
 # Iconify icon sets for backend server
-FROM docker.io/library/alpine:3.24.4 AS iconsets
+FROM docker.io/library/alpine:3.25.0 AS iconsets
 
 WORKDIR /app
 
@@ -82,7 +82,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     make build-go GIT_VERSION="$version"
 
 # Final Image
-FROM docker.io/library/alpine:3.24.4
+FROM docker.io/library/alpine:3.25.0
 
 WORKDIR /app
 
