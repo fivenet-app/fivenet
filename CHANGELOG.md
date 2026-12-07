@@ -2,6 +2,34 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2026.12.0] - 2026-12-07
+
+### 🚀 Features
+
+- *(documents)* Integrate stamps with approvals
+- *(fabric)* Select all editable canvas objects
+
+### 🐛 Bug Fixes
+
+- *(ui)* Tweak transition times for top logo change
+- *(ui)* Limit top logo transition replays
+- *(nui)* Block game controls before text editor input
+- *(centrum)* Cleanup unit list entry styling
+- *(ui)* Change job label in top sidebar to font-semibold
+- *(timeclock)* Chart date label undefined issue
+- *(centrum)* Synchronize livemap user snapshots with KV cache revisions
+- *(settings)* Move job logo when renaming jobs
+- *(editor)* Use UCheckbox for Tiptap checkboxes
+- *(sync)* Clarify status command failures
+- *(cmd)* Clarify tool behavior
+- *(frontend)* Configure build dependencies
+- *(documents)* Harden stamp SVG editor
+- *(fabric)* Update toolbar/shapes buttons
+- *(stamps)* Serialize fabric canvas before saving
+- *(stamps)* Preserve saved canvas position
+- *(sounds)* Add reusable custom sounds and improve NUI playback
+- *(jobprops)* Handle concurrent job property updates
+
 ## [2026.11.3] - 2026-11-27
 
 ### 🚀 Features
