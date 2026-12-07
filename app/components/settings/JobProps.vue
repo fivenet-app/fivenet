@@ -12,7 +12,7 @@ import { useAuthStore } from '~/stores/auth';
 import { useSettingsStore } from '~/stores/settings';
 import { getSettingsSettingsClient } from '~~/gen/ts/clients';
 import type { Guild } from '~~/gen/ts/resources/discord/discord';
-import type { JobProps } from '~~/gen/ts/resources/jobs/props/props';
+import { JobProps } from '~~/gen/ts/resources/jobs/props/props';
 import { type DiscordSyncChange, UserInfoSyncUnemployedMode } from '~~/gen/ts/resources/jobs/settings/settings';
 import { NotificationType } from '~~/gen/ts/resources/notifications/notifications';
 import ConfirmModal from '../partials/ConfirmModal.vue';
@@ -34,6 +34,7 @@ const { streamerMode, nuiEnabled } = storeToRefs(settingsStore);
 const appConfig = useAppConfig();
 
 const authStore = useAuthStore();
+const { jobProps: authJobProps } = storeToRefs(authStore);
 
 const notifications = useNotificationsStore();
 
@@ -128,7 +129,7 @@ const state = reactive<Schema>({
 });
 
 const pendingJobLogo = ref<File | undefined>();
-const logoCacheBuster = ref(new Date().getTime());
+const logoCacheBuster = ref(0);
 const isDeletingJobLogo = ref(false);
 const { hasUnsavedChanges, syncSnapshot } = useSnapshotChanges(state, {
     dirty: computed(() => pendingJobLogo.value !== undefined),
@@ -237,7 +238,7 @@ async function setJobProps(values: Schema): Promise<void> {
             authStore.setJobProps(jobProps.value);
             setSettingsValues();
             pendingJobLogo.value = undefined;
-            logoCacheBuster.value = new Date().getTime();
+            hasRemoteJobPropsChange.value = false;
         }
     } catch (e) {
         handleGRPCError(e as RpcError);
@@ -295,7 +296,60 @@ function setSettingsValues(): void {
     syncSnapshot();
 }
 
-watch(jobProps, () => setSettingsValues());
+watch(jobProps, (updatedJobProps, previousJobProps) => {
+    if (
+        previousJobProps &&
+        (updatedJobProps?.logoFileId !== previousJobProps.logoFileId ||
+            updatedJobProps?.logoFile?.filePath !== previousJobProps.logoFile?.filePath)
+    ) {
+        logoCacheBuster.value += 1;
+    }
+
+    setSettingsValues();
+});
+
+const hasRemoteJobPropsChange = ref(false);
+
+async function refreshJobProps(): Promise<void> {
+    await refresh();
+    hasRemoteJobPropsChange.value = false;
+}
+
+// Job-property changes are broadcast through the notification stream. When
+// the form is clean, update it immediately. Otherwise retain the local draft
+// and let the user explicitly reload the authoritative server state.
+watch(authJobProps, (updatedJobProps) => {
+    const currentJobProps = jobProps.value;
+    if (!updatedJobProps || !currentJobProps || updatedJobProps.job !== currentJobProps.job) return;
+
+    if (JobProps.equals(updatedJobProps, currentJobProps)) return;
+
+    // The current save updates this page from its SetJobProps response. Ignore
+    // any stream event that races with that request to avoid a false conflict.
+    if (isSubmitting.value) return;
+
+    if (hasUnsavedChanges.value) {
+        if (hasRemoteJobPropsChange.value) return;
+
+        hasRemoteJobPropsChange.value = true;
+        notifications.add({
+            title: { key: 'notifications.settings.job_props.clientview_update.title', parameters: {} },
+            description: { key: 'notifications.settings.job_props.clientview_update.content', parameters: {} },
+            duration: 7500,
+            type: NotificationType.INFO,
+            actions: [
+                {
+                    label: { key: 'common.refresh', parameters: {} },
+                    icon: 'i-mdi-refresh',
+                    onClick: () => refreshJobProps(),
+                },
+            ],
+        });
+        return;
+    }
+
+    jobProps.value = { ...updatedJobProps };
+});
 
 const canEdit = can('settings.SettingsService/SetJobProps');
 

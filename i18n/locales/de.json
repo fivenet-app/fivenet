@@ -3878,7 +3878,11 @@
             },
             "job_props": {
                 "title": "Job Eigenschaften aktualisiert",
-                "content": "Die Job Eigenschaften wurden gespeichert."
+                "content": "Die Job Eigenschaften wurden gespeichert.",
+                "clientview_update": {
+                    "title": "Job-Eigenschaften aktualisiert",
+                    "content": "Die Job-Eigenschaften wurden von einer anderen Person aktualisiert. Klicke hier, um die Job-Eigenschaften neu zu laden."
+                }
             },
             "audit_log": {
                 "title": "Audit Protokoll: Eintrag kopiert",

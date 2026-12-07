@@ -3878,7 +3878,11 @@
             },
             "job_props": {
                 "title": "Updated Job Props",
-                "content": "Your job properties have been updated."
+                "content": "Your job properties have been updated.",
+                "clientview_update": {
+                    "title": "Job properties updated",
+                    "content": "Job properties have been updated by another user. Click here to reload the job properties."
+                }
             },
             "audit_log": {
                 "title": "Audit Log: Copied to clipboard",
