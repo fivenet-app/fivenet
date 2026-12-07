@@ -22,6 +22,18 @@ type StoredSound = {
     ext?: string;
 };
 
+export type CustomSound = {
+    id: string;
+    filename: string;
+    ext?: string;
+};
+
+type StoredCustomSound = CustomSound & {
+    blob: Blob;
+};
+
+// Built-in sounds are static assets. Keep this registry separate from custom sounds so a future dynamic sound API can
+// provide remote sources and cache metadata without changing the playback API.
 const SoundsRegister: Record<SoundKeys, string> = {
     notification: '/sounds/notification.aac',
     'dispatch.attention': '/sounds/dispatch/attention.aac',
@@ -32,12 +44,14 @@ const SoundsRegister: Record<SoundKeys, string> = {
 
 const DB_NAME = 'fivenet-sounds';
 const STORE_NAME = 'fivenet_sounds_v0';
+const CUSTOM_SOUNDS_STORE_NAME = 'fivenet_custom_sounds_v1';
+export const MAX_CUSTOM_SOUNDS = 10;
 
 const disabledSound: NotificationSound = { value: 'none' } as const;
 
 type CachedSound = {
     howl: HowlType;
-    src: string;
+    cacheKey: string;
     objectUrl?: string;
     format?: string | string[];
 };
@@ -51,57 +65,115 @@ let howlerPromise: Promise<typeof import('howler')> | undefined;
 function getDB(): Promise<IDBDatabase> {
     if (!dbPromise) {
         dbPromise = new Promise((resolve, reject) => {
-            const req = indexedDB.open(DB_NAME, 1);
+            const req = indexedDB.open(DB_NAME, 2);
 
             req.onupgradeneeded = () => {
                 const db = req.result;
                 if (!db.objectStoreNames.contains(STORE_NAME)) {
                     db.createObjectStore(STORE_NAME);
                 }
+                if (!db.objectStoreNames.contains(CUSTOM_SOUNDS_STORE_NAME)) {
+                    db.createObjectStore(CUSTOM_SOUNDS_STORE_NAME, { keyPath: 'id' });
+                }
             };
 
-            req.onsuccess = () => resolve(req.result);
+            req.onsuccess = () => {
+                const db = req.result;
+                db.onversionchange = () => {
+                    db.close();
+                    dbPromise = undefined;
+                };
+                resolve(db);
+            };
             req.onerror = () => reject(req.error ?? new Error('Failed to open IndexedDB'));
+            req.onblocked = () => reject(new Error('Sound storage is blocked by another open FiveNet tab'));
         });
     }
 
     return dbPromise;
 }
 
-export async function putSound(name: SoundKeys, blob: Blob, filename?: string): Promise<void> {
-    try {
-        const db = await getDB();
-        const transaction = db.transaction([STORE_NAME], 'readwrite');
-        const record: StoredSound = {
-            blob,
-            filename,
-            ext: deriveExtension(filename, blob.type),
-        };
-        transaction.objectStore(STORE_NAME).put(record, name);
+export async function putCustomSound(file: File): Promise<CustomSound> {
+    const db = await getDB();
+    const count = await requestResult<number>(txStore(db, CUSTOM_SOUNDS_STORE_NAME, 'readonly').count());
 
-        // Evict cached Howl so the new blob is used next play
-        const cached = soundCache.get(name);
-        cached?.howl.unload();
-        if (cached?.objectUrl) URL.revokeObjectURL(cached.objectUrl);
-        soundCache.delete(name);
-    } catch (e) {
-        console.warn('Failed to store custom sound', e);
+    if (count >= MAX_CUSTOM_SOUNDS) {
+        throw new Error(`A maximum of ${MAX_CUSTOM_SOUNDS} custom sounds can be stored`);
+    }
+
+    const sound: CustomSound = {
+        id: createSoundId(),
+        filename: file.name,
+        ext: deriveExtension(file.name, file.type),
+    };
+    const record: StoredCustomSound = { ...sound, blob: file };
+    const transaction = db.transaction([CUSTOM_SOUNDS_STORE_NAME], 'readwrite');
+    transaction.objectStore(CUSTOM_SOUNDS_STORE_NAME).put(record);
+    await transactionDone(transaction);
+    return sound;
+}
+
+export async function getCustomSounds(): Promise<CustomSound[]> {
+    const db = await getDB();
+    const transaction = db.transaction([CUSTOM_SOUNDS_STORE_NAME], 'readonly');
+    const sounds = await requestResult<StoredCustomSound[]>(transaction.objectStore(CUSTOM_SOUNDS_STORE_NAME).getAll());
+    return sounds.map(({ id, filename, ext }) => ({ id, filename, ext }));
+}
+
+export async function deleteCustomSound(id: string): Promise<void> {
+    const db = await getDB();
+    const transaction = db.transaction([CUSTOM_SOUNDS_STORE_NAME], 'readwrite');
+    transaction.objectStore(CUSTOM_SOUNDS_STORE_NAME).delete(id);
+    await transactionDone(transaction);
+
+    for (const [key, cached] of soundCache) {
+        if (cached.cacheKey === `custom:${id}`) {
+            cached.howl.unload();
+            if (cached.objectUrl) URL.revokeObjectURL(cached.objectUrl);
+            soundCache.delete(key);
+        }
     }
 }
 
-export async function deleteSound(name: SoundKeys): Promise<void> {
-    try {
-        const db = await getDB();
-        const transaction = db.transaction([STORE_NAME], 'readwrite');
-        transaction.objectStore(STORE_NAME).delete(name);
+/**
+ * Checks whether the browser can decode a custom sound before saving it. Playback is muted and stopped immediately.
+ */
+export function validateCustomSound(file: Blob): Promise<void> {
+    return new Promise((resolve, reject) => {
+        const objectUrl = URL.createObjectURL(file);
+        const audio = new Audio();
 
-        const cached = soundCache.get(name);
-        cached?.howl.unload();
-        if (cached?.objectUrl) URL.revokeObjectURL(cached.objectUrl);
-        soundCache.delete(name);
-    } catch (e) {
-        console.warn('Failed to delete custom sound', e);
-    }
+        const cleanup = () => {
+            clearTimeout(timeout);
+            audio.oncanplay = null;
+            audio.onerror = null;
+            audio.pause();
+            audio.removeAttribute('src');
+            audio.load();
+            URL.revokeObjectURL(objectUrl);
+        };
+        const fail = (message: string) => {
+            cleanup();
+            reject(new Error(message));
+        };
+
+        audio.preload = 'auto';
+        audio.muted = true;
+        audio.volume = 0;
+        audio.oncanplay = () => {
+            audio.play().then(
+                () => {
+                    cleanup();
+                    resolve();
+                },
+                () => fail('The selected sound could not be played'),
+            );
+        };
+        audio.onerror = () => fail('The selected file is not a supported audio format');
+        const timeout = setTimeout(() => fail('The selected sound took too long to load'), 10000);
+        audio.src = objectUrl;
+        audio.load();
+    });
 }
 
 export type UseSoundsOptions = Omit<HowlOptions, 'src' | 'volume' | 'onload'> & {
@@ -118,36 +190,42 @@ export type UseSoundsReturn = {
     stop: () => void;
 };
 
-type ResolvedSource = { src: string; objectUrl?: string; format?: string | string[] };
+type ResolvedSource = { src: string; cacheKey: string; objectUrl?: string; format?: string | string[]; html5?: boolean };
 
 async function resolveSoundSource(name: SoundKeys, sound: NotificationSound): Promise<ResolvedSource> {
     if (sound.value !== 'custom') {
-        return { src: SoundsRegister[name] };
+        return { src: SoundsRegister[name], cacheKey: `default:${name}` };
     }
 
     try {
         const db = await getDB();
-        const tx = db.transaction([STORE_NAME], 'readonly');
-        const store = tx.objectStore(STORE_NAME);
-
-        const stored: Blob | StoredSound | undefined = await new Promise((resolve, reject) => {
-            const req = store.get(name);
-            req.onsuccess = () => resolve(req.result as Blob | StoredSound | undefined);
-            req.onerror = () => reject(req.error ?? new Error('Failed to read sound blob'));
-        });
-
-        const blob = stored instanceof Blob ? stored : stored?.blob;
-        const ext = stored instanceof Blob ? undefined : stored?.ext;
+        const customStore = txStore(db, CUSTOM_SOUNDS_STORE_NAME, 'readonly');
+        const customSound = sound.custom
+            ? await requestResult<StoredCustomSound | undefined>(customStore.get(sound.custom))
+            : undefined;
+        const legacyStore = txStore(db, STORE_NAME, 'readonly');
+        const legacySound = customSound
+            ? undefined
+            : await requestResult<Blob | StoredSound | undefined>(legacyStore.get(name));
+        const blob = customSound?.blob ?? (legacySound instanceof Blob ? legacySound : legacySound?.blob);
+        const ext = customSound?.ext ?? (legacySound instanceof Blob ? undefined : legacySound?.ext);
 
         if (blob) {
             const objectUrl = URL.createObjectURL(blob);
-            return { src: objectUrl, objectUrl: objectUrl, format: ext ? [ext] : undefined };
+            return {
+                src: objectUrl,
+                cacheKey: customSound ? `custom:${customSound.id}` : `legacy:${name}`,
+                objectUrl,
+                format: ext ? [ext] : undefined,
+                // Chromium 106's NUI can fail to XHR blob URLs for Web Audio. Native audio handles them directly.
+                html5: true,
+            };
         }
     } catch (e) {
         console.warn('Falling back to default sound after IndexedDB failure', e);
     }
 
-    return { src: SoundsRegister[name] };
+    return { src: SoundsRegister[name], cacheKey: `default:${name}` };
 }
 
 function mergeStructuralOptions(options?: UseSoundsOptions): Partial<HowlOptions> {
@@ -175,9 +253,10 @@ async function ensureHowl(
     if (inFlight) return inFlight;
 
     const loadPromise = (async () => {
-        const { src, objectUrl, format } = await resolveSoundSource(name, sound);
+        const { src, cacheKey, objectUrl, format, html5 } = await resolveSoundSource(name, sound);
 
-        if (cached && cached.src === src) {
+        if (cached && cached.cacheKey === cacheKey) {
+            if (objectUrl) URL.revokeObjectURL(objectUrl);
             loadInFlight.delete(name);
             return cached;
         }
@@ -193,10 +272,11 @@ async function ensureHowl(
             src: [src],
             preload: true,
             format: structuralOptions?.format ?? format,
+            html5: structuralOptions?.html5 ?? html5,
             ...structuralOptions,
         });
 
-        const newCached: CachedSound = { howl, src, objectUrl, format: structuralOptions?.format ?? format };
+        const newCached: CachedSound = { howl, cacheKey, objectUrl, format: structuralOptions?.format ?? format };
         soundCache.set(name, newCached);
         loadInFlight.delete(name);
         return newCached;
@@ -208,6 +288,30 @@ async function ensureHowl(
 
     loadInFlight.set(name, loadPromise);
     return loadPromise;
+}
+
+function txStore(db: IDBDatabase, name: string, mode: IDBTransactionMode): IDBObjectStore {
+    return db.transaction([name], mode).objectStore(name);
+}
+
+function requestResult<T>(request: IDBRequest<T>): Promise<T> {
+    return new Promise((resolve, reject) => {
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error ?? new Error('IndexedDB request failed'));
+    });
+}
+
+function transactionDone(transaction: IDBTransaction): Promise<void> {
+    return new Promise((resolve, reject) => {
+        transaction.oncomplete = () => resolve();
+        transaction.onerror = () => reject(transaction.error ?? new Error('IndexedDB transaction failed'));
+        transaction.onabort = () => reject(transaction.error ?? new Error('IndexedDB transaction was aborted'));
+    });
+}
+
+function createSoundId(): string {
+    if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID();
+    return `sound-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
 export function useSounds(name: SoundKeys, options?: UseSoundsOptions): UseSoundsReturn {

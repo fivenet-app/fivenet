@@ -2589,10 +2589,17 @@
                     "title": "Sounds",
                     "description": "Set the sounds used for notifications and other events. You can also set custom sounds to use for notifications in your FiveNet. Please note that the sounds are stored locally in your browser and will not be available on other devices or browsers. If you clear your browser data, the custom sounds will be removed and you will have to set them up again.",
                     "custom_sound": "Custom Sound",
+                    "custom_sounds": "Custom Sounds",
+                    "no_custom_sounds": "No custom sounds uploaded yet.",
+                    "delete_custom_sound": "Delete custom sound",
                     "select_custom_sound": "Select Custom Sound File",
                     "custom_sound_success": {
                         "title": "Sound updated",
                         "content": "The notification sound was updated successfully."
+                    },
+                    "custom_sound_invalid": {
+                        "title": "Sound could not be played",
+                        "content": "The selected audio file is not supported or could not be played."
                     },
                     "custom_sound_failed": {
                         "title": "Sound update failed",
