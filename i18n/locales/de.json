@@ -814,7 +814,12 @@
                 }
             },
             "limiter": {
-                "title": "Begrenzer"
+                "title": "Begrenzer",
+                "enable_superuser": "Superuser-Modus aktivieren",
+                "superuser_required": {
+                    "title": "Superuser-Modus erforderlich",
+                    "description": "Aktiviere den Superuser-Modus, um die Begrenzereinstellungen anzuzeigen und zu verwalten."
+                }
             },
             "laws": {
                 "title": "Gesetzbücher",

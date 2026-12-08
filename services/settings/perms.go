@@ -155,7 +155,7 @@ func (s *Server) GetRoles(
 	var roles []*permissionspermissions.Role
 	var err error
 
-	if userInfo.GetJobAdmin() && req.LowestRank != nil && req.GetLowestRank() {
+	if userInfo.GetJobAdmin() && req.GetLowestRank() {
 		rs, err := s.perms.GetRoles(ctx, true)
 		if err != nil {
 			return nil, errswrap.NewError(err, errorssettings.ErrFailedQuery)

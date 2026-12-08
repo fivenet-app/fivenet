@@ -84,7 +84,7 @@ const superuserItems = computed<CardElement[]>(() => [
         label: t('components.settings.property_definitions.title'),
         description: t('pages.settings.features.property_definitions'),
         to: '/settings/properties',
-        permission: 'internal.Superuser/CanBeSuperuser' as Perms,
+        permission: ['internal.Superuser/JobAdmin', 'internal.Superuser/ConfigAdmin'] as Perms[],
         icon: 'i-mdi-tune-variant',
     },
     {

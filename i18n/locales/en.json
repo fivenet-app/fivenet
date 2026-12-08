@@ -814,7 +814,12 @@
                 }
             },
             "limiter": {
-                "title": "Limiter"
+                "title": "Limiter",
+                "enable_superuser": "Enable Superuser Mode",
+                "superuser_required": {
+                    "title": "Superuser mode required",
+                    "description": "Enable superuser mode to view and manage limiter settings."
+                }
             },
             "laws": {
                 "title": "Laws",

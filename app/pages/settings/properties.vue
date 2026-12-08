@@ -8,7 +8,7 @@ useHead({
 definePageMeta({
     title: 'components.settings.property_definitions.title',
     requiresAuth: true,
-    permission: 'internal.Superuser/CanBeSuperuser',
+    permission: ['internal.Superuser/JobAdmin', 'internal.Superuser/ConfigAdmin'],
 });
 </script>
 

@@ -1,5 +1,5 @@
 import {
-    type ActiveSelection,
+    ActiveSelection,
     Canvas,
     type CanvasEvents,
     type CanvasOptions,
@@ -436,7 +436,7 @@ function createFabricEditor() {
         const objects = canvas.value.getObjects().filter((object) => object !== borderBox.value && object.selectable !== false);
 
         canvas.value.discardActiveObject();
-        if (objects.length === 1) {
+        if (objects.length === 1 && objects[0]) {
             canvas.value.setActiveObject(objects[0]);
         } else if (objects.length > 1) {
             canvas.value.setActiveObject(new ActiveSelection(objects, { canvas: canvas.value }));
