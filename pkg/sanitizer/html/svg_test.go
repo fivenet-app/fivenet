@@ -74,7 +74,9 @@ func TestSVGSanitizeFabricOutput(t *testing.T) {
 func TestSVGSanitizeRemovesUnsafeStylesAndURLs(t *testing.T) {
 	t.Parallel()
 
-	result := SanitizeSVG(`<svg xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10" style="fill: url(https://example.com/track); stroke: red; opacity: expression(alert(1))"/><image href="https://example.com/image.png" width="10" height="10"/></svg>`)
+	result := SanitizeSVG(
+		`<svg xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10" style="fill: url(https://example.com/track); stroke: red; opacity: expression(alert(1))"/><image href="https://example.com/image.png" width="10" height="10"/></svg>`,
+	)
 
 	assert.Contains(t, result, `stroke: red`)
 	assert.NotContains(t, result, "url(")
@@ -85,7 +87,9 @@ func TestSVGSanitizeRemovesUnsafeStylesAndURLs(t *testing.T) {
 func TestSVGSanitizeAllowsInternalStampImages(t *testing.T) {
 	t.Parallel()
 
-	result := SanitizeSVG(`<svg xmlns="http://www.w3.org/2000/svg"><image x="0" y="0" width="100" height="40" xlink:href="/api/filestore/jobs/logo.png"/></svg>`)
+	result := SanitizeSVG(
+		`<svg xmlns="http://www.w3.org/2000/svg"><image x="0" y="0" width="100" height="40" xlink:href="/api/filestore/jobs/logo.png"/></svg>`,
+	)
 
 	assert.Contains(t, result, `xlink:href="/api/filestore/jobs/logo.png"`)
 }
