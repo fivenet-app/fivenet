@@ -1,6 +1,6 @@
 module github.com/fivenet-app/fivenet/v2026
 
-go 1.27.4
+go 1.27.5
 
 ignore (
 	./app
