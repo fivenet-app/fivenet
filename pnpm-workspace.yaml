@@ -11,9 +11,9 @@ overrides:
   "@devframes/hub": "1.4.0"
   "@internationalized/date": "3.12.4"
   "@nuxt/kit": "4.7.1"
-  "@tiptap/core": "3.35.1"
-  "@tiptap/pm": "3.35.1"
-  "@tiptap/vue-3": "3.35.1"
+  "@tiptap/core": "3.35.2"
+  "@tiptap/pm": "3.35.2"
+  "@tiptap/vue-3": "3.35.2"
   "devframe": "1.4.0"
   typescript: npm:typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2
   "@unhead/vue": "3.5.5"
