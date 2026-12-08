@@ -424,7 +424,7 @@ func (s *Sync) run(ctx context.Context) error {
 				case <-ctx.Done():
 					return
 
-				case <-time.After(s.cfg.Load().GetSyncInterval(&s.cfg.Load().Tables.Users)):
+				case <-time.After(s.cfg.Load().GetSyncInterval(&s.cfg.Load().Tables.Accounts)):
 				}
 			}
 		})
