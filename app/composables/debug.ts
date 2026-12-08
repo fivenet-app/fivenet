@@ -4,6 +4,8 @@ import { useGRPCWebsocketTransport } from './grpcws';
 export interface DebugContext {
     version: string;
     url: string;
+    accountId: string;
+    accountGroups: string;
     character: string;
     medium: string;
     resolution: string;
@@ -15,6 +17,7 @@ export interface DebugContext {
 export function getDebugContext(): DebugContext {
     const authStore = useAuthStore();
     const { activeChar } = storeToRefs(authStore);
+    const authSessionStore = useAuthSessionStore();
     const settingsStore = useSettingsStore();
     const { webSocket } = useGRPCWebsocketTransport();
     const { name: browserName, platform: browserPlatform } = getBrowserNameAndPlatform();
@@ -22,6 +25,8 @@ export function getDebugContext(): DebugContext {
     return {
         version: `${APP_VERSION} / ${settingsStore.version}`,
         url: `${window.location.origin}${window.location.pathname}`,
+        accountId: authSessionStore.userInfo?.accountId.toString() ?? 'N/A',
+        accountGroups: authSessionStore.userInfo?.groups.join(', ') || 'N/A',
         character: activeChar.value
             ? `${activeChar.value.userId} (${activeChar.value.job} - ${activeChar.value.jobGrade})`
             : 'N/A',
@@ -36,6 +41,8 @@ export function getDebugContext(): DebugContext {
 export function formatDebugContext(context: DebugContext): string {
     return `- FiveNet/Server Version: \`${context.version}\`
 - URL: \`${context.url}\`
+- Account ID: \`${context.accountId}\`
+- Account Groups: \`${context.accountGroups}\`
 - Character: \`${context.character}\`
 - Browser/Platform: \`${context.medium}\`
 - Resolution/DPR: \`${context.resolution}\`

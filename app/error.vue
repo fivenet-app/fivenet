@@ -50,10 +50,20 @@ const version = APP_VERSION;
 function copyError(): void {
     if (!props.error) return;
 
+    let accountId: number | undefined;
+    let accountGroups: readonly string[] | undefined;
+    try {
+        const userInfo = useAuthSessionStore().userInfo;
+        accountId = userInfo?.accountId;
+        accountGroups = userInfo?.groups;
+    } catch {
+        // The error page must still work when application state is unavailable.
+    }
+
     void copyToClipboardWrapper(
         formatErrorReport(props.error, {
             source: 'Application Error',
-            context: getSafeBrowserDebugContext(),
+            context: getSafeBrowserDebugContext(accountId, accountGroups),
         }),
     ).catch(() => undefined);
 }

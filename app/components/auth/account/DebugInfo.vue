@@ -97,7 +97,7 @@ function clearCollectedErrors(): void {
             <div class="flex flex-1 items-center gap-2">
                 <span class="flex-1">{{ $t('components.debug_info.title') }}</span>
 
-                <CopyToClipboardButton :label="$t('common.copy')" :value="collectDebugInfo" show-text />
+                <CopyToClipboardButton :label="$t('common.copy')" :value="collectDebugInfo" show-text size="lg" />
             </div>
         </template>
 
@@ -124,6 +124,19 @@ function clearCollectedErrors(): void {
 
         <USeparator :label="$t('components.debug_info.context_title')" class="my-4" />
 
+        <UFormField
+            v-if="userInfo"
+            class="grid grid-cols-2 items-center gap-2"
+            name="accountId"
+            :label="$t('components.debug_info.account_id')"
+        >
+            <div class="inline-flex w-full justify-between">
+                <code>{{ userInfo.accountId }}</code>
+
+                <CopyToClipboardButton :value="userInfo.accountId.toString()" />
+            </div>
+        </UFormField>
+
         <UAlert
             v-if="!activeChar"
             color="info"
@@ -141,7 +154,7 @@ function clearCollectedErrors(): void {
         />
 
         <UFormField
-            v-if="activeChar"
+            v-else
             class="grid grid-cols-2 items-center gap-2"
             name="activeCharId"
             :label="$t('components.debug_info.active_char_id')"
@@ -151,6 +164,29 @@ function clearCollectedErrors(): void {
 
                 <CopyToClipboardButton :value="activeChar.userId" />
             </div>
+        </UFormField>
+
+        <UFormField
+            v-if="userInfo"
+            class="grid grid-cols-2 items-center gap-2"
+            name="groups"
+            :label="$t('components.debug_info.groups')"
+        >
+            <span v-if="userInfo.groups.length === 0">{{ $t('common.na') }}</span>
+            <div v-else class="flex flex-wrap gap-1">
+                <UBadge v-for="group in userInfo.groups" :key="group" color="neutral" variant="subtle">
+                    {{ group }}
+                </UBadge>
+            </div>
+        </UFormField>
+
+        <UFormField
+            v-if="userInfo"
+            class="grid grid-cols-2 items-center gap-2"
+            name="canBeSuperuser"
+            :label="$t('components.debug_info.superuser_eligible')"
+        >
+            {{ userInfo.canBeSuperuser ? $t('common.yes') : $t('common.no') }}
         </UFormField>
 
         <UFormField

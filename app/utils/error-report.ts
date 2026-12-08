@@ -31,7 +31,7 @@ ${formatClientErrors()}
 ${formatStack(normalized.stack)}`;
 }
 
-export function getSafeBrowserDebugContext(): string {
+export function getSafeBrowserDebugContext(accountId?: number, accountGroups?: readonly string[]): string {
     const browser = /Firefox/i.test(navigator.userAgent)
         ? 'Firefox'
         : /Edg/i.test(navigator.userAgent)
@@ -44,6 +44,8 @@ export function getSafeBrowserDebugContext(): string {
 
     return `- FiveNet/Server Version: \`${APP_VERSION} / N/A\`
 - URL: \`${window.location.origin}${window.location.pathname}\`
+- Account ID: \`${accountId?.toString() ?? 'N/A'}\`
+- Account Groups: \`${accountGroups?.join(', ') || 'N/A'}\`
 - Browser/Platform: \`${browser} / ${navigator.platform}\`
 - Resolution/DPR: \`${window.screen.width}x${window.screen.height} / ${window.devicePixelRatio}\`
 - Language/Timezone: \`${navigator.language} / ${Intl.DateTimeFormat().resolvedOptions().timeZone}\`

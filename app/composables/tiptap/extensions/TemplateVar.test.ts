@@ -103,7 +103,7 @@ describe('TemplateVar', () => {
     });
 
     it('preserves function arguments in template variables', () => {
-        const value = "$patient.Props.BloodType | default('k. A.')";
+        const value = "$patient.Props.BloodType | default('k.A.')";
         const extensions = [Document, Paragraph, Text, TemplateVar];
         const editor = new Editor({ extensions, content: '' });
 

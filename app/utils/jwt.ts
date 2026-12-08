@@ -20,6 +20,9 @@ export type JWTBaseClaimsType = {
 export type JWTUserInfoClaimsType = JWTBaseClaimsType & {
     aid: number;
     uid: number;
+    usr?: string;
+    grps?: string[];
+    wheel?: boolean;
     jb?: string;
     jbg?: number;
     su?: boolean;
@@ -36,6 +39,10 @@ export class JWTUserInfoClaims {
 
     readonly accountId: number;
     readonly userId: number;
+
+    readonly username?: string;
+    readonly groups: readonly string[];
+    readonly canBeSuperuser: boolean;
 
     readonly job?: string;
     readonly jobGrade?: number;
@@ -54,6 +61,10 @@ export class JWTUserInfoClaims {
 
         this.accountId = claims.aid;
         this.userId = claims.uid;
+
+        this.username = claims.usr;
+        this.groups = claims.grps ?? [];
+        this.canBeSuperuser = claims.wheel ?? false;
 
         this.job = claims.jb;
         this.jobGrade = claims.jbg;
