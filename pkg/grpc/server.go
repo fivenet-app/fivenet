@@ -46,6 +46,8 @@ var panicsTotal = promauto.With(prometheus.DefaultRegisterer).
 		Help: "Total number of gRPC requests recovered from internal panic.",
 	})
 
+const gracefulStopTimeout = 5 * time.Second
+
 func wrapLogger(log *zap.Logger) *zap.Logger {
 	return log.Named("server.grpc")
 }
@@ -195,22 +197,42 @@ func NewServer(p ServerParams) (ServerResult, error) {
 		service.RegisterServer(srv)
 	}
 
-	// Graceful GRPC server shutdown with a timeout of 5 seconds.
 	p.LC.Append(fx.StopHook(func(ctx context.Context) error {
-		timer := time.AfterFunc(5*time.Second, func() {
-			logger.Warn("grpc server couldn't stop gracefully in time. Doing force stop.")
-			srv.Stop()
-		})
-		defer timer.Stop()
-
-		srv.GracefulStop()
-
-		return nil
+		return GracefulStop(ctx, srv, logger)
 	}))
 
 	return ServerResult{
 		Server: srv,
 	}, nil
+}
+
+// GracefulStop drains active RPCs for up to five seconds before force-stopping
+// the server. It is safe to call again after the server has stopped.
+func GracefulStop(ctx context.Context, srv *grpc.Server, logger *zap.Logger) error {
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		srv.GracefulStop()
+	}()
+
+	timer := time.NewTimer(gracefulStopTimeout)
+	defer timer.Stop()
+
+	select {
+	case <-done:
+		return nil
+
+	case <-timer.C:
+		logger.Warn("grpc server couldn't stop gracefully in time. Doing force stop.")
+		srv.Stop()
+		<-done
+		return nil
+
+	case <-ctx.Done():
+		srv.Stop()
+		<-done
+		return ctx.Err()
+	}
 }
 
 func grpcPanicRecoveryHandler(logger *zap.Logger) recovery.RecoveryHandlerFunc {

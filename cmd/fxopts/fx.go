@@ -109,6 +109,7 @@ func GetFxBaseOpts(
 			return l
 		}),
 		fx.StartTimeout(startTimeout),
+		fx.StopTimeout(DefaultStopTimeout),
 
 		// Base
 		admin.Module,

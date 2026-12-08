@@ -6,6 +6,7 @@ import (
 
 	"github.com/fivenet-app/fivenet/v2026/pkg/croner"
 	"github.com/fivenet-app/fivenet/v2026/pkg/demo"
+	pkggrpc "github.com/fivenet-app/fivenet/v2026/pkg/grpc"
 	"github.com/fivenet-app/fivenet/v2026/pkg/housekeeper"
 	"github.com/fivenet-app/fivenet/v2026/pkg/server"
 	"github.com/fivenet-app/fivenet/v2026/pkg/server/admin"
@@ -18,15 +19,32 @@ import (
 	pbjobs "github.com/fivenet-app/fivenet/v2026/services/jobs"
 	pbvehicles "github.com/fivenet-app/fivenet/v2026/services/vehicles"
 	"go.uber.org/fx"
+	"go.uber.org/zap"
+	grpcgo "google.golang.org/grpc"
 )
 
-const DefaultStopTimeout = 180 // seconds
+const DefaultStopTimeout = time.Minute
 
 // Option groups for fx modules, to be reused across commands.
 
 func FxServerOpts() []fx.Option {
 	return []fx.Option{
 		fx.Invoke(func(server.HTTPServer) {}),
+		// The HTTP server owns gRPC's transport. This hook is registered after
+		// the HTTP server's hook, so Fx runs it first during shutdown and active
+		// gRPC streams cannot keep http.Server.Shutdown waiting.
+		fx.Invoke(func(
+			lc fx.Lifecycle,
+			_ server.HTTPServer,
+			srv *grpcgo.Server,
+			readiness *admin.Readiness,
+			logger *zap.Logger,
+		) {
+			lc.Append(fx.StopHook(func(ctx context.Context) error {
+				readiness.SetReady(false)
+				return pkggrpc.GracefulStop(ctx, srv, logger.Named("server.grpc.grpc"))
+			}))
+		}),
 	}
 }
 

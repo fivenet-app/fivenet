@@ -121,7 +121,6 @@ func New(p Params) (Result, error) {
 	}))
 
 	p.LC.Append(fx.StopHook(func(ctx context.Context) error {
-		p.Readiness.SetReady(false)
 		return srv.Shutdown(ctx)
 	}))
 
