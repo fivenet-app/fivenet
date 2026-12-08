@@ -20,7 +20,7 @@ require (
 	github.com/blevesearch/bleve/v2 v2.6.4
 	github.com/brianvoe/gofakeit/v7 v7.18.11
 	github.com/cespare/xxhash/v2 v2.3.0
-	github.com/coder/websocket v1.8.15
+	github.com/coder/websocket v1.8.16
 	github.com/creasty/defaults v1.11.0
 	github.com/creativeprojects/go-selfupdate v1.7.1
 	github.com/desertbit/timer v1.0.1
