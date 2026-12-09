@@ -20,6 +20,9 @@ message ListPagesRequest {
   optional string job = 3 [(buf.validate.field).string.max_len = 50];
   optional bool root_only = 4;
   optional string search = 5 [(buf.validate.field).string.max_len = 64];
+  optional int64 page_id = 6 [(buf.validate.field).int64.gt = 0];
+  optional bool include_descendants = 7;
+  optional bool whole_words_only = 8;
 }
 
 message ListPagesResponse {

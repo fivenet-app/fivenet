@@ -17010,6 +17010,9 @@ Sync Service handles the sync of data (e.g., users, jobs) to this FiveNet instan
 | `job` | [string](#string) | optional | Search params |
 | `root_only` | [bool](#bool) | optional |  |
 | `search` | [string](#string) | optional |  |
+| `page_id` | [int64](#int64) | optional |  |
+| `include_descendants` | [bool](#bool) | optional |  |
+| `whole_words_only` | [bool](#bool) | optional |  |
 
 
 

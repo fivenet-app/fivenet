@@ -33,8 +33,11 @@ var wikiPageSubjectAccessOptions = objectaccess.SubjectAccessOptions{
 }
 
 type ListPagesQuery struct {
-	Search string
-	Job    string
+	Search             string
+	Job                string
+	PageID             *int64
+	IncludeDescendants bool
+	WholeWordsOnly     bool
 
 	RootOnly   bool
 	Superuser  bool
@@ -72,8 +75,15 @@ func (s *Store) ListPages(ctx context.Context, q ListPagesQuery) (*ListPagesResu
 		)
 	}
 
-	searchConditionBase := wikiPageSearchCondition(tPage, q.Search)
-	searchConditionShort := wikiPageSearchCondition(tPageShort, q.Search)
+	searchConditionBase := wikiPageSearchCondition(tPage, q.Search, q.WholeWordsOnly)
+	searchConditionShort := wikiPageSearchCondition(tPageShort, q.Search, q.WholeWordsOnly)
+	if q.PageID != nil {
+		searchConditionBase = mysql.AND(searchConditionBase, wikiPageScopeCondition(tPage, q))
+		searchConditionShort = mysql.AND(
+			searchConditionShort,
+			wikiPageScopeCondition(tPageShort, q),
+		)
+	}
 	jobCondition := mysql.Bool(true)
 	if q.Job != "" {
 		jobCondition = jobCondition.AND(tPageShort.Job.EQ(mysql.String(q.Job)))
@@ -119,16 +129,52 @@ func (s *Store) ListPages(ctx context.Context, q ListPagesQuery) (*ListPagesResu
 func wikiPageSearchCondition(
 	page *table.FivenetWikiPagesTable,
 	search string,
+	wholeWordsOnly bool,
 ) mysql.BoolExpression {
 	condition := mysql.Bool(true)
 	if search = strings.TrimRight(search, "*"); search != "" {
-		search += "*"
+		if !wholeWordsOnly {
+			search += "*"
+		}
 		condition = condition.AND(mysql.OR(
 			dbutils.MATCH(page.Title, mysql.String(search)),
-			dbutils.MATCH(page.Content, mysql.String(search)),
+			dbutils.MATCH(page.ContentText, mysql.String(search)),
 		))
 	}
 	return condition
+}
+
+func wikiPageScopeCondition(
+	page *table.FivenetWikiPagesTable,
+	q ListPagesQuery,
+) mysql.BoolExpression {
+	if q.PageID == nil {
+		return mysql.Bool(true)
+	}
+	if !q.IncludeDescendants {
+		return page.ID.EQ(mysql.Int64(*q.PageID))
+	}
+	return page.ID.IN(mysql.IntegerColumn("id").From(mysql.CTE("page_subtree")))
+}
+
+func wikiPageScopeCTEs(q ListPagesQuery) []mysql.CommonTableExpression {
+	if q.PageID == nil || !q.IncludeDescendants {
+		return nil
+	}
+
+	root := table.FivenetWikiPages.AS("page_subtree_root")
+	descendant := table.FivenetWikiPages.AS("page_subtree_descendant")
+	subtreeID := mysql.IntegerColumn("id")
+	subtree := mysql.CTE("page_subtree", subtreeID)
+
+	return []mysql.CommonTableExpression{subtree.AS(
+		root.SELECT(root.ID).WHERE(root.ID.EQ(mysql.Int64(*q.PageID))).
+			UNION_ALL(
+				descendant.SELECT(descendant.ID).FROM(
+					descendant.INNER_JOIN(subtree, descendant.ParentID.EQ(subtreeID.From(subtree))),
+				),
+			),
+	)}
 }
 
 func (s *Store) listVisiblePages(
@@ -147,7 +193,7 @@ func (s *Store) listVisiblePages(
 		false,
 		searchConditionBase,
 	)
-	ctes := visibleIDs.CTEs
+	ctes := append(wikiPageScopeCTEs(q), visibleIDs.CTEs...)
 	visiblePageID := mysql.IntegerColumn("id").From(visibleIDs.Table)
 
 	var countStmt mysql.Statement = tPageShort.
@@ -155,7 +201,7 @@ func (s *Store) listVisiblePages(
 		FROM(visibleIDs.Table)
 
 	if len(ctes) > 0 {
-		countStmt = mysql.WITH(ctes...)(countStmt)
+		countStmt = mysql.WITH_RECURSIVE(ctes...)(countStmt)
 	}
 
 	var count database.DataCount
@@ -206,7 +252,7 @@ func (s *Store) listVisiblePages(
 		LIMIT(limit)
 
 	if len(ctes) > 0 {
-		stmt = mysql.WITH(ctes...)(stmt)
+		stmt = mysql.WITH_RECURSIVE(ctes...)(stmt)
 	}
 
 	if err := stmt.QueryContext(ctx, s.db, &result.Pages); err != nil {
@@ -257,7 +303,7 @@ func (s *Store) listRootPages(
 			false,
 			searchConditionBase,
 		)
-		ctes = visibleIDs.CTEs
+		ctes = append(wikiPageScopeCTEs(q), visibleIDs.CTEs...)
 		visiblePageID := mysql.IntegerColumn("id").From(visibleIDs.Table)
 		rankedPages = subPage.
 			SELECT(
@@ -282,6 +328,9 @@ func (s *Store) listRootPages(
 			).
 			AsTable("ranked_pages")
 	}
+	if q.Superuser {
+		ctes = wikiPageScopeCTEs(q)
+	}
 
 	rootIDs := rankedPages.
 		SELECT(mysql.IntegerColumn("sub_page.id")).
@@ -302,7 +351,7 @@ func (s *Store) listRootPages(
 		WHERE(mysql.AND(outerCondition, tPageShort.ID.IN(rootIDs)))
 
 	if len(ctes) > 0 {
-		countStmt = mysql.WITH(ctes...)(countStmt)
+		countStmt = mysql.WITH_RECURSIVE(ctes...)(countStmt)
 	}
 
 	var count database.DataCount
@@ -350,7 +399,7 @@ func (s *Store) listRootPages(
 		LIMIT(limit)
 
 	if len(ctes) > 0 {
-		stmt = mysql.WITH(ctes...)(stmt)
+		stmt = mysql.WITH_RECURSIVE(ctes...)(stmt)
 	}
 
 	if err := stmt.QueryContext(ctx, s.db, &result.Pages); err != nil {
@@ -372,6 +421,7 @@ func (s *Store) listPagesSuperuser(
 	outerCondition mysql.BoolExpression,
 ) (*ListPagesResult, error) {
 	columns = append(columns, tPageShort.DeletedAt)
+	ctes := wikiPageScopeCTEs(q)
 
 	var countStmt mysql.Statement = tPageShort.
 		SELECT(mysql.COUNT(tPageShort.ID).AS("data_count.total")).
@@ -385,6 +435,9 @@ func (s *Store) listPagesSuperuser(
 				),
 		).
 		WHERE(outerCondition)
+	if len(ctes) > 0 {
+		countStmt = mysql.WITH_RECURSIVE(ctes...)(countStmt)
+	}
 
 	var count database.DataCount
 	if err := countStmt.QueryContext(ctx, s.db, &count); err != nil {
@@ -429,6 +482,9 @@ func (s *Store) listPagesSuperuser(
 		).
 		OFFSET(pagination.GetOffset()).
 		LIMIT(limit)
+	if len(ctes) > 0 {
+		stmt = mysql.WITH_RECURSIVE(ctes...)(stmt)
+	}
 
 	if err := stmt.QueryContext(ctx, s.db, &result.Pages); err != nil {
 		if !errors.Is(err, qrm.ErrNoRows) {
@@ -524,6 +580,7 @@ func (s *Store) CreatePage(
 			tPage.Title,
 			tPage.Description,
 			tPage.Content,
+			tPage.ContentText,
 			tPage.Data,
 			tPage.CreatorID,
 		).
@@ -536,6 +593,7 @@ func (s *Store) CreatePage(
 			true,
 			false,
 			false,
+			"",
 			"",
 			"",
 			"",
@@ -621,6 +679,7 @@ func (s *Store) UpdatePage(
 			tPage.Title,
 			tPage.Description,
 			tPage.Content,
+			tPage.ContentText,
 			tPage.Data,
 		).
 		SET(
@@ -635,6 +694,7 @@ func (s *Store) UpdatePage(
 			page.GetMeta().GetTitle(),
 			page.GetMeta().GetDescription(),
 			page.GetContent(),
+			page.GetContent().Extract().GetText(),
 			nil,
 		).
 		WHERE(mysql.AND(

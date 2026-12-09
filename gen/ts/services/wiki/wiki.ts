@@ -47,6 +47,18 @@ export interface ListPagesRequest {
      * @generated from protobuf field: optional string search = 5
      */
     search?: string;
+    /**
+     * @generated from protobuf field: optional int64 page_id = 6
+     */
+    pageId?: number;
+    /**
+     * @generated from protobuf field: optional bool include_descendants = 7
+     */
+    includeDescendants?: boolean;
+    /**
+     * @generated from protobuf field: optional bool whole_words_only = 8
+     */
+    wholeWordsOnly?: boolean;
 }
 /**
  * @generated from protobuf message services.wiki.ListPagesResponse
@@ -193,7 +205,10 @@ class ListPagesRequest$Type extends MessageType<ListPagesRequest> {
             { no: 2, name: "sort", kind: "message", T: () => Sort },
             { no: 3, name: "job", kind: "scalar", opt: true, T: 9 /*ScalarType.STRING*/, options: { "buf.validate.field": { string: { maxLen: "50" } } } },
             { no: 4, name: "root_only", kind: "scalar", opt: true, T: 8 /*ScalarType.BOOL*/ },
-            { no: 5, name: "search", kind: "scalar", opt: true, T: 9 /*ScalarType.STRING*/, options: { "buf.validate.field": { string: { maxLen: "64" } } } }
+            { no: 5, name: "search", kind: "scalar", opt: true, T: 9 /*ScalarType.STRING*/, options: { "buf.validate.field": { string: { maxLen: "64" } } } },
+            { no: 6, name: "page_id", kind: "scalar", opt: true, T: 3 /*ScalarType.INT64*/, L: 2 /*LongType.NUMBER*/, options: { "buf.validate.field": { int64: { gt: "0" } } } },
+            { no: 7, name: "include_descendants", kind: "scalar", opt: true, T: 8 /*ScalarType.BOOL*/ },
+            { no: 8, name: "whole_words_only", kind: "scalar", opt: true, T: 8 /*ScalarType.BOOL*/ }
         ]);
     }
     create(value?: PartialMessage<ListPagesRequest>): ListPagesRequest {
@@ -222,6 +237,15 @@ class ListPagesRequest$Type extends MessageType<ListPagesRequest> {
                 case /* optional string search */ 5:
                     message.search = reader.string();
                     break;
+                case /* optional int64 page_id */ 6:
+                    message.pageId = reader.int64().toNumber();
+                    break;
+                case /* optional bool include_descendants */ 7:
+                    message.includeDescendants = reader.bool();
+                    break;
+                case /* optional bool whole_words_only */ 8:
+                    message.wholeWordsOnly = reader.bool();
+                    break;
                 default:
                     let u = options.readUnknownField;
                     if (u === "throw")
@@ -249,6 +273,15 @@ class ListPagesRequest$Type extends MessageType<ListPagesRequest> {
         /* optional string search = 5; */
         if (message.search !== undefined)
             writer.tag(5, WireType.LengthDelimited).string(message.search);
+        /* optional int64 page_id = 6; */
+        if (message.pageId !== undefined)
+            writer.tag(6, WireType.Varint).int64(message.pageId);
+        /* optional bool include_descendants = 7; */
+        if (message.includeDescendants !== undefined)
+            writer.tag(7, WireType.Varint).bool(message.includeDescendants);
+        /* optional bool whole_words_only = 8; */
+        if (message.wholeWordsOnly !== undefined)
+            writer.tag(8, WireType.Varint).bool(message.wholeWordsOnly);
         let u = options.writeUnknownFields;
         if (u !== false)
             (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);

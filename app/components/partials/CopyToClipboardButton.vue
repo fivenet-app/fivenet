@@ -25,7 +25,7 @@ const buttonProps = computed(() => {
             color: 'neutral',
             size: 'xs',
             label: props.showText ? $t('common.copy') : undefined,
-        },
+        } satisfies ButtonProps,
         attrs,
         definedButtonProps,
     );

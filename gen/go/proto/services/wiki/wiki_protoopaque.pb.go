@@ -30,16 +30,19 @@ const (
 )
 
 type ListPagesRequest struct {
-	state                  protoimpl.MessageState      `protogen:"opaque.v1"`
-	xxx_hidden_Pagination  *database.PaginationRequest `protobuf:"bytes,1,opt,name=pagination,proto3"`
-	xxx_hidden_Sort        *database.Sort              `protobuf:"bytes,2,opt,name=sort,proto3,oneof"`
-	xxx_hidden_Job         *string                     `protobuf:"bytes,3,opt,name=job,proto3,oneof"`
-	xxx_hidden_RootOnly    bool                        `protobuf:"varint,4,opt,name=root_only,json=rootOnly,proto3,oneof"`
-	xxx_hidden_Search      *string                     `protobuf:"bytes,5,opt,name=search,proto3,oneof"`
-	XXX_raceDetectHookData protoimpl.RaceDetectHookData
-	XXX_presence           [1]uint32
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	state                         protoimpl.MessageState      `protogen:"opaque.v1"`
+	xxx_hidden_Pagination         *database.PaginationRequest `protobuf:"bytes,1,opt,name=pagination,proto3"`
+	xxx_hidden_Sort               *database.Sort              `protobuf:"bytes,2,opt,name=sort,proto3,oneof"`
+	xxx_hidden_Job                *string                     `protobuf:"bytes,3,opt,name=job,proto3,oneof"`
+	xxx_hidden_RootOnly           bool                        `protobuf:"varint,4,opt,name=root_only,json=rootOnly,proto3,oneof"`
+	xxx_hidden_Search             *string                     `protobuf:"bytes,5,opt,name=search,proto3,oneof"`
+	xxx_hidden_PageId             int64                       `protobuf:"varint,6,opt,name=page_id,json=pageId,proto3,oneof"`
+	xxx_hidden_IncludeDescendants bool                        `protobuf:"varint,7,opt,name=include_descendants,json=includeDescendants,proto3,oneof"`
+	xxx_hidden_WholeWordsOnly     bool                        `protobuf:"varint,8,opt,name=whole_words_only,json=wholeWordsOnly,proto3,oneof"`
+	XXX_raceDetectHookData        protoimpl.RaceDetectHookData
+	XXX_presence                  [1]uint32
+	unknownFields                 protoimpl.UnknownFields
+	sizeCache                     protoimpl.SizeCache
 }
 
 func (x *ListPagesRequest) Reset() {
@@ -108,6 +111,27 @@ func (x *ListPagesRequest) GetSearch() string {
 	return ""
 }
 
+func (x *ListPagesRequest) GetPageId() int64 {
+	if x != nil {
+		return x.xxx_hidden_PageId
+	}
+	return 0
+}
+
+func (x *ListPagesRequest) GetIncludeDescendants() bool {
+	if x != nil {
+		return x.xxx_hidden_IncludeDescendants
+	}
+	return false
+}
+
+func (x *ListPagesRequest) GetWholeWordsOnly() bool {
+	if x != nil {
+		return x.xxx_hidden_WholeWordsOnly
+	}
+	return false
+}
+
 func (x *ListPagesRequest) SetPagination(v *database.PaginationRequest) {
 	x.xxx_hidden_Pagination = v
 }
@@ -118,17 +142,32 @@ func (x *ListPagesRequest) SetSort(v *database.Sort) {
 
 func (x *ListPagesRequest) SetJob(v string) {
 	x.xxx_hidden_Job = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 5)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 8)
 }
 
 func (x *ListPagesRequest) SetRootOnly(v bool) {
 	x.xxx_hidden_RootOnly = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 5)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 8)
 }
 
 func (x *ListPagesRequest) SetSearch(v string) {
 	x.xxx_hidden_Search = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 5)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 8)
+}
+
+func (x *ListPagesRequest) SetPageId(v int64) {
+	x.xxx_hidden_PageId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 8)
+}
+
+func (x *ListPagesRequest) SetIncludeDescendants(v bool) {
+	x.xxx_hidden_IncludeDescendants = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 8)
+}
+
+func (x *ListPagesRequest) SetWholeWordsOnly(v bool) {
+	x.xxx_hidden_WholeWordsOnly = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 8)
 }
 
 func (x *ListPagesRequest) HasPagination() bool {
@@ -166,6 +205,27 @@ func (x *ListPagesRequest) HasSearch() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
 }
 
+func (x *ListPagesRequest) HasPageId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+}
+
+func (x *ListPagesRequest) HasIncludeDescendants() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 6)
+}
+
+func (x *ListPagesRequest) HasWholeWordsOnly() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 7)
+}
+
 func (x *ListPagesRequest) ClearPagination() {
 	x.xxx_hidden_Pagination = nil
 }
@@ -189,15 +249,33 @@ func (x *ListPagesRequest) ClearSearch() {
 	x.xxx_hidden_Search = nil
 }
 
+func (x *ListPagesRequest) ClearPageId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	x.xxx_hidden_PageId = 0
+}
+
+func (x *ListPagesRequest) ClearIncludeDescendants() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 6)
+	x.xxx_hidden_IncludeDescendants = false
+}
+
+func (x *ListPagesRequest) ClearWholeWordsOnly() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 7)
+	x.xxx_hidden_WholeWordsOnly = false
+}
+
 type ListPagesRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
 	Pagination *database.PaginationRequest
 	Sort       *database.Sort
 	// Search params
-	Job      *string
-	RootOnly *bool
-	Search   *string
+	Job                *string
+	RootOnly           *bool
+	Search             *string
+	PageId             *int64
+	IncludeDescendants *bool
+	WholeWordsOnly     *bool
 }
 
 func (b0 ListPagesRequest_builder) Build() *ListPagesRequest {
@@ -207,16 +285,28 @@ func (b0 ListPagesRequest_builder) Build() *ListPagesRequest {
 	x.xxx_hidden_Pagination = b.Pagination
 	x.xxx_hidden_Sort = b.Sort
 	if b.Job != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 5)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 8)
 		x.xxx_hidden_Job = b.Job
 	}
 	if b.RootOnly != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 5)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 8)
 		x.xxx_hidden_RootOnly = *b.RootOnly
 	}
 	if b.Search != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 5)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 8)
 		x.xxx_hidden_Search = b.Search
+	}
+	if b.PageId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 8)
+		x.xxx_hidden_PageId = *b.PageId
+	}
+	if b.IncludeDescendants != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 8)
+		x.xxx_hidden_IncludeDescendants = *b.IncludeDescendants
+	}
+	if b.WholeWordsOnly != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 8)
+		x.xxx_hidden_WholeWordsOnly = *b.WholeWordsOnly
 	}
 	return m0
 }
@@ -1158,7 +1248,7 @@ var File_services_wiki_wiki_proto protoreflect.FileDescriptor
 
 const file_services_wiki_wiki_proto_rawDesc = "" +
 	"\n" +
-	"\x18services/wiki/wiki.proto\x12\rservices.wiki\x1a\x1fcodegen/itemslen/itemslen.proto\x1a\x19codegen/perms/perms.proto\x1a&resources/common/content/content.proto\x1a(resources/common/database/database.proto\x1a\x1eresources/file/filestore.proto\x1a&resources/wiki/activity/activity.proto\x1a\x19resources/wiki/page.proto\"\x9a\x02\n" +
+	"\x18services/wiki/wiki.proto\x12\rservices.wiki\x1a\x1fcodegen/itemslen/itemslen.proto\x1a\x19codegen/perms/perms.proto\x1a&resources/common/content/content.proto\x1a(resources/common/database/database.proto\x1a\x1eresources/file/filestore.proto\x1a&resources/wiki/activity/activity.proto\x1a\x19resources/wiki/page.proto\"\xd6\x03\n" +
 	"\x10ListPagesRequest\x12L\n" +
 	"\n" +
 	"pagination\x18\x01 \x01(\v2,.resources.common.database.PaginationRequestR\n" +
@@ -1166,12 +1256,19 @@ const file_services_wiki_wiki_proto_rawDesc = "" +
 	"\x04sort\x18\x02 \x01(\v2\x1f.resources.common.database.SortH\x00R\x04sort\x88\x01\x01\x12\x15\n" +
 	"\x03job\x18\x03 \x01(\tH\x01R\x03job\x88\x01\x01\x12 \n" +
 	"\troot_only\x18\x04 \x01(\bH\x02R\brootOnly\x88\x01\x01\x12\x1b\n" +
-	"\x06search\x18\x05 \x01(\tH\x03R\x06search\x88\x01\x01B\a\n" +
+	"\x06search\x18\x05 \x01(\tH\x03R\x06search\x88\x01\x01\x12\x1c\n" +
+	"\apage_id\x18\x06 \x01(\x03H\x04R\x06pageId\x88\x01\x01\x124\n" +
+	"\x13include_descendants\x18\a \x01(\bH\x05R\x12includeDescendants\x88\x01\x01\x12-\n" +
+	"\x10whole_words_only\x18\b \x01(\bH\x06R\x0ewholeWordsOnly\x88\x01\x01B\a\n" +
 	"\x05_sortB\x06\n" +
 	"\x04_jobB\f\n" +
 	"\n" +
 	"_root_onlyB\t\n" +
-	"\a_search\"\x99\x01\n" +
+	"\a_searchB\n" +
+	"\n" +
+	"\b_page_idB\x16\n" +
+	"\x14_include_descendantsB\x13\n" +
+	"\x11_whole_words_only\"\x99\x01\n" +
 	"\x11ListPagesResponse\x12M\n" +
 	"\n" +
 	"pagination\x18\x01 \x01(\v2-.resources.common.database.PaginationResponseR\n" +

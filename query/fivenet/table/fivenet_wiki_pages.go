@@ -34,6 +34,7 @@ type fivenetWikiPagesTable struct {
 	SortKey     mysql.ColumnString
 	Description mysql.ColumnString
 	Content     mysql.ColumnString
+	ContentText mysql.ColumnString
 	Data        mysql.ColumnString
 	CreatorID   mysql.ColumnInteger
 
@@ -94,10 +95,11 @@ func newFivenetWikiPagesTableImpl(schemaName, tableName, alias string) fivenetWi
 		SortKeyColumn     = mysql.StringColumn("sort_key")
 		DescriptionColumn = mysql.StringColumn("description")
 		ContentColumn     = mysql.StringColumn("content")
+		ContentTextColumn = mysql.StringColumn("content_text")
 		DataColumn        = mysql.StringColumn("data")
 		CreatorIDColumn   = mysql.IntegerColumn("creator_id")
-		allColumns        = mysql.ColumnList{IDColumn, JobColumn, ParentIDColumn, SortRankColumn, ContentTypeColumn, CreatedAtColumn, UpdatedAtColumn, DeletedAtColumn, TocColumn, DraftColumn, PublicColumn, StartpageColumn, SlugColumn, TitleColumn, SortKeyColumn, DescriptionColumn, ContentColumn, DataColumn, CreatorIDColumn}
-		mutableColumns    = mysql.ColumnList{JobColumn, ParentIDColumn, SortRankColumn, ContentTypeColumn, CreatedAtColumn, UpdatedAtColumn, DeletedAtColumn, TocColumn, DraftColumn, PublicColumn, StartpageColumn, SlugColumn, TitleColumn, SortKeyColumn, DescriptionColumn, ContentColumn, DataColumn, CreatorIDColumn}
+		allColumns        = mysql.ColumnList{IDColumn, JobColumn, ParentIDColumn, SortRankColumn, ContentTypeColumn, CreatedAtColumn, UpdatedAtColumn, DeletedAtColumn, TocColumn, DraftColumn, PublicColumn, StartpageColumn, SlugColumn, TitleColumn, SortKeyColumn, DescriptionColumn, ContentColumn, ContentTextColumn, DataColumn, CreatorIDColumn}
+		mutableColumns    = mysql.ColumnList{JobColumn, ParentIDColumn, SortRankColumn, ContentTypeColumn, CreatedAtColumn, UpdatedAtColumn, DeletedAtColumn, TocColumn, DraftColumn, PublicColumn, StartpageColumn, SlugColumn, TitleColumn, SortKeyColumn, DescriptionColumn, ContentColumn, ContentTextColumn, DataColumn, CreatorIDColumn}
 		defaultColumns    = mysql.ColumnList{SortRankColumn, CreatedAtColumn, TocColumn, DraftColumn, PublicColumn, StartpageColumn}
 	)
 
@@ -122,6 +124,7 @@ func newFivenetWikiPagesTableImpl(schemaName, tableName, alias string) fivenetWi
 		SortKey:     SortKeyColumn,
 		Description: DescriptionColumn,
 		Content:     ContentColumn,
+		ContentText: ContentTextColumn,
 		Data:        DataColumn,
 		CreatorID:   CreatorIDColumn,
 

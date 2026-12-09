@@ -83,12 +83,15 @@ func (s *Server) ListPages(
 	}
 
 	result, err := s.store.ListPages(ctx, wikistore.ListPagesQuery{
-		Search:     req.GetSearch(),
-		Job:        req.GetJob(),
-		RootOnly:   req.GetRootOnly(),
-		Superuser:  userInfo.GetJobAdmin(),
-		UserInfo:   userInfo,
-		Pagination: req.GetPagination(),
+		Search:             req.GetSearch(),
+		Job:                req.GetJob(),
+		PageID:             req.PageId,
+		IncludeDescendants: req.GetIncludeDescendants(),
+		WholeWordsOnly:     req.GetWholeWordsOnly(),
+		RootOnly:           req.GetRootOnly(),
+		Superuser:          userInfo.GetJobAdmin(),
+		UserInfo:           userInfo,
+		Pagination:         req.GetPagination(),
 	})
 	if err != nil {
 		return nil, errswrap.NewError(err, errorswiki.ErrFailedQuery)

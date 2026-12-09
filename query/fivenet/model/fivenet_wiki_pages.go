@@ -29,6 +29,7 @@ type FivenetWikiPages struct {
 	SortKey     *string    `json:"sort_key"`
 	Description string     `json:"description"`
 	Content     string     `json:"content"`
+	ContentText string     `json:"content_text"`
 	Data        *string    `json:"data"`
 	CreatorID   *int32     `json:"creator_id"`
 }

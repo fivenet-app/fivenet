@@ -2743,6 +2743,14 @@
                 "startpage_description": "Verwende diese Seite als Wiki-Startseite.",
                 "parent_page_description": "Ordne diese Seite einer anderen Wiki-Seite unter, um die Seitenhierarchie zu strukturieren.",
                 "toc_description": "Erstelle automatisch ein Inhaltsverzeichnis aus den Überschriften dieser Seite."
+            },
+            "PageSearch": {
+                "all_wikis": "Alle zugänglichen Wikis",
+                "this_wiki": "Dieses Wiki",
+                "whole_wiki": "Ganzes Wiki",
+                "current_page": "Aktuelle Seite",
+                "current_page_subpages": "Aktuelle Seite und Unterseiten",
+                "whole_words": "Nur ganze Wörter"
             }
         },
         "CookieControl": {

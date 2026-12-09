@@ -8,9 +8,48 @@ import (
 	"github.com/DATA-DOG/go-sqlmock"
 	"github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/common/database"
 	"github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/userinfo"
+	"github.com/fivenet-app/fivenet/v2026/query/fivenet/table"
+	"github.com/go-jet/jet/v2/mysql"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
+
+func TestWikiPageSearchConditionUsesExtractedText(t *testing.T) {
+	t.Parallel()
+
+	page := table.FivenetWikiPages.AS("page")
+	stmt := page.SELECT(page.ID).WHERE(wikiPageSearchCondition(page, "incident", false))
+
+	assert.Contains(
+		t,
+		stmt.DebugSql(),
+		"MATCH(page.content_text) AGAINST ('incident*' IN BOOLEAN MODE)",
+	)
+	assert.NotContains(t, stmt.DebugSql(), "MATCH(page.content) AGAINST")
+	wholeWordsStmt := page.SELECT(page.ID).WHERE(wikiPageSearchCondition(page, "incident", true))
+	assert.Contains(
+		t,
+		wholeWordsStmt.DebugSql(),
+		"MATCH(page.content_text) AGAINST ('incident' IN BOOLEAN MODE)",
+	)
+	assert.Equal(t, mysql.Bool(true), wikiPageSearchCondition(page, "***", false))
+}
+
+func TestWikiPageSubtreeScope(t *testing.T) {
+	t.Parallel()
+
+	pageID := int64(42)
+	query := ListPagesQuery{PageID: &pageID, IncludeDescendants: true}
+	page := table.FivenetWikiPages.AS("page")
+	stmt := mysql.WITH_RECURSIVE(wikiPageScopeCTEs(query)...)(
+		page.SELECT(page.ID).WHERE(wikiPageScopeCondition(page, query)),
+	)
+
+	sql := stmt.DebugSql()
+	assert.Contains(t, sql, "WITH RECURSIVE page_subtree")
+	assert.Contains(t, sql, "page_subtree_descendant.parent_id = page_subtree.id")
+	assert.Contains(t, sql, "page.id IN")
+}
 
 func TestStoreListPages(t *testing.T) {
 	t.Parallel()
@@ -82,11 +121,11 @@ func TestStoreListPagesRootOnly(t *testing.T) {
 		Pagination: &database.PaginationRequest{PageSize: &pageSize},
 	}
 
-	countQuery := `(?s).*WITH user_subjects AS.*visible_sources AS.*winning_visibility AS.*page_short\.id IN.*ranked_pages\.rn = 1`
+	countQuery := `(?s).*WITH(?: RECURSIVE)? user_subjects AS.*visible_sources AS.*winning_visibility AS.*page_short\.id IN.*ranked_pages\.rn = 1`
 	mock.ExpectQuery(countQuery).
 		WillReturnRows(sqlmock.NewRows([]string{"data_count.total"}).AddRow(int64(1)))
 
-	listQuery := `(?s).*WITH user_subjects AS.*visible_sources AS.*winning_visibility AS.*page_short\.id IN.*ranked_pages\.rn = 1.*` +
+	listQuery := `(?s).*WITH(?: RECURSIVE)? user_subjects AS.*visible_sources AS.*winning_visibility AS.*page_short\.id IN.*ranked_pages\.rn = 1.*` +
 		regexp.QuoteMeta(
 			`ORDER BY page_short.job ASC, page_short.startpage DESC, page_short.parent_id ASC, page_short.sort_rank ASC, page_short.draft ASC, page_short.id ASC LIMIT ? OFFSET ?;`,
 		)
