@@ -587,7 +587,7 @@ const reminderDrawer = overlay.create(ReminderDrawer, { props: { documentId: pro
 </script>
 
 <template>
-    <UDashboardPanel :ui="{ root: 'pb-(--page-content-bottom-offset)' }">
+    <UDashboardPanel class="print-dashboard-panel" :ui="{ root: 'pb-(--page-content-bottom-offset)' }">
         <template #header>
             <UDashboardNavbar class="print:hidden" :title="$t('pages.documents.id.title')">
                 <template #leading>
@@ -774,8 +774,47 @@ const reminderDrawer = overlay.create(ReminderDrawer, { props: { documentId: pro
             />
 
             <template v-else>
+                <header class="print-document-heading hidden print:block">
+                    <h1 class="text-3xl font-bold break-words">
+                        <span v-if="!doc.document?.title" class="italic">
+                            {{ $t('common.untitled') }}
+                        </span>
+                        <span v-else>
+                            {{ doc.document.title }}
+                        </span>
+                    </h1>
+
+                    <div class="mt-2 flex flex-wrap gap-2">
+                        <CategoryBadge :category="doc.document?.category" />
+
+                        <OpenClosedBadge :closed="doc.document?.meta?.closed" size="md" />
+
+                        <ApprovalBadge :meta="doc.document?.meta" />
+
+                        <UBadge
+                            v-if="doc.document?.meta?.state"
+                            class="inline-flex gap-1"
+                            size="md"
+                            icon="i-mdi-note-check"
+                            :label="doc.document.meta.state"
+                        />
+
+                        <UBadge
+                            class="inline-flex gap-1"
+                            color="neutral"
+                            size="md"
+                            icon="i-mdi-comment-text-multiple"
+                            :label="
+                                doc.document?.meta?.commentCount !== undefined
+                                    ? $t('common.comments', doc.document.meta.commentCount)
+                                    : '? ' + $t('common.comment', 2)
+                            "
+                        />
+                    </div>
+                </header>
+
                 <div ref="scrollRef">
-                    <div class="mx-auto w-full max-w-(--breakpoint-xl) rounded-lg bg-content p-4 break-words">
+                    <div class="print-content mx-auto w-full max-w-(--breakpoint-xl) rounded-lg bg-content p-4 break-words">
                         <CustomContentRenderer
                             v-if="doc.document?.content"
                             :value="doc.document.content"
@@ -844,7 +883,7 @@ const reminderDrawer = overlay.create(ReminderDrawer, { props: { documentId: pro
                     </UAccordion>
                 </div>
 
-                <ScrollToTop :element="scrollRef" />
+                <ScrollToTop class="print:hidden" :element="scrollRef" />
             </template>
         </template>
     </UDashboardPanel>

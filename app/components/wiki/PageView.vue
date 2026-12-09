@@ -215,9 +215,15 @@ const scrollRef = useTemplateRef('scrollRef');
 </script>
 
 <template>
-    <UDashboardPanel :ui="{ root: 'pb-(--page-content-bottom-offset)', body: 'py-0 sm:py-0 lg:py-6 gap-0 sm:gap-0' }">
+    <UDashboardPanel
+        class="print-dashboard-panel"
+        :ui="{ root: 'pb-(--page-content-bottom-offset)', body: 'py-0 sm:py-0 lg:py-6 gap-0 sm:gap-0' }"
+    >
         <template #header>
-            <UDashboardNavbar :title="`${page?.jobLabel ? page?.jobLabel + ': ' : ''}${$t('common.wiki')}`">
+            <UDashboardNavbar
+                class="print:hidden"
+                :title="`${page?.jobLabel ? page?.jobLabel + ': ' : ''}${$t('common.wiki')}`"
+            >
                 <template #leading>
                     <UDashboardSidebarCollapse />
                 </template>
@@ -243,7 +249,7 @@ const scrollRef = useTemplateRef('scrollRef');
                 </template>
             </UDashboardNavbar>
 
-            <UDashboardToolbar class="flex lg:hidden">
+            <UDashboardToolbar class="flex lg:hidden print:hidden">
                 <template #default>
                     <PageSearch />
                 </template>
@@ -251,16 +257,23 @@ const scrollRef = useTemplateRef('scrollRef');
         </template>
 
         <template #body>
-            <UPage ref="scrollRef" :ui="{ root: 'lg:gap-4' }">
+            <UPage ref="scrollRef" class="print-wiki-page" :ui="{ root: 'lg:gap-4' }">
                 <template #left>
-                    <slot name="left" />
+                    <div class="print:hidden">
+                        <slot name="left" />
+                    </div>
                 </template>
 
-                <UPage data-tour="wiki-content" :ui="{ root: 'lg:gap-4' }">
-                    <UNavigationMenu data-tour="wiki-sidebar" class="mt-4 lg:hidden" :items="navItems" orientation="vertical" />
+                <UPage class="print-wiki-content" data-tour="wiki-content" :ui="{ root: 'lg:gap-4' }">
+                    <UNavigationMenu
+                        data-tour="wiki-sidebar"
+                        class="mt-4 lg:hidden print:hidden"
+                        :items="navItems"
+                        orientation="vertical"
+                    />
 
                     <UBreadcrumb
-                        class="pt-4 lg:pt-0"
+                        class="pt-4 lg:pt-0 print:hidden"
                         :items="breadcrumbs"
                         :ui="{
                             list: 'flex flex-wrap items-center gap-x-1.5 gap-y-1',
@@ -316,35 +329,37 @@ const scrollRef = useTemplateRef('scrollRef');
                             :ui="{ root: 'py-4', wrapper: 'py-4', title: 'sm:text-5xl' + (!page.meta.title ? ' italic' : '') }"
                         >
                             <template #links>
-                                <RefreshButton :loading="isRequestPending(status)" icon-only @click="() => refresh()" />
+                                <div class="flex gap-1 print:hidden">
+                                    <RefreshButton :loading="isRequestPending(status)" icon-only @click="() => refresh()" />
 
-                                <UTooltip v-if="canDo.movePages" :text="$t('common.change_order')">
-                                    <UButton
-                                        color="neutral"
-                                        icon="i-mdi-swap-vertical"
-                                        variant="outline"
-                                        @click="openPageListSlideover"
-                                    />
-                                </UTooltip>
+                                    <UTooltip v-if="canDo.movePages" :text="$t('common.change_order')">
+                                        <UButton
+                                            color="neutral"
+                                            icon="i-mdi-swap-vertical"
+                                            variant="outline"
+                                            @click="openPageListSlideover"
+                                        />
+                                    </UTooltip>
 
-                                <UTooltip v-if="canDo.manage" :text="$t('common.edit')">
-                                    <UButton color="neutral" icon="i-mdi-pencil" :to="pageEditURL(page)" />
-                                </UTooltip>
+                                    <UTooltip v-if="canDo.manage" :text="$t('common.edit')">
+                                        <UButton color="neutral" icon="i-mdi-pencil" :to="pageEditURL(page)" />
+                                    </UTooltip>
 
-                                <UTooltip
-                                    v-if="canDo.delete"
-                                    :text="!page.meta.deletedAt ? $t('common.delete') : $t('common.restore')"
-                                >
-                                    <UButton
-                                        :color="!page.meta.deletedAt ? 'error' : 'success'"
-                                        :icon="!page.meta.deletedAt ? 'i-mdi-delete' : 'i-mdi-restore'"
-                                        @click="
-                                            confirmModal.open({
-                                                confirm: async () => page && deletePage(page.id),
-                                            })
-                                        "
-                                    />
-                                </UTooltip>
+                                    <UTooltip
+                                        v-if="canDo.delete"
+                                        :text="!page.meta.deletedAt ? $t('common.delete') : $t('common.restore')"
+                                    >
+                                        <UButton
+                                            :color="!page.meta.deletedAt ? 'error' : 'success'"
+                                            :icon="!page.meta.deletedAt ? 'i-mdi-delete' : 'i-mdi-restore'"
+                                            @click="
+                                                confirmModal.open({
+                                                    confirm: async () => page && deletePage(page.id),
+                                                })
+                                            "
+                                        />
+                                    </UTooltip>
+                                </div>
                             </template>
 
                             <template v-if="page.meta.updatedAt || page.meta.deletedAt" #description>
@@ -404,21 +419,25 @@ const scrollRef = useTemplateRef('scrollRef');
                         </UPageHeader>
 
                         <UPageBody v-if="page.content">
-                            <div class="mx-auto w-full max-w-(--breakpoint-xl) rounded-lg bg-content p-4 break-words">
+                            <div
+                                class="print-content mx-auto w-full max-w-(--breakpoint-xl) rounded-lg bg-content p-4 break-words"
+                            >
                                 <CustomContentRenderer :value="page.content" :placeholder="$t('common.no_content')" />
                             </div>
 
                             <template v-if="surround.filter((s) => s !== undefined).length > 0">
-                                <USeparator class="my-2" />
+                                <USeparator class="my-2 print:hidden" />
 
-                                <UContentSurround
-                                    :surround="surround as ContentSurroundLink[]"
-                                    prev-icon="i-mdi-arrow-left"
-                                    next-icon="i-mdi-arrow-right"
-                                />
+                                <div class="print:hidden">
+                                    <UContentSurround
+                                        :surround="surround as ContentSurroundLink[]"
+                                        prev-icon="i-mdi-arrow-left"
+                                        next-icon="i-mdi-arrow-right"
+                                    />
+                                </div>
                             </template>
 
-                            <USeparator class="my-2" />
+                            <USeparator class="my-2 print:hidden" />
 
                             <UAccordion class="print:hidden" :items="accordionItems" type="multiple" :unmount-on-hide="false">
                                 <template #access>
@@ -504,7 +523,7 @@ const scrollRef = useTemplateRef('scrollRef');
                         #right
                     >
                         <UContentToc
-                            class="lg:col-span-2"
+                            class="lg:col-span-2 print:hidden"
                             :title="$t('common.toc')"
                             :links="tocLinks"
                             :ui="{ root: 'top-0 lg:px-0 lg:pe-4', container: 'lg:py-4' }"
@@ -513,7 +532,7 @@ const scrollRef = useTemplateRef('scrollRef');
                 </UPage>
             </UPage>
 
-            <ScrollToTop :element="scrollRef?.$el" />
+            <ScrollToTop class="print:hidden" :element="scrollRef?.$el" />
         </template>
     </UDashboardPanel>
 </template>

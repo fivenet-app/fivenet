@@ -435,6 +435,80 @@ html {
     scroll-behavior: smooth;
 }
 
+@media print {
+    html,
+    body,
+    #__nuxt {
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+    }
+
+    .print-dashboard-group {
+        position: static !important;
+        inset: auto !important;
+        display: block !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+    }
+
+    .print-dashboard-sidebar {
+        display: none !important;
+    }
+
+    .print-dashboard-panel {
+        display: block !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+    }
+
+    .print-dashboard-panel > [data-slot='body'] {
+        display: block !important;
+        flex: none !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+    }
+
+    .print-wiki-page,
+    .print-wiki-content {
+        display: block !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+    }
+
+    .print-document-heading {
+        margin: 1rem auto;
+        max-width: var(--breakpoint-xl);
+    }
+
+    .print-content .tableWrapper {
+        overflow: visible;
+    }
+
+    .print-content img,
+    .print-content video,
+    .print-content svg {
+        height: auto;
+        max-width: 100%;
+    }
+
+    .print-content thead {
+        display: table-header-group;
+    }
+
+    .print-content tr,
+    .print-content figure,
+    .print-content img,
+    .print-content pre,
+    .print-content blockquote {
+        break-inside: avoid;
+    }
+}
+
 /* Basic Tiptap editor styles */
 .tiptap {
     :first-child {

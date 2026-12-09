@@ -172,11 +172,11 @@ defineShortcuts(extractShortcuts(quickAccessButtons.value, '-'));
 </script>
 
 <template>
-    <UDashboardGroup unit="rem" storage="local">
+    <UDashboardGroup class="print-dashboard-group" unit="rem" storage="local">
         <UDashboardSidebar
             id="default"
             v-model:open="isDashboardSidebarSlideoverOpen"
-            class="bg-elevated/25"
+            class="print-dashboard-sidebar bg-elevated/25"
             :default-size="16.5"
             :min-size="13.5"
             :max-size="23"
