@@ -2745,7 +2745,7 @@
                 "toc_description": "Automatically generate a table of contents from the headings in this page."
             },
             "PageSearch": {
-                "all_wikis": "All accessible wikis",
+                "all_wikis": "All wikis",
                 "this_wiki": "This wiki",
                 "whole_wiki": "Whole wiki",
                 "current_page": "Current page",

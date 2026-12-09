@@ -89,8 +89,10 @@ const groups = computed<CommandPaletteGroup<CommandPaletteItem>[]>(() => [
                     :loading="isRequestPending(status)"
                     :color-mode="false"
                     :groups="groups"
+                    close
                     :placeholder="`${$t('common.search_field')}`"
                     :fuse="{ resultLimit: 6, fuseOptions: { threshold: 0.1 } }"
+                    @update:open="isOpen = false"
                 >
                     <template #empty>
                         {{ $t('commandpalette.empty.title') }}

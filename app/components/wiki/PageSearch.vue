@@ -101,61 +101,64 @@ const groups = computed<CommandPaletteGroup[]>(() => [
                     :color-mode="false"
                     :groups="groups"
                     :placeholder="`${$t('common.search_field')}`"
+                    close
+                    @update:open="isOpen = false"
                 >
                     <template #empty>
                         {{ $t('commandpalette.empty.title') }}
                     </template>
 
                     <template #footer>
-                        <div class="flex flex-wrap items-center gap-1 p-2">
-                            <UButton
-                                size="xs"
-                                :color="scope === 'all' ? 'primary' : 'neutral'"
-                                variant="subtle"
-                                @click="scope = 'all'"
-                            >
-                                {{ t('components.wiki.PageSearch.all_wikis') }}
-                            </UButton>
-                            <UButton
-                                v-if="canScopeToPage"
-                                size="xs"
-                                :color="scope !== 'all' ? 'primary' : 'neutral'"
-                                variant="subtle"
-                                @click="scope = 'wiki'"
-                            >
-                                {{ t('components.wiki.PageSearch.this_wiki') }}
-                            </UButton>
-                            <template v-if="canScopeToPage && scope !== 'all'">
+                        <div class="flex flex-row items-center gap-1">
+                            <div class="flex flex-1 flex-wrap items-center gap-1 p-2">
                                 <UButton
                                     size="xs"
-                                    :color="scope === 'wiki' ? 'primary' : 'neutral'"
+                                    :color="scope === 'all' ? 'primary' : 'neutral'"
+                                    variant="subtle"
+                                    @click="scope = 'all'"
+                                >
+                                    {{ t('components.wiki.PageSearch.all_wikis') }}
+                                </UButton>
+                                <UButton
+                                    v-if="canScopeToPage"
+                                    size="xs"
+                                    :color="scope !== 'all' ? 'primary' : 'neutral'"
                                     variant="subtle"
                                     @click="scope = 'wiki'"
                                 >
-                                    {{ t('components.wiki.PageSearch.whole_wiki') }}
+                                    {{ t('components.wiki.PageSearch.this_wiki') }}
                                 </UButton>
-                                <UButton
-                                    size="xs"
-                                    :color="scope === 'page' ? 'primary' : 'neutral'"
-                                    variant="subtle"
-                                    @click="scope = 'page'"
-                                >
-                                    {{ t('components.wiki.PageSearch.current_page') }}
-                                </UButton>
-                                <UButton
-                                    size="xs"
-                                    :color="scope === 'subpages' ? 'primary' : 'neutral'"
-                                    variant="subtle"
-                                    @click="scope = 'subpages'"
-                                >
-                                    {{ t('components.wiki.PageSearch.current_page_subpages') }}
-                                </UButton>
-                            </template>
-                            <UCheckbox
-                                v-model="wholeWordsOnly"
-                                class="ms-auto"
-                                :label="t('components.wiki.PageSearch.whole_words')"
-                            />
+                                <template v-if="canScopeToPage && scope !== 'all'">
+                                    <UButton
+                                        size="xs"
+                                        :color="scope === 'wiki' ? 'primary' : 'neutral'"
+                                        variant="subtle"
+                                        @click="scope = 'wiki'"
+                                    >
+                                        {{ t('components.wiki.PageSearch.whole_wiki') }}
+                                    </UButton>
+                                    <UButton
+                                        size="xs"
+                                        :color="scope === 'page' ? 'primary' : 'neutral'"
+                                        variant="subtle"
+                                        @click="scope = 'page'"
+                                    >
+                                        {{ t('components.wiki.PageSearch.current_page') }}
+                                    </UButton>
+                                    <UButton
+                                        size="xs"
+                                        :color="scope === 'subpages' ? 'primary' : 'neutral'"
+                                        variant="subtle"
+                                        @click="scope = 'subpages'"
+                                    >
+                                        {{ t('components.wiki.PageSearch.current_page_subpages') }}
+                                    </UButton>
+                                </template>
+                            </div>
+
+                            <div class="ms-auto px-2">
+                                <UCheckbox v-model="wholeWordsOnly" :label="t('components.wiki.PageSearch.whole_words')" />
+                            </div>
                         </div>
                     </template>
                 </UCommandPalette>
