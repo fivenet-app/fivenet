@@ -61,7 +61,7 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
         COMMIT_REF="$version" pnpm generate
 
 # Backend Build
-FROM docker.io/library/golang:1.27.4 AS backendbuild
+FROM docker.io/library/golang:1.27.5 AS backendbuild
 
 WORKDIR /go/src/github.com/fivenet-app/fivenet/v2026/
 
