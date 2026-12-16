@@ -162,7 +162,7 @@
         "sass": "1.109.0",
         "tailwindcss": "4.3.5",
         "typescript": "catalog:",
-        "vite": "8.4.3",
+        "vite": "8.4.4",
         "vitest": "5.1.2",
         "vue-router": "5.7.1",
         "vue-tsc": "3.4.1",
