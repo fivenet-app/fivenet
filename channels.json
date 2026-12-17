@@ -2,15 +2,15 @@
   "dev": {
     "repoUrl": "https://fivenet.github.io/charts",
     "chartName": "fivenet",
-    "chartVersion": "0.30.7",
+    "chartVersion": "0.30.8",
     "appVersion": "sha-8371469",
-    "publishedAt": "2026-12-17T19:13:34Z"
+    "publishedAt": "2026-12-17T19:50:05Z"
   },
   "stable": {
     "repoUrl": "https://fivenet.github.io/charts",
     "chartName": "fivenet",
-    "chartVersion": "0.30.7",
-    "appVersion": "sha-110060b",
-    "publishedAt": "2026-12-17T19:49:26Z"
+    "chartVersion": "0.30.8",
+    "appVersion": "v2026.12.1",
+    "publishedAt": "2026-12-17T19:50:05Z"
   }
 }
