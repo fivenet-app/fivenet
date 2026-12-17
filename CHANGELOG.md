@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2026.12.1] - 2026-12-17
+
+### 🚀 Features
+
+- *(debug)* Include account context in copied diagnostics
+- *(wiki)* Add scoped page search
+
+### 🐛 Bug Fixes
+
+- *(dbsync)* Honor accounts sync interval
+- *(settings)* Gate admin-only views by active access
+- *(server)* Order gRPC shutdown before HTTP
+- *(sanitizer)* Remove unused SVG color pattern
+- *(wiki)* Improve search option button layout
+- Print full document and wiki content
+
 ## [2026.12.0] - 2026-12-07
 
 ### 🚀 Features
