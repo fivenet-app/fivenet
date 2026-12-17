@@ -75,6 +75,49 @@ func newSingleUserSync(
 	return syncer, mock
 }
 
+func TestFetchUsersJobsJSON(t *testing.T) {
+	for _, tc := range []struct{ name, json string }{
+		{"job array", `[{"job":"police","grade":3,"is_primary":true}]`},
+		{"side job object", `{"police":3}`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			syncer, mock := newSingleUserSync(t, &sendUsersClient{})
+			mock.ExpectQuery("SELECT jobs").WillReturnRows(sqlmock.NewRows([]string{"user.id", "user.jobs"}).AddRow(42, []byte(tc.json)))
+			got, err := syncer.fetchUsers(t.Context(), "SELECT jobs")
+			require.NoError(t, err)
+			require.Len(t, got, 1)
+			assert.Empty(t, got[0].GetJobs())
+			require.NoError(t, mock.ExpectationsWereMet())
+		})
+	}
+}
+
+func TestFetchUsersNestedJobsAndPhoneNumbers(t *testing.T) {
+	syncer, mock := newSingleUserSync(t, &sendUsersClient{})
+	mock.ExpectQuery("SELECT joined").WillReturnRows(sqlmock.NewRows([]string{
+		"user.id", "user.identifier", "user.job", "user_job.job", "user_job.grade", "user_job.is_primary",
+		"user_phone_number.phone_number", "user_phone_number.is_primary",
+	}).AddRow(42, "char1:test", "police", "police", 3, true, "111", true).
+		AddRow(42, "char1:test", "police", "ambulance", 2, false, "111", true).
+		AddRow(43, "char2:test", "taxi", "taxi", 1, true, "222", true))
+	got, err := syncer.fetchUsers(t.Context(), "SELECT joined")
+	require.NoError(t, err)
+	require.Len(t, got, 2)
+	assert.Equal(t, "police", got[0].GetJob())
+	require.Len(t, got[0].GetJobs(), 2)
+	assert.Equal(t, "police", got[0].GetJobs()[0].GetJob())
+	assert.EqualValues(t, 3, got[0].GetJobs()[0].GetGrade())
+	assert.True(t, got[0].GetJobs()[0].GetIsPrimary())
+	assert.Equal(t, "ambulance", got[0].GetJobs()[1].GetJob())
+	assert.False(t, got[0].GetJobs()[1].GetIsPrimary())
+	require.Len(t, got[0].GetPhoneNumbers(), 1)
+	assert.Equal(t, "111", got[0].GetPhoneNumbers()[0].GetNumber())
+	assert.True(t, got[0].GetPhoneNumbers()[0].GetIsPrimary())
+	require.Len(t, got[1].GetJobs(), 1)
+	assert.Equal(t, "taxi", got[1].GetJobs()[0].GetJob())
+	require.NoError(t, mock.ExpectationsWereMet())
+}
+
 func TestSyncUserDeletesDestinationWhenSourceUserIsMissing(t *testing.T) {
 	t.Parallel()
 

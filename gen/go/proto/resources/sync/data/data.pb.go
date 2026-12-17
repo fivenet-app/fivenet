@@ -831,7 +831,7 @@ func (b0 DataAccounts_builder) Build() *DataAccounts {
 // Should be kept inline with `resources.users.User`.
 type DataUser struct {
 	state      protoimpl.MessageState `protogen:"hybrid.v1"`
-	UserId     int32                  `protobuf:"varint,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty" alias:"user.id"`
+	UserId     int32                  `protobuf:"varint,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty" alias:"user.id" sql:"primary_key"`
 	Identifier string                 `protobuf:"bytes,2,opt,name=identifier,proto3" json:"identifier,omitempty" alias:"user.identifier"`
 	UpdatedAt  *timestamp.Timestamp   `protobuf:"bytes,21,opt,name=updated_at,json=updatedAt,proto3,oneof" json:"updated_at,omitempty" alias:"user.updated_at"`
 	// Primary job name.
@@ -848,14 +848,14 @@ type DataUser struct {
 	// This is the preferred source of truth when present; sync API use the
 	// primary job entry to populate `job` / `job_grade` if those scalar fields
 	// are empty.
-	Jobs                 []*users.UserJob     `protobuf:"bytes,20,rep,name=jobs,proto3" json:"jobs,omitempty" alias:"user.jobs"`
+	Jobs                 []*users.UserJob     `protobuf:"bytes,20,rep,name=jobs,proto3" json:"jobs,omitempty" alias:"user_job" sql:"primary_key=Job"`
 	Firstname            string               `protobuf:"bytes,7,opt,name=firstname,proto3" json:"firstname,omitempty" alias:"user.firstname"`
 	Lastname             *string              `protobuf:"bytes,8,opt,name=lastname,proto3,oneof" json:"lastname,omitempty" alias:"user.lastname"`
 	Dateofbirth          string               `protobuf:"bytes,9,opt,name=dateofbirth,proto3" json:"dateofbirth,omitempty" alias:"user.dateofbirth"`
 	Sex                  *string              `protobuf:"bytes,10,opt,name=sex,proto3,oneof" json:"sex,omitempty" alias:"user.sex"`
 	Height               *float32             `protobuf:"fixed32,11,opt,name=height,proto3,oneof" json:"height,omitempty" alias:"user.height"`
 	PhoneNumber          *string              `protobuf:"bytes,12,opt,name=phone_number,json=phoneNumber,proto3,oneof" json:"phone_number,omitempty" alias:"user.phone_number"`
-	PhoneNumbers         []*users.PhoneNumber `protobuf:"bytes,19,rep,name=phone_numbers,json=phoneNumbers,proto3" json:"phone_numbers,omitempty" alias:"user.phone_numbers"`
+	PhoneNumbers         []*users.PhoneNumber `protobuf:"bytes,19,rep,name=phone_numbers,json=phoneNumbers,proto3" json:"phone_numbers,omitempty" alias:"user_phone_number" sql:"primary_key=Number"`
 	Visum                *int32               `protobuf:"varint,13,opt,name=visum,proto3,oneof" json:"visum,omitempty" alias:"user.visum"`
 	Playtime             *int32               `protobuf:"varint,14,opt,name=playtime,proto3,oneof" json:"playtime,omitempty" alias:"user.playtime"`
 	Licenses             []*licenses.License  `protobuf:"bytes,16,rep,name=licenses,proto3" json:"licenses,omitempty" alias:"user.licenses"`
@@ -1336,9 +1336,9 @@ const file_resources_sync_data_data_proto_rawDesc = "" +
 	"\r_last_char_id\"u\n" +
 	"\fDataAccounts\x12O\n" +
 	"\x0faccount_updates\x18\x01 \x03(\v2&.resources.sync.activity.AccountUpdateR\x0eaccountUpdates\x12\x14\n" +
-	"\x05clear\x18\x02 \x01(\bR\x05clear\"\x91\f\n" +
-	"\bDataUser\x12-\n" +
-	"\auser_id\x18\x01 \x01(\x05B\x14\x9a\x84\x9e\x03\x0falias:\"user.id\"R\x06userId\x12<\n" +
+	"\x05clear\x18\x02 \x01(\bR\x05clear\"\xd0\f\n" +
+	"\bDataUser\x12?\n" +
+	"\auser_id\x18\x01 \x01(\x05B&\x9a\x84\x9e\x03!alias:\"user.id\" sql:\"primary_key\"R\x06userId\x12<\n" +
 	"\n" +
 	"identifier\x18\x02 \x01(\tB\x1c\x9a\x84\x9e\x03\x17alias:\"user.identifier\"R\n" +
 	"identifier\x12`\n" +
@@ -1347,16 +1347,16 @@ const file_resources_sync_data_data_proto_rawDesc = "" +
 	"\x03job\x18\x03 \x01(\tB\x15\x9a\x84\x9e\x03\x10alias:\"user.job\"R\x03job\x12=\n" +
 	"\tjob_label\x18\x04 \x01(\tB\x1b\x9a\x84\x9e\x03\x16alias:\"user.job_label\"H\x01R\bjobLabel\x88\x01\x01\x128\n" +
 	"\tjob_grade\x18\x05 \x01(\x05B\x1b\x9a\x84\x9e\x03\x16alias:\"user.job_grade\"R\bjobGrade\x12N\n" +
-	"\x0fjob_grade_label\x18\x06 \x01(\tB!\x9a\x84\x9e\x03\x1calias:\"user.job_grade_label\"H\x02R\rjobGradeLabel\x88\x01\x01\x12D\n" +
-	"\x04jobs\x18\x14 \x03(\v2\x18.resources.users.UserJobB\x16\x9a\x84\x9e\x03\x11alias:\"user.jobs\"R\x04jobs\x129\n" +
+	"\x0fjob_grade_label\x18\x06 \x01(\tB!\x9a\x84\x9e\x03\x1calias:\"user.job_grade_label\"H\x02R\rjobGradeLabel\x88\x01\x01\x12Y\n" +
+	"\x04jobs\x18\x14 \x03(\v2\x18.resources.users.UserJobB+\x9a\x84\x9e\x03&alias:\"user_job\" sql:\"primary_key=Job\"R\x04jobs\x129\n" +
 	"\tfirstname\x18\a \x01(\tB\x1b\x9a\x84\x9e\x03\x16alias:\"user.firstname\"R\tfirstname\x12;\n" +
 	"\blastname\x18\b \x01(\tB\x1a\x9a\x84\x9e\x03\x15alias:\"user.lastname\"H\x03R\blastname\x88\x01\x01\x12?\n" +
 	"\vdateofbirth\x18\t \x01(\tB\x1d\x9a\x84\x9e\x03\x18alias:\"user.dateofbirth\"R\vdateofbirth\x12,\n" +
 	"\x03sex\x18\n" +
 	" \x01(\tB\x15\x9a\x84\x9e\x03\x10alias:\"user.sex\"H\x04R\x03sex\x88\x01\x01\x125\n" +
 	"\x06height\x18\v \x01(\x02B\x18\x9a\x84\x9e\x03\x13alias:\"user.height\"H\x05R\x06height\x88\x01\x01\x12F\n" +
-	"\fphone_number\x18\f \x01(\tB\x1e\x9a\x84\x9e\x03\x19alias:\"user.phone_number\"H\x06R\vphoneNumber\x88\x01\x01\x12b\n" +
-	"\rphone_numbers\x18\x13 \x03(\v2\x1c.resources.users.PhoneNumberB\x1f\x9a\x84\x9e\x03\x1aalias:\"user.phone_numbers\"R\fphoneNumbers\x122\n" +
+	"\fphone_number\x18\f \x01(\tB\x1e\x9a\x84\x9e\x03\x19alias:\"user.phone_number\"H\x06R\vphoneNumber\x88\x01\x01\x12z\n" +
+	"\rphone_numbers\x18\x13 \x03(\v2\x1c.resources.users.PhoneNumberB7\x9a\x84\x9e\x032alias:\"user_phone_number\" sql:\"primary_key=Number\"R\fphoneNumbers\x122\n" +
 	"\x05visum\x18\r \x01(\x05B\x17\x9a\x84\x9e\x03\x12alias:\"user.visum\"H\aR\x05visum\x88\x01\x01\x12;\n" +
 	"\bplaytime\x18\x0e \x01(\x05B\x1a\x9a\x84\x9e\x03\x15alias:\"user.playtime\"H\bR\bplaytime\x88\x01\x01\x12\\\n" +
 	"\blicenses\x18\x10 \x03(\v2$.resources.citizens.licenses.LicenseB\x1a\x9a\x84\x9e\x03\x15alias:\"user.licenses\"R\blicenses\x12e\n" +

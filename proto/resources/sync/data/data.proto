@@ -78,7 +78,7 @@ message DataAccounts {
 message DataUser {
   int32 user_id = 1 [
     (buf.validate.field).int32.gt = 0,
-    (tagger.tags) = "alias:\"user.id\""
+    (tagger.tags) = "alias:\"user.id\" sql:\"primary_key\""
   ];
   string identifier = 2 [
     (buf.validate.field).string.max_len = 64,
@@ -117,7 +117,7 @@ message DataUser {
   repeated resources.users.UserJob jobs = 20 [
     (buf.validate.field).repeated.max_items = 7,
     (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
-    (tagger.tags) = "alias:\"user.jobs\""
+    (tagger.tags) = "alias:\"user_job\" sql:\"primary_key=Job\""
   ];
 
   string firstname = 7 [
@@ -151,7 +151,7 @@ message DataUser {
   repeated resources.users.PhoneNumber phone_numbers = 19 [
     (buf.validate.field).repeated.max_items = 5,
     (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
-    (tagger.tags) = "alias:\"user.phone_numbers\""
+    (tagger.tags) = "alias:\"user_phone_number\" sql:\"primary_key=Number\""
   ];
 
   optional int32 visum = 13 [
