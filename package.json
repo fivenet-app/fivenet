@@ -159,7 +159,7 @@
         "prettier-plugin-organize-imports": "4.3.0",
         "prettier-plugin-tailwindcss": "0.8.1",
         "release-it": "21.3.0",
-        "sass": "1.109.0",
+        "sass": "2.1.0",
         "tailwindcss": "4.3.5",
         "typescript": "catalog:",
         "vite": "8.4.4",
