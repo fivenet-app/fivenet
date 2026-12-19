@@ -18,20 +18,20 @@ require (
 	github.com/adhocore/gronx v1.20.17
 	github.com/alecthomas/kong v1.17.0
 	github.com/blevesearch/bleve/v2 v2.6.4
-	github.com/brianvoe/gofakeit/v7 v7.19.0
+	github.com/brianvoe/gofakeit/v7 v7.19.1
 	github.com/cespare/xxhash/v2 v2.3.0
-	github.com/coder/websocket v1.8.16
-	github.com/creasty/defaults v1.11.0
-	github.com/creativeprojects/go-selfupdate v1.7.1
+	github.com/coder/websocket v1.8.17
+	github.com/creasty/defaults v1.11.1
+	github.com/creativeprojects/go-selfupdate v1.7.2
 	github.com/desertbit/timer v1.0.1
 	github.com/diamondburned/arikawa/v3 v3.6.0
 	github.com/fsnotify/fsnotify v1.10.1
 	github.com/galexrt/iconify-go v0.2.0
-	github.com/gin-contrib/cors v1.7.11
-	github.com/gin-contrib/pprof v1.5.8
-	github.com/gin-contrib/sessions v1.1.5
-	github.com/gin-contrib/static v1.1.10
-	github.com/gin-contrib/zap v1.1.11
+	github.com/gin-contrib/cors v1.7.12
+	github.com/gin-contrib/pprof v1.5.9
+	github.com/gin-contrib/sessions v1.1.6
+	github.com/gin-contrib/static v1.1.11
+	github.com/gin-contrib/zap v1.1.12
 	github.com/gin-gonic/gin v1.12.0
 	github.com/go-jet/jet/v2 v2.16.1
 	github.com/go-playground/validator/v10 v10.30.6
