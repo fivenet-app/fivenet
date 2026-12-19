@@ -11,9 +11,9 @@ overrides:
   "@devframes/hub": "1.5.0"
   "@internationalized/date": "3.12.4"
   "@nuxt/kit": "4.7.1"
-  "@tiptap/core": "3.35.2"
-  "@tiptap/pm": "3.35.2"
-  "@tiptap/vue-3": "3.35.2"
+  "@tiptap/core": "3.35.3"
+  "@tiptap/pm": "3.35.3"
+  "@tiptap/vue-3": "3.35.3"
   "devframe": "1.5.0"
   typescript: npm:typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2
   "@unhead/vue": "3.5.5"
@@ -24,7 +24,7 @@ overrides:
   "release-it>undici": "^8.14.1"
   "get-uri>basic-ftp": "^6.2.6"
   "unhead": "3.5.5"
-  "vue": "3.5.47"
+  "vue": "3.5.48"
   # protobuf-ts relies on the TypeScript 3.9 compiler API.
   "@protobuf-ts/plugin>typescript": 3.9.10
 
