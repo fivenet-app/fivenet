@@ -18,11 +18,11 @@ require (
 	github.com/adhocore/gronx v1.20.17
 	github.com/alecthomas/kong v1.17.0
 	github.com/blevesearch/bleve/v2 v2.6.4
-	github.com/brianvoe/gofakeit/v7 v7.19.0
+	github.com/brianvoe/gofakeit/v7 v7.19.1
 	github.com/cespare/xxhash/v2 v2.3.0
-	github.com/coder/websocket v1.8.16
-	github.com/creasty/defaults v1.11.0
-	github.com/creativeprojects/go-selfupdate v1.7.1
+	github.com/coder/websocket v1.8.17
+	github.com/creasty/defaults v1.11.1
+	github.com/creativeprojects/go-selfupdate v1.7.2
 	github.com/desertbit/timer v1.0.1
 	github.com/diamondburned/arikawa/v3 v3.6.0
 	github.com/fsnotify/fsnotify v1.10.1
