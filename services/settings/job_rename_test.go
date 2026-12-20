@@ -9,6 +9,66 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func TestMergeRolesMapsSourceAndTargetIDs(t *testing.T) {
+	db, mock, err := sqlmock.New()
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = db.Close() })
+	mock.ExpectBegin()
+	mock.ExpectQuery(`SELECT .*id AS "role\.id".*grade AS "role\.grade".*FROM fivenet_rbac_roles`).
+		WithArgs("source").
+		WillReturnRows(sqlmock.NewRows([]string{"role.id", "role.grade"}).AddRow(15, 3))
+	mock.ExpectQuery(`SELECT .*id AS "id".*FROM fivenet_rbac_roles`).
+		WithArgs("target", int32(3), int64(1)).
+		WillReturnRows(sqlmock.NewRows([]string{"id"}))
+	mock.ExpectExec(`UPDATE fivenet_rbac_roles`).WithArgs("target", int64(15)).
+		WillReturnResult(sqlmock.NewResult(0, 1))
+	mock.ExpectRollback()
+	tx, err := db.Begin()
+	require.NoError(t, err)
+	require.NoError(t, mergeRoles(t.Context(), tx, "source", "target"))
+	require.NoError(t, tx.Rollback())
+	require.NoError(t, mock.ExpectationsWereMet())
+}
+
+func TestMergeACLSubjectsMapsSourceIDs(t *testing.T) {
+	db, mock, err := sqlmock.New()
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = db.Close() })
+	mock.ExpectBegin()
+	mock.ExpectQuery(`SELECT .*subject_id AS "scope\.subject_id".*minimum_grade AS "scope\.minimum_grade".*FROM fivenet_acl_subject_job_grade_scopes`).
+		WithArgs("source").
+		WillReturnRows(sqlmock.NewRows([]string{"scope.subject_id", "scope.minimum_grade"}).AddRow(15, 3))
+	mock.ExpectQuery(`SELECT .*subject_id AS "subject_id".*FROM fivenet_acl_subject_job_grade_scopes`).
+		WithArgs("target", int32(3), int64(1)).
+		WillReturnRows(sqlmock.NewRows([]string{"subject_id"}))
+	mock.ExpectExec(`UPDATE fivenet_acl_subject_job_grade_scopes`).WithArgs("target", int64(15)).
+		WillReturnResult(sqlmock.NewResult(0, 1))
+	mock.ExpectRollback()
+	tx, err := db.Begin()
+	require.NoError(t, err)
+	require.NoError(t, mergeACLSubjects(t.Context(), tx, "source", "target"))
+	require.NoError(t, tx.Rollback())
+	require.NoError(t, mock.ExpectationsWereMet())
+}
+
+func TestRewriteRoleJobAttributesMapsColumns(t *testing.T) {
+	db, mock, err := sqlmock.New()
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = db.Close() })
+	mock.ExpectBegin()
+	mock.ExpectQuery(`SELECT .*role_id AS "role_attribute\.role_id".*attr_id AS "role_attribute\.attr_id".*type AS "role_attribute\.type".*value AS "role_attribute\.value"`).
+		WillReturnRows(sqlmock.NewRows([]string{"role_attribute.role_id", "role_attribute.attr_id", "role_attribute.type", "role_attribute.value"}).
+			AddRow(15, 22, "JobList", `{"jobList":{"strings":["source"]}}`))
+	mock.ExpectExec(`UPDATE fivenet_rbac_roles_attrs`).WithArgs(sqlmock.AnyArg(), int64(15), int64(22)).
+		WillReturnResult(sqlmock.NewResult(0, 1))
+	mock.ExpectRollback()
+	tx, err := db.Begin()
+	require.NoError(t, err)
+	require.NoError(t, rewriteRoleJobAttributes(t.Context(), tx, "source", "target"))
+	require.NoError(t, tx.Rollback())
+	require.NoError(t, mock.ExpectationsWereMet())
+}
+
 func TestPlanJobLogoMove(t *testing.T) {
 	t.Parallel()
 	db, mock, err := sqlmock.New()

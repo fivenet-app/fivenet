@@ -2,6 +2,7 @@ package citizens
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 
@@ -50,7 +51,7 @@ func expectLockedExpiredWanted(mock sqlmock.Sqlmock, userID int32) {
 	mock.ExpectQuery(`(?s)SELECT .*FROM fivenet_user_property_values.*WHERE .*user_id = \?.*property_key = \?.*FOR UPDATE`).
 		WithArgs(userID, "user.wanted", sqlmock.AnyArg()).
 		WillReturnRows(sqlmock.NewRows([]string{"wanted"}).AddRow(true))
-	mock.ExpectQuery(`(?s)SELECT .*FROM fivenet_user_property_state.*WHERE .*user_id = \?.*property_key = \?.*FOR UPDATE`).
+	mock.ExpectQuery(`(?s)SELECT .*active_at AS "active_at".*expires_at AS "expires_at".*FROM fivenet_user_property_state.*WHERE .*user_id = \?.*property_key = \?.*FOR UPDATE`).
 		WithArgs(userID, "user.wanted", sqlmock.AnyArg()).
 		WillReturnRows(sqlmock.NewRows([]string{"active_at", "expires_at"}).
 			AddRow(time.Now().Add(-7*24*time.Hour), nil))
@@ -200,7 +201,7 @@ func TestHousekeeperClearExpiredWanted_SkipsRenewedCandidate(t *testing.T) {
 	mock.ExpectQuery(`(?s)SELECT .*FROM fivenet_user_property_values.*WHERE .*user_id = \?.*property_key = \?.*FOR UPDATE`).
 		WithArgs(int32(42), "user.wanted", sqlmock.AnyArg()).
 		WillReturnRows(sqlmock.NewRows([]string{"wanted"}).AddRow(true))
-	mock.ExpectQuery(`(?s)SELECT .*FROM fivenet_user_property_state.*WHERE .*user_id = \?.*property_key = \?.*FOR UPDATE`).
+	mock.ExpectQuery(`(?s)SELECT .*active_at AS "active_at".*expires_at AS "expires_at".*FROM fivenet_user_property_state.*WHERE .*user_id = \?.*property_key = \?.*FOR UPDATE`).
 		WithArgs(int32(42), "user.wanted", sqlmock.AnyArg()).
 		WillReturnRows(sqlmock.NewRows([]string{"active_at", "expires_at"}).
 			AddRow(time.Now(), nil))
@@ -209,6 +210,21 @@ func TestHousekeeperClearExpiredWanted_SkipsRenewedCandidate(t *testing.T) {
 	cleared, err := s.clearExpiredWanted(t.Context(), 42, time.Hour)
 	require.NoError(t, err)
 	assert.False(t, cleared)
+	require.NoError(t, mock.ExpectationsWereMet())
+}
+
+func TestExpireLabelHandlingMapsUserAndLabelIDs(t *testing.T) {
+	db, mock, err := sqlmock.New()
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = db.Close() })
+	mock.ExpectQuery(`(?s)SELECT .*label_id AS "label_id".*user_id AS "user_id".*FROM`).
+		WillReturnRows(sqlmock.NewRows([]string{"label_id", "user_id"}).AddRow(int64(17), int32(42)))
+	mock.ExpectExec(`DELETE FROM fivenet_user_labels`).WithArgs(int32(42), int64(17), int64(1)).
+		WillReturnError(errors.New("stop after checking IDs"))
+	h := &Housekeeper{db: db, logger: zap.NewNop()}
+	count, err := h.expireLabelHandling(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, 1, count)
 	require.NoError(t, mock.ExpectationsWereMet())
 }
 

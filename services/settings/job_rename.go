@@ -323,7 +323,7 @@ func renameJob(ctx context.Context, tx *sql.Tx, source, target string) error {
 	job := struct {
 		Label *string `alias:"label"`
 	}{}
-	if err := tJobs.SELECT(tJobs.Label).
+	if err := tJobs.SELECT(tJobs.Label.AS("label")).
 		FROM(tJobs).
 		WHERE(tJobs.Name.EQ(mysql.String(source))).
 		LIMIT(1).
@@ -455,7 +455,7 @@ func mergeRoles(ctx context.Context, tx *sql.Tx, source, target string) error {
 		Grade int32 `alias:"grade"`
 	}
 	var sourceRoles []role
-	if err := tRoles.SELECT(tRoles.ID, tRoles.Grade).
+	if err := tRoles.SELECT(tRoles.ID.AS("role.id"), tRoles.Grade.AS("role.grade")).
 		FROM(tRoles).
 		WHERE(tRoles.Job.EQ(mysql.String(source))).
 		FOR(mysql.UPDATE()).
@@ -467,7 +467,7 @@ func mergeRoles(ctx context.Context, tx *sql.Tx, source, target string) error {
 		targetRole := struct {
 			ID int64 `alias:"id"`
 		}{}
-		err := tRoles.SELECT(tRoles.ID).
+		err := tRoles.SELECT(tRoles.ID.AS("id")).
 			FROM(tRoles).
 			WHERE(mysql.AND(
 				tRoles.Job.EQ(mysql.String(target)),
@@ -525,7 +525,10 @@ func rewriteRoleJobAttributes(ctx context.Context, tx *sql.Tx, source, target st
 		Value  string `alias:"value"`
 	}
 	var attrs []roleAttribute
-	if err := tRoleAttrs.SELECT(tRoleAttrs.RoleID, tRoleAttrs.AttrID, tAttrs.Type, tRoleAttrs.Value).
+	if err := tRoleAttrs.SELECT(
+		tRoleAttrs.RoleID.AS("role_attribute.role_id"), tRoleAttrs.AttrID.AS("role_attribute.attr_id"),
+		tAttrs.Type.AS("role_attribute.type"), tRoleAttrs.Value.AS("role_attribute.value"),
+	).
 		FROM(tRoleAttrs.INNER_JOIN(tAttrs, tAttrs.ID.EQ(tRoleAttrs.AttrID))).
 		WHERE(tAttrs.Type.IN(mysql.String("JobList"), mysql.String("JobGradeList"))).
 		FOR(mysql.UPDATE()).
@@ -612,7 +615,7 @@ func mergeACLSubjects(ctx context.Context, tx *sql.Tx, source, target string) er
 		Grade int32 `alias:"minimum_grade"`
 	}
 	var sourceScopes []scope
-	if err := tScopes.SELECT(tScopes.SubjectID, tScopes.MinimumGrade).
+	if err := tScopes.SELECT(tScopes.SubjectID.AS("scope.subject_id"), tScopes.MinimumGrade.AS("scope.minimum_grade")).
 		FROM(tScopes).
 		WHERE(tScopes.Job.EQ(mysql.String(source))).
 		FOR(mysql.UPDATE()).
@@ -624,7 +627,7 @@ func mergeACLSubjects(ctx context.Context, tx *sql.Tx, source, target string) er
 		targetScope := struct {
 			ID int64 `alias:"subject_id"`
 		}{}
-		err := tScopes.SELECT(tScopes.SubjectID).
+		err := tScopes.SELECT(tScopes.SubjectID.AS("subject_id")).
 			FROM(tScopes).
 			WHERE(mysql.AND(
 				tScopes.Job.EQ(mysql.String(target)),

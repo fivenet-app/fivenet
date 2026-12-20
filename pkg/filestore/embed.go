@@ -684,8 +684,8 @@ func (h *Handler[P]) GetFileByPath(ctx context.Context, path string) (int64, str
 
 	stmt := tFiles.
 		SELECT(
-			tFiles.ID,
-			tFiles.FilePath,
+			tFiles.ID.AS("id"),
+			tFiles.FilePath.AS("file_path"),
 		).
 		FROM(tFiles).
 		WHERE(

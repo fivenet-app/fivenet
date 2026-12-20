@@ -550,6 +550,10 @@ func TestJoinUnitMovesUserAfterValidationSucceeds(t *testing.T) {
 	seedAssignmentForTest(t, db, trackerStub, currentUnit.GetId(), 1)
 
 	targetUnit := createUnitForTest(t, srv, ctx, "Bravo-Target")
+	_, _, err := srv.units.UpdateStatus(ctx, currentUnit.GetId(), &centrumunits.UnitStatus{
+		UnitId: currentUnit.GetId(), Status: centrumunits.StatusUnit_STATUS_UNIT_AVAILABLE,
+	})
+	require.NoError(t, err)
 
 	resp, err := srv.JoinUnit(ctx, &pbcentrum.JoinUnitRequest{
 		UnitId: &targetUnit.Id,
@@ -566,6 +570,9 @@ func TestJoinUnitMovesUserAfterValidationSucceeds(t *testing.T) {
 	assert.Equal(t, targetUnit.GetId(), mapping.GetUnitId())
 	assert.Equal(t, 0, unitAssignmentCountForTest(t, db, currentUnit.GetId(), 1))
 	assert.Equal(t, 1, unitAssignmentCountForTest(t, db, targetUnit.GetId(), 1))
+	oldUnit, err := srv.units.Get(ctx, currentUnit.GetId())
+	require.NoError(t, err)
+	assert.Equal(t, centrumunits.StatusUnit_STATUS_UNIT_UNAVAILABLE, oldUnit.GetStatus().GetStatus())
 
 	sameResp, err := srv.JoinUnit(ctx, &pbcentrum.JoinUnitRequest{
 		UnitId: &targetUnit.Id,
@@ -588,6 +595,10 @@ func TestJoinUnitLeavePathRemovesCurrentUnit(t *testing.T) {
 
 	currentUnit := createUnitForTest(t, srv, ctx, "Alpha-Current")
 	seedAssignmentForTest(t, db, trackerStub, currentUnit.GetId(), 1)
+	_, _, err := srv.units.UpdateStatus(ctx, currentUnit.GetId(), &centrumunits.UnitStatus{
+		UnitId: currentUnit.GetId(), Status: centrumunits.StatusUnit_STATUS_UNIT_AVAILABLE,
+	})
+	require.NoError(t, err)
 
 	resp, err := srv.JoinUnit(ctx, &pbcentrum.JoinUnitRequest{})
 	require.NoError(t, err)
@@ -600,6 +611,9 @@ func TestJoinUnitLeavePathRemovesCurrentUnit(t *testing.T) {
 	require.NotNil(t, mapping)
 	assert.Nil(t, mapping.UnitId)
 	assert.Equal(t, 0, unitAssignmentCountForTest(t, db, currentUnit.GetId(), 1))
+	oldUnit, err := srv.units.Get(ctx, currentUnit.GetId())
+	require.NoError(t, err)
+	assert.Equal(t, centrumunits.StatusUnit_STATUS_UNIT_UNAVAILABLE, oldUnit.GetStatus().GetStatus())
 }
 
 func TestJoinUnitOffDutyDeletesStaleMapping(t *testing.T) {

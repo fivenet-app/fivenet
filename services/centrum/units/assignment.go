@@ -144,22 +144,9 @@ func (s *UnitDB) applyUnitAssignmentChanges(
 		}
 	}
 
-	existingRows := []struct {
-		UserID int32 `alias:"user_id"`
-	}{}
-	stmt := tUnitUser.
-		SELECT(tUnitUser.UserID).
-		FROM(tUnitUser).
-		WHERE(tUnitUser.UnitID.EQ(mysql.Int64(unitId)))
-	if err := stmt.QueryContext(ctx, tx, &existingRows); err != nil {
-		if !errors.Is(err, qrm.ErrNoRows) {
-			return nil, err
-		}
-	}
-
-	existingUsers := map[int32]struct{}{}
-	for _, row := range existingRows {
-		existingUsers[row.UserID] = struct{}{}
+	existingUsers, err := loadUnitAssignmentUsers(ctx, tx, unitId)
+	if err != nil {
+		return nil, err
 	}
 
 	actualRemove := make([]int32, 0, len(toRemove))
@@ -373,4 +360,24 @@ func (s *UnitDB) applyUnitAssignmentChanges(
 	}
 
 	return syncUserIds, nil
+}
+
+func loadUnitAssignmentUsers(ctx context.Context, db qrm.Queryable, unitID int64) (map[int32]struct{}, error) {
+	tUnitUser := table.FivenetCentrumUnitsUsers
+	stmt := tUnitUser.
+		SELECT(tUnitUser.UserID.AS("user_id")).
+		FROM(tUnitUser).
+		WHERE(tUnitUser.UnitID.EQ(mysql.Int64(unitID)))
+
+	var rows []struct {
+		UserID int32 `alias:"user_id"`
+	}
+	if err := stmt.QueryContext(ctx, db, &rows); err != nil && !errors.Is(err, qrm.ErrNoRows) {
+		return nil, err
+	}
+	users := make(map[int32]struct{}, len(rows))
+	for _, row := range rows {
+		users[row.UserID] = struct{}{}
+	}
+	return users, nil
 }

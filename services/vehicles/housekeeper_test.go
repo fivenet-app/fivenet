@@ -36,14 +36,18 @@ func expectExpiredWantedVehicles(
 }
 
 func expectClearVehicleWanted(mock sqlmock.Sqlmock, plate string) {
+	expectClearVehicleWantedWithState(mock, plate, time.Now().Add(-7*24*time.Hour), nil)
+}
+
+func expectClearVehicleWantedWithState(mock sqlmock.Sqlmock, plate string, activeAt, expiresAt any) {
 	mock.ExpectBegin()
 	mock.ExpectQuery(`(?s)SELECT .*FROM fivenet_vehicle_property_values.*WHERE .*plate = \?.*property_key = \?.*FOR UPDATE`).
 		WithArgs(plate, "vehicle.wanted", sqlmock.AnyArg()).
 		WillReturnRows(sqlmock.NewRows([]string{"wanted"}).AddRow(true))
-	mock.ExpectQuery(`(?s)SELECT .*FROM fivenet_vehicle_property_state.*WHERE .*plate = \?.*property_key = \?.*FOR UPDATE`).
+	mock.ExpectQuery(`(?s)SELECT .*active_at AS "active_at".*expires_at AS "expires_at".*FROM fivenet_vehicle_property_state.*WHERE .*plate = \?.*property_key = \?.*FOR UPDATE`).
 		WithArgs(plate, "vehicle.wanted", sqlmock.AnyArg()).
 		WillReturnRows(sqlmock.NewRows([]string{"active_at", "expires_at"}).
-			AddRow(time.Now().Add(-7*24*time.Hour), nil))
+			AddRow(activeAt, expiresAt))
 	mock.ExpectQuery(`(?s)FROM fivenet_vehicle_property_values value.*LEFT JOIN fivenet_vehicle_property_state state.*value.property_key.*value.plate IN`).
 		WithArgs("vehicle.wanted", plate).
 		WillReturnRows(sqlmock.NewRows([]string{"plate", "updated_at", "value_bool", "reason", "active_at", "expires_at"}).
@@ -57,6 +61,21 @@ func expectClearVehicleWanted(mock sqlmock.Sqlmock, plate string) {
 	mock.ExpectExec(`(?s)INSERT INTO fivenet_vehicle_activity`).
 		WillReturnResult(sqlmock.NewResult(1, 1))
 	mock.ExpectCommit()
+}
+
+func TestHousekeeperClearExpiredWanted_UsesExpiryColumn(t *testing.T) {
+	t.Parallel()
+	db, mock, err := sqlmock.New()
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = db.Close() })
+
+	s := &Housekeeper{logger: zap.NewNop(), db: db, store: vehiclesstore.New(db, &config.CustomDB{}, nil)}
+	expectClearVehicleWantedWithState(mock, "ABC DEF1", nil, time.Now().Add(-time.Hour))
+
+	cleared, err := s.clearExpiredWanted(t.Context(), "ABC DEF1", 24*time.Hour)
+	require.NoError(t, err)
+	assert.True(t, cleared)
+	require.NoError(t, mock.ExpectationsWereMet())
 }
 
 func (m *mockAppConfig) Get() *appconfig.Cfg {
@@ -215,7 +234,7 @@ func TestHousekeeperClearExpiredWanted_SkipsRenewedCandidate(t *testing.T) {
 	mock.ExpectQuery(`(?s)SELECT .*FROM fivenet_vehicle_property_values.*WHERE .*plate = \?.*property_key = \?.*FOR UPDATE`).
 		WithArgs("ABC DEF1", "vehicle.wanted", sqlmock.AnyArg()).
 		WillReturnRows(sqlmock.NewRows([]string{"wanted"}).AddRow(true))
-	mock.ExpectQuery(`(?s)SELECT .*FROM fivenet_vehicle_property_state.*WHERE .*plate = \?.*property_key = \?.*FOR UPDATE`).
+	mock.ExpectQuery(`(?s)SELECT .*active_at AS "active_at".*expires_at AS "expires_at".*FROM fivenet_vehicle_property_state.*WHERE .*plate = \?.*property_key = \?.*FOR UPDATE`).
 		WithArgs("ABC DEF1", "vehicle.wanted", sqlmock.AnyArg()).
 		WillReturnRows(sqlmock.NewRows([]string{"active_at", "expires_at"}).
 			AddRow(time.Now(), nil))

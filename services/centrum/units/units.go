@@ -416,7 +416,7 @@ func (s *UnitDB) nextSortOrder(ctx context.Context, q qrm.Queryable, job string)
 
 	stmt := tUnits.
 		SELECT(
-			mysql.COALESCE(mysql.MAX(tUnits.SortOrder), mysql.Int32(-1)).AS("sort_order"),
+			mysql.COALESCE(mysql.MAX(tUnits.SortOrder), mysql.Int32(-1)).AS("sort_order_result.sort_order"),
 		).
 		FROM(tUnits).
 		WHERE(mysql.AND(

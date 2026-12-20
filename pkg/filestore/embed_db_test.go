@@ -26,7 +26,7 @@ func TestGetFileByPathReturnsIDAndPath(t *testing.T) {
 	t.Parallel()
 	db, mock := newFilestoreDB(t)
 
-	mock.ExpectQuery(`SELECT .*file\.id.*file_path.*FROM fivenet_files.*WHERE .*file_path = \?.*LIMIT \?;`).
+	mock.ExpectQuery(`SELECT .*file\.id AS "id".*file_path AS "file_path".*FROM fivenet_files.*WHERE .*file_path = \?.*LIMIT \?;`).
 		WithArgs("uploads/file.pdf", int64(1)).
 		WillReturnRows(sqlmock.NewRows([]string{"id", "file_path"}).AddRow(int64(42), "uploads/file.pdf"))
 

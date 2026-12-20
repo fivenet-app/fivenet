@@ -46,7 +46,7 @@ func (s *Store) nextLawBookSortOrder(ctx context.Context, q qrm.Queryable) (int3
 
 	stmt := tLawBooks.
 		SELECT(
-			mysql.COALESCE(mysql.MAX(tLawBooks.SortOrder), mysql.Int32(-1)).AS("sort_order"),
+			mysql.COALESCE(mysql.MAX(tLawBooks.SortOrder), mysql.Int32(-1)).AS("sort_order_result.sort_order"),
 		).
 		FROM(tLawBooks)
 
@@ -67,7 +67,7 @@ func (s *Store) nextLawSortOrder(
 
 	stmt := tLaws.
 		SELECT(
-			mysql.COALESCE(mysql.MAX(tLaws.SortOrder), mysql.Int32(-1)).AS("sort_order"),
+			mysql.COALESCE(mysql.MAX(tLaws.SortOrder), mysql.Int32(-1)).AS("sort_order_result.sort_order"),
 		).
 		FROM(tLaws).
 		WHERE(

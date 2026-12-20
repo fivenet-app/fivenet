@@ -281,7 +281,7 @@ func (s *Housekeeper) clearExpiredWanted(
 		ActiveAt  *time.Time `alias:"active_at"`
 		ExpiresAt *time.Time `alias:"expires_at"`
 	}{}
-	err = tState.SELECT(tState.ActiveAt, tState.ExpiresAt).FROM(tState).WHERE(mysql.AND(
+	err = tState.SELECT(tState.ActiveAt.AS("active_at"), tState.ExpiresAt.AS("expires_at")).FROM(tState).WHERE(mysql.AND(
 		tState.UserID.EQ(mysql.Int32(userID)),
 		tState.PropertyKey.EQ(mysql.String("user.wanted")),
 	)).LIMIT(1).FOR(mysql.UPDATE()).QueryContext(ctx, tx, &state)
@@ -369,8 +369,8 @@ func (s *Housekeeper) expireLabelHandling(ctx context.Context) (int, error) {
 
 	stmt := mysql.
 		SELECT(
-			labelID,
-			userID,
+			labelID.AS("label_id"),
+			userID.AS("user_id"),
 		).
 		FROM(
 			expiredLabels.

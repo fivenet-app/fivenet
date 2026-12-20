@@ -99,7 +99,7 @@ func (s *Housekeeper) removeDispatchesFromEmptyUnit(
 ) (int, error) {
 	assignments := table.FivenetCentrumDispatchesAsgmts
 	stmt := assignments.
-		SELECT(assignments.DispatchID).
+		SELECT(assignments.DispatchID.AS("dispatch_id")).
 		FROM(assignments).
 		WHERE(assignments.UnitID.EQ(mysql.Int64(unit.GetId())))
 
