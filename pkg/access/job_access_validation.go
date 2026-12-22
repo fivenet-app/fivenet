@@ -2,6 +2,7 @@ package access
 
 import (
 	"errors"
+	"fmt"
 	"slices"
 
 	resourcesaccess "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/access"
@@ -24,6 +25,7 @@ func ValidateJobAccessEntries(
 
 	jobMap := make(map[string]*jobs.Job)
 	valid := true
+	var lookupErr error
 	*in = slices.DeleteFunc(*in, func(ja *resourcesaccess.JobAccess) bool {
 		if !valid {
 			return false
@@ -38,11 +40,15 @@ func ValidateJobAccessEntries(
 			var err error
 			j, err = js.Get(ja.GetJob())
 			if err != nil {
-				if fixEntries && errors.Is(err, jetstream.ErrKeyNotFound) {
+				if errors.Is(err, jetstream.ErrKeyNotFound) {
+					if !fixEntries {
+						valid = false
+					}
 					return true
 				}
 
 				valid = false
+				lookupErr = fmt.Errorf("looking up job %q: %w", ja.GetJob(), err)
 				return true
 			}
 
@@ -50,27 +56,25 @@ func ValidateJobAccessEntries(
 		}
 
 		jgs := j.GetGrades()
-		if int(ja.GetMinimumGrade()) >= len(jgs) {
-			if !slices.ContainsFunc(jgs, func(g *jobs.JobGrade) bool {
-				return g.GetGrade() == ja.GetMinimumGrade()
-			}) {
-				if fixEntries {
-					if len(jgs) == 0 {
-						return true
-					}
-
-					jg := jgs[len(jgs)-1]
-					ja.SetMinimumGrade(jg.GetGrade())
-					return false
+		if !slices.ContainsFunc(jgs, func(g *jobs.JobGrade) bool {
+			return g.GetGrade() == ja.GetMinimumGrade()
+		}) {
+			if fixEntries {
+				if len(jgs) == 0 {
+					return true
 				}
 
-				valid = false
-				return true
+				jg := jgs[len(jgs)-1]
+				ja.SetMinimumGrade(jg.GetGrade())
+				return false
 			}
+
+			valid = false
+			return true
 		}
 
 		return false
 	})
 
-	return valid, nil
+	return valid, lookupErr
 }

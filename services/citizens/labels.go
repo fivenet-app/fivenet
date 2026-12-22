@@ -166,60 +166,42 @@ func (s *Server) CreateOrUpdateLabel(
 		grpc_audit.SetAction(ctx, audit.EventAction_EVENT_ACTION_CREATED)
 	}
 
-	highestGrade := userInfo.GetJobGrade()
-	if grade, ok := s.enricher.GetHighestJobGrade(userInfo.GetJob()); ok {
-		highestGrade = grade
-	}
+	if creating || label.GetAccess() != nil {
+		highestGrade := userInfo.GetJobGrade()
+		if grade, ok := s.enricher.GetHighestJobGrade(userInfo.GetJob()); ok {
+			highestGrade = grade
+		}
 
-	var requiredAccess *pbaccess.Access
-	if creating {
-		requiredAccess = &pbaccess.Access{
+		fallbackAccess := &pbaccess.Access{
 			Jobs: []*pbaccess.JobAccess{
 				{
-					Job:          userInfo.GetJob(),
-					MinimumGrade: userInfo.GetJobGrade(),
-					Access:       int32(citizenslabels.AccessLevel_ACCESS_LEVEL_REMOVE),
-					Required:     new(true),
-				},
-				{
+					TargetId:     label.GetId(),
 					Job:          userInfo.GetJob(),
 					MinimumGrade: highestGrade,
 					Access:       int32(citizenslabels.AccessLevel_ACCESS_LEVEL_REMOVE),
-					Required:     new(true),
 				},
 			},
 		}
-	}
+		normalizedAccess, err := access.NormalizeManagedAccessWithJobs(s.enricher, access.AccessSubjectsJobsOnly,
+			label.GetAccess(),
+			nil,
+			fallbackAccess,
+			15, int32(citizenslabels.AccessLevel_ACCESS_LEVEL_REMOVE), labelSubjectAccessOptions.AllowedAccessLevels()...,
+		)
+		if err != nil {
+			return nil, errswrap.NewError(err, errorscitizens.ErrFailedQuery)
+		}
 
-	fallbackAccess := &pbaccess.Access{
-		Jobs: []*pbaccess.JobAccess{
-			{
-				TargetId:     label.GetId(),
-				Job:          userInfo.GetJob(),
-				MinimumGrade: highestGrade,
-				Access:       int32(citizenslabels.AccessLevel_ACCESS_LEVEL_REMOVE),
-			},
-		},
-	}
-	normalizedAccess, err := access.NormalizeAccess(
-		label.GetAccess(),
-		requiredAccess,
-		fallbackAccess,
-		15,
-	)
-	if err != nil {
-		return nil, errswrap.NewError(err, errorscitizens.ErrFailedQuery)
-	}
-
-	if _, err := s.labelsAccess.ReplaceTargetAccess(
-		ctx,
-		tx,
-		s.labelsAccessResolver,
-		label.GetId(),
-		normalizedAccess,
-		labelSubjectAccessOptions,
-	); err != nil {
-		return nil, errswrap.NewError(err, errorscitizens.ErrFailedQuery)
+		if _, err := s.labelsAccess.ReplaceTargetAccess(
+			ctx,
+			tx,
+			s.labelsAccessResolver,
+			label.GetId(),
+			normalizedAccess,
+			labelSubjectAccessOptions,
+		); err != nil {
+			return nil, errswrap.NewError(err, errorscitizens.ErrFailedQuery)
+		}
 	}
 
 	if err := tx.Commit(); err != nil {

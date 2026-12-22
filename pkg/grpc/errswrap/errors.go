@@ -2,6 +2,7 @@
 package errswrap
 
 import (
+	"errors"
 	"github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/common"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -61,6 +62,11 @@ func (e *Error) GRPCStatus() *status.Status {
 func NewError(original error, public error) error {
 	if original == nil {
 		return public
+	}
+
+	var actionable interface{ PublicGRPCStatus() *status.Status }
+	if errors.As(original, &actionable) {
+		return &Error{s: actionable.PublicGRPCStatus(), e: original}
 	}
 
 	publicStatus := status.Convert(public)

@@ -26,39 +26,35 @@ const (
 	groupUserIDLogFieldKey = "fivenet.jobs.groups.user_id"
 )
 
+var groupSubjectAccessOptions = access.SubjectAccessOptions{
+	BlockedAccess: int32(groupsaccess.AccessLevel_ACCESS_LEVEL_BLOCKED),
+	DeniedAccessLevels: []int32{
+		int32(groupsaccess.AccessLevel_ACCESS_LEVEL_VIEW),
+		int32(groupsaccess.AccessLevel_ACCESS_LEVEL_EDIT),
+		int32(groupsaccess.AccessLevel_ACCESS_LEVEL_MANAGE),
+	},
+}
+
 func (s *Server) ensureHighestJobGradeAccess(
 	job string,
 	in *resourcesaccess.Access,
 ) (*resourcesaccess.Access, error) {
-	if in == nil || s.enricher == nil {
-		return in, nil
+	var fallback *resourcesaccess.Access
+	if s.enricher != nil {
+		if jobData := s.enricher.GetJobByName(job); jobData != nil {
+			if highestGrade, ok := access.HighestJobGrade(jobData); ok {
+				fallback = &resourcesaccess.Access{Jobs: []*resourcesaccess.JobAccess{{
+					Job: job, MinimumGrade: highestGrade, Access: int32(groupsaccess.AccessLevel_ACCESS_LEVEL_MANAGE),
+				}}}
+			}
+		}
 	}
-
-	jobData := s.enricher.GetJobByName(job)
-	if jobData == nil || len(jobData.GetGrades()) == 0 {
-		return in, nil
-	}
-
-	highestGrade := jobData.GetGrades()[len(jobData.GetGrades())-1].GetGrade()
-	if highestGrade <= 0 {
-		return in, nil
-	}
-
-	return access.NormalizeAccess(
-		in,
-		&resourcesaccess.Access{
-			Jobs: []*resourcesaccess.JobAccess{
-				{
-					Job:          job,
-					MinimumGrade: highestGrade,
-					Access:       int32(groupsaccess.AccessLevel_ACCESS_LEVEL_EDIT),
-					Required:     new(true),
-				},
-			},
-		},
-		nil,
-		15,
-	)
+	return access.NormalizeManagedAccessWithJobs(s.enricher, access.AccessSubjectsJobsAndQualifications, in, nil, fallback, 15,
+		int32(groupsaccess.AccessLevel_ACCESS_LEVEL_MANAGE),
+		int32(groupsaccess.AccessLevel_ACCESS_LEVEL_BLOCKED),
+		int32(groupsaccess.AccessLevel_ACCESS_LEVEL_VIEW),
+		int32(groupsaccess.AccessLevel_ACCESS_LEVEL_EDIT),
+		int32(groupsaccess.AccessLevel_ACCESS_LEVEL_MANAGE))
 }
 
 func (s *Server) ListGroups(
@@ -162,7 +158,7 @@ func (s *Server) GetGroup(
 		ctx,
 		s.db,
 		group.GetId(),
-		access.SubjectAccessOptions{BlockedAccess: -1},
+		groupSubjectAccessOptions,
 	)
 	if err != nil {
 		return nil, errswrap.NewError(err, errorsjobs.ErrFailedQuery)
@@ -252,7 +248,7 @@ func (s *Server) CreateGroup(
 		s.groupAccessResolver,
 		id,
 		accessPayload,
-		access.SubjectAccessOptions{BlockedAccess: -1},
+		groupSubjectAccessOptions,
 	); err != nil {
 		return nil, errswrap.NewError(err, errorsjobs.ErrFailedQuery)
 	}
@@ -495,7 +491,7 @@ func (s *Server) UpdateGroup(
 			s.groupAccessResolver,
 			group.GetId(),
 			accessPayload,
-			access.SubjectAccessOptions{BlockedAccess: -1},
+			groupSubjectAccessOptions,
 		); err != nil {
 			return nil, errswrap.NewError(err, errorsjobs.ErrFailedQuery)
 		}

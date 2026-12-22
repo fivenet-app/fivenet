@@ -41,3 +41,17 @@ func TestNewErrorReturnsPublicStatusWhenOriginalIsNil(t *testing.T) {
 		t.Fatalf("expected status code %v, got %v", codes.InvalidArgument, st.Code())
 	}
 }
+
+type actionableTestError struct{}
+
+func (actionableTestError) Error() string { return "specific conflict" }
+func (actionableTestError) PublicGRPCStatus() *status.Status {
+	return status.New(codes.InvalidArgument, "specific conflict")
+}
+
+func TestNewErrorPreservesActionableValidationStatus(t *testing.T) {
+	err := NewError(actionableTestError{}, status.Error(codes.Internal, "query failed"))
+	if got := status.Convert(err); got.Code() != codes.InvalidArgument || got.Message() != "specific conflict" {
+		t.Fatalf("got status %v", got)
+	}
+}

@@ -185,6 +185,8 @@ func (s *Server) CreateOrUpdateEmail(
 		return nil, err
 	}
 
+	creatingEmail := req.GetEmail().GetId() <= 0
+
 	// Begin transaction
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
@@ -221,8 +223,10 @@ func (s *Server) CreateOrUpdateEmail(
 		}
 	}
 
-	if err := s.applyJobEmailAccess(ctx, tx, req.GetEmail(), userInfo); err != nil {
-		return nil, err
+	if creatingEmail || req.GetEmail().GetAccess() != nil {
+		if err := s.applyJobEmailAccess(ctx, tx, req.GetEmail(), userInfo); err != nil {
+			return nil, err
+		}
 	}
 
 	// Keep the calculated visibility map in sync for private emails as well.
@@ -450,7 +454,7 @@ func (s *Server) applyJobEmailAccess(
 	if currentAccess == nil {
 		currentAccess = &maileraccess.Access{}
 	}
-	normalizedAccess, err := access.NormalizeAccess(currentAccess, nil, fallbackAccess, 15)
+	normalizedAccess, err := access.NormalizeManagedAccessWithJobs(s.enricher, access.AccessSubjectsAll, currentAccess, nil, fallbackAccess, 15, int32(maileraccess.AccessLevel_ACCESS_LEVEL_MANAGE), mailerSubjectAccessOptions.AllowedAccessLevels()...)
 	if err != nil {
 		return errswrap.NewError(err, errorsmailer.ErrFailedQuery)
 	}

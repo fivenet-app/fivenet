@@ -10,6 +10,7 @@ import (
 	resourcesaccess "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/access"
 	jobscolleagues "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/jobs/colleagues"
 	jobsgroups "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/jobs/groups"
+	groupsaccess "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/jobs/groups/access"
 	pbuserinfo "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/userinfo"
 	pbjobs "github.com/fivenet-app/fivenet/v2026/gen/go/proto/services/jobs"
 	"github.com/fivenet-app/fivenet/v2026/pkg/access"
@@ -29,6 +30,7 @@ type stubGroupAccess struct {
 	replaceCallCount int
 	replacedTargetID int64
 	replacedAccess   *resourcesaccess.Access
+	replacedOptions  access.SubjectAccessOptions
 }
 
 func (s *stubGroupAccess) CanUserAccessTarget(
@@ -75,12 +77,13 @@ func (s *stubGroupAccess) ReplaceTargetAccess(
 	_ qrm.DB,
 	_ *access.SubjectResolver,
 	targetID int64,
-	access *resourcesaccess.Access,
-	_ access.SubjectAccessOptions,
+	accessEntries *resourcesaccess.Access,
+	opts access.SubjectAccessOptions,
 ) (*access.SubjectAccessChanges, error) {
 	s.replaceCallCount++
 	s.replacedTargetID = targetID
-	s.replacedAccess = access
+	s.replacedAccess = accessEntries
+	s.replacedOptions = opts
 
 	return nil, nil
 }
@@ -334,11 +337,13 @@ func TestCreateGroupWithoutAccessStillWorks(t *testing.T) {
 	require.Equal(t, int64(42), resp.GetGroup().GetId())
 	require.Equal(t, 1, accessStub.replaceCallCount)
 	require.Equal(t, int64(42), accessStub.replacedTargetID)
+	require.Equal(t, int32(groupsaccess.AccessLevel_ACCESS_LEVEL_BLOCKED), accessStub.replacedOptions.BlockedAccess)
+	require.Contains(t, accessStub.replacedOptions.DeniedAccessLevels, int32(groupsaccess.AccessLevel_ACCESS_LEVEL_MANAGE))
 	require.Len(t, accessStub.replacedAccess.GetJobs(), 1)
 	require.Equal(t, "police", accessStub.replacedAccess.GetJobs()[0].GetJob())
 	require.Equal(t, int32(3), accessStub.replacedAccess.GetJobs()[0].GetMinimumGrade())
-	require.Equal(t, int32(4), accessStub.replacedAccess.GetJobs()[0].GetAccess())
-	require.True(t, accessStub.replacedAccess.GetJobs()[0].GetRequired())
+	require.Equal(t, int32(5), accessStub.replacedAccess.GetJobs()[0].GetAccess())
+	require.False(t, accessStub.replacedAccess.GetJobs()[0].GetRequired())
 	require.NoError(t, mock.ExpectationsWereMet())
 }
 
@@ -764,9 +769,8 @@ func TestEnsureHighestJobGradeAccessUsesSharedNormalization(t *testing.T) {
 	require.Len(t, out.GetJobs(), 2)
 	require.Equal(t, int32(1), out.GetJobs()[0].GetMinimumGrade())
 	require.Equal(t, int32(3), out.GetJobs()[1].GetMinimumGrade())
-	require.Equal(t, int32(4), out.GetJobs()[1].GetAccess())
-	require.True(t, out.GetJobs()[1].GetRequired())
-	require.Equal(t, int32(4), out.GetJobs()[1].GetRequiredAccess())
+	require.Equal(t, int32(5), out.GetJobs()[1].GetAccess())
+	require.False(t, out.GetJobs()[1].GetRequired())
 	require.Equal(t, int64(0), out.GetJobs()[1].GetId())
 	require.Equal(t, int64(0), out.GetJobs()[1].GetTargetId())
 	require.Len(t, in.GetJobs(), 1)
@@ -808,6 +812,20 @@ func TestEnsureHighestJobGradeAccessKeepsExistingHighestEntry(t *testing.T) {
 	require.Equal(t, int32(1), out.GetJobs()[0].GetMinimumGrade())
 	require.Equal(t, int32(3), out.GetJobs()[1].GetMinimumGrade())
 	require.Equal(t, int32(5), out.GetJobs()[1].GetAccess())
-	require.True(t, out.GetJobs()[1].GetRequired())
-	require.Equal(t, int32(5), out.GetJobs()[1].GetRequiredAccess())
+	require.False(t, out.GetJobs()[1].GetRequired())
+}
+
+func TestEnsureHighestJobGradeAccessSubjectTypes(t *testing.T) {
+	srv := &Server{enricher: mstlystcdata.NewDummyUserAwareEnricher()}
+	qualification := &resourcesaccess.Access{Qualifications: []*resourcesaccess.QualificationAccess{{QualificationId: 9, Access: int32(groupsaccess.AccessLevel_ACCESS_LEVEL_MANAGE)}}}
+	out, err := srv.ensureHighestJobGradeAccess("police", qualification)
+	require.NoError(t, err)
+	require.Empty(t, out.GetJobs())
+	require.Len(t, out.GetQualifications(), 1)
+
+	user := &resourcesaccess.Access{Users: []*resourcesaccess.UserAccess{{UserId: 7, Access: int32(groupsaccess.AccessLevel_ACCESS_LEVEL_MANAGE)}}}
+	out, err = srv.ensureHighestJobGradeAccess("police", user)
+	require.NoError(t, err)
+	require.Empty(t, out.GetUsers())
+	require.Len(t, out.GetJobs(), 1)
 }

@@ -20,6 +20,11 @@ type SubjectAccessOptions struct {
 	DeniedAccessLevels []int32
 }
 
+// AllowedAccessLevels returns the blocked level and the resource's grant levels.
+func (o SubjectAccessOptions) AllowedAccessLevels() []int32 {
+	return append([]int32{o.BlockedAccess}, o.DeniedAccessLevels...)
+}
+
 // ActorSubjectOptions controls which job contexts are considered when matching
 // job-grade ACL subjects. The default only considers the effective job carried
 // by UserInfo. Callers that deliberately need to look across a user's jobs can

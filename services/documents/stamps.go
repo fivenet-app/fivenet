@@ -130,44 +130,34 @@ func (s *Server) UpsertStamp(
 		st.Job = userInfo.GetJob()
 	}
 
-	// Stamps are job only and are currently limited to 5!
-	if st.GetAccess() == nil {
-		st.Access = &documentsstamps.StampAccess{}
-	}
-	highestGrade := userInfo.GetJobGrade()
-	if grade, ok := s.enricher.GetHighestJobGrade(userInfo.GetJob()); ok {
-		highestGrade = grade
-	}
-	if st.GetId() <= 0 {
-		st.Access = access.EnsureJobAccessEntries(
-			st.GetAccess(),
-			&resourcesaccess.JobAccess{
-				Job:          userInfo.GetJob(),
-				MinimumGrade: userInfo.GetJobGrade(),
-				Access:       int32(documentsstamps.AccessLevel_ACCESS_LEVEL_MANAGE),
-			},
-			&resourcesaccess.JobAccess{
+	creating := st.GetId() <= 0
+	updateAccess := creating || st.GetAccess() != nil
+	var normalizedAccess *resourcesaccess.Access
+	var err error
+	if updateAccess {
+		// Stamps are job only and are currently limited to 5!
+		if st.GetAccess() == nil {
+			st.Access = &documentsstamps.StampAccess{}
+		}
+		highestGrade := userInfo.GetJobGrade()
+		if grade, ok := s.enricher.GetHighestJobGrade(userInfo.GetJob()); ok {
+			highestGrade = grade
+		}
+
+		fallbackAccess := &documentsstamps.StampAccess{
+			Jobs: []*documentsstamps.StampJobAccess{{
 				Job:          userInfo.GetJob(),
 				MinimumGrade: highestGrade,
 				Access:       int32(documentsstamps.AccessLevel_ACCESS_LEVEL_MANAGE),
-				Required:     new(true),
-			},
-		)
-	}
+			}},
+		}
 
-	fallbackAccess := &documentsstamps.StampAccess{
-		Jobs: []*documentsstamps.StampJobAccess{{
-			Job:          userInfo.GetJob(),
-			MinimumGrade: highestGrade,
-			Access:       int32(documentsstamps.AccessLevel_ACCESS_LEVEL_MANAGE),
-		}},
+		normalizedAccess, err = access.NormalizeManagedAccessWithJobs(s.enricher, access.AccessSubjectsJobsOnly, st.GetAccess(), nil, fallbackAccess, 15, int32(documentsstamps.AccessLevel_ACCESS_LEVEL_MANAGE), stampSubjectAccessOptions.AllowedAccessLevels()...)
+		if err != nil {
+			return nil, errswrap.NewError(err, errorsdocuments.ErrFailedQuery)
+		}
+		st.Access = normalizedAccess
 	}
-
-	normalizedAccess, err := access.NormalizeAccess(st.GetAccess(), nil, fallbackAccess, 15)
-	if err != nil {
-		return nil, errswrap.NewError(err, errorsdocuments.ErrFailedQuery)
-	}
-	st.Access = normalizedAccess
 
 	if count, err := s.store.CheckJobStampCount(ctx, userInfo.GetJob()); err != nil {
 		return nil, errswrap.NewError(err, errorsdocuments.ErrFailedQuery)
@@ -206,15 +196,17 @@ func (s *Server) UpsertStamp(
 		st.SetId(lastID)
 	}
 
-	if _, err := s.signingStampAccess.ReplaceTargetAccess(
-		ctx,
-		tx,
-		s.subjectResolver,
-		st.GetId(),
-		normalizedAccess,
-		stampSubjectAccessOptions,
-	); err != nil {
-		return nil, errswrap.NewError(err, errorsdocuments.ErrFailedQuery)
+	if updateAccess {
+		if _, err := s.signingStampAccess.ReplaceTargetAccess(
+			ctx,
+			tx,
+			s.subjectResolver,
+			st.GetId(),
+			normalizedAccess,
+			stampSubjectAccessOptions,
+		); err != nil {
+			return nil, errswrap.NewError(err, errorsdocuments.ErrFailedQuery)
+		}
 	}
 
 	if err := tx.Commit(); err != nil {

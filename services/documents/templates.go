@@ -234,6 +234,25 @@ func (s *Server) sanitizeTemplateAccess(
 	return nil
 }
 
+// sanitizeTemplateAccessForDisplay keeps conflicting old grades visible so the
+// owner can correct them; save paths continue to reject the conflict.
+func (s *Server) sanitizeTemplateAccessForDisplay(tmpl *documentstemplates.Template) error {
+	if tmpl == nil {
+		return nil
+	}
+	jobAccess, err := access.SanitizeJobAccessEntriesForDisplay(s.jobs, tmpl.GetJobAccess())
+	if err != nil {
+		return err
+	}
+	contentAccess, err := access.SanitizeAccessJobsForDisplay(s.jobs, tmpl.GetContentAccess())
+	if err != nil {
+		return err
+	}
+	tmpl.JobAccess = access.NormalizeRequiredJobAccessFloors(jobAccess)
+	tmpl.ContentAccess = access.NormalizeRequiredAccessFloors(contentAccess)
+	return nil
+}
+
 func templateJobAccess(jobs []*documentstemplates.TemplateJobAccess) *resourcesaccess.Access {
 	return &resourcesaccess.Access{Jobs: jobs}
 }
@@ -247,7 +266,7 @@ func (s *Server) normalizeTemplateJobAccess(
 		highestGrade = grade
 	}
 
-	return access.NormalizeAccess(
+	return access.NormalizeManagedAccessWithJobs(s.enricher, access.AccessSubjectsJobsOnly,
 		templateJobAccess(jobs),
 		nil,
 		&resourcesaccess.Access{
@@ -257,7 +276,7 @@ func (s *Server) normalizeTemplateJobAccess(
 				Access:       int32(documentsaccess.AccessLevel_ACCESS_LEVEL_EDIT),
 			}},
 		},
-		15,
+		15, int32(documentsaccess.AccessLevel_ACCESS_LEVEL_EDIT), templateSubjectAccessOptions.AllowedAccessLevels()...,
 	)
 }
 
@@ -315,7 +334,7 @@ func (s *Server) GetTemplate(
 			return nil, errswrap.NewError(err, errorsdocuments.ErrFailedQuery)
 		}
 		resp.Template.JobAccess = templateAccess.GetJobs()
-		if err := s.sanitizeTemplateAccess(resp.GetTemplate(), true, true); err != nil {
+		if err := s.sanitizeTemplateAccessForDisplay(resp.GetTemplate()); err != nil {
 			return nil, errswrap.NewError(err, errorsdocuments.ErrFailedQuery)
 		}
 	} else if req.GetRender() && req.GetSelection() != nil {
@@ -657,6 +676,10 @@ func (s *Server) CreateTemplate(
 ) (*pbdocuments.CreateTemplateResponse, error) {
 	userInfo := auth.MustGetUserInfoFromContext(ctx)
 
+	if req.GetTemplate().GetContentAccess() != nil {
+		req.Template.ContentAccess = access.RemoveUnsupportedAccessSubjects(req.GetTemplate().GetContentAccess(), access.AccessSubjectsJobsAndUsers)
+	}
+
 	if err := s.sanitizeTemplateAccess(req.GetTemplate(), true, true); err != nil {
 		return nil, errswrap.NewError(err, errorsdocuments.ErrFailedQuery)
 	}
@@ -704,24 +727,7 @@ func (s *Server) CreateTemplate(
 	}
 
 	templateAccess := templateJobAccess(req.GetTemplate().GetJobAccess())
-	highestGrade := userInfo.GetJobGrade()
-	if grade, ok := s.enricher.GetHighestJobGrade(userInfo.GetJob()); ok {
-		highestGrade = grade
-	}
-	templateAccess = access.EnsureJobAccessEntries(
-		templateAccess,
-		&resourcesaccess.JobAccess{
-			Job:          userInfo.GetJob(),
-			MinimumGrade: userInfo.GetJobGrade(),
-			Access:       int32(documentsaccess.AccessLevel_ACCESS_LEVEL_EDIT),
-		},
-		&resourcesaccess.JobAccess{
-			Job:          userInfo.GetJob(),
-			MinimumGrade: highestGrade,
-			Access:       int32(documentsaccess.AccessLevel_ACCESS_LEVEL_EDIT),
-			Required:     new(true),
-		},
-	)
+
 	normalizedAccess, err := s.normalizeTemplateJobAccess(userInfo, templateAccess.GetJobs())
 	if err != nil {
 		return nil, errswrap.NewError(err, errorsdocuments.ErrFailedQuery)
@@ -777,7 +783,11 @@ func (s *Server) UpdateTemplate(
 		return nil, errorsdocuments.ErrTemplateNoPerms
 	}
 
-	if err := s.sanitizeTemplateAccess(req.GetTemplate(), true, true); err != nil {
+	if req.GetTemplate().GetContentAccess() != nil {
+		req.Template.ContentAccess = access.RemoveUnsupportedAccessSubjects(req.GetTemplate().GetContentAccess(), access.AccessSubjectsJobsAndUsers)
+	}
+
+	if err := s.sanitizeTemplateAccess(req.GetTemplate(), true, req.GetTemplate().GetContentAccess() != nil); err != nil {
 		return nil, errswrap.NewError(err, errorsdocuments.ErrFailedQuery)
 	}
 
@@ -852,7 +862,7 @@ func (s *Server) UpdateTemplate(
 		return nil, errswrap.NewError(err, errorsdocuments.ErrFailedQuery)
 	}
 	tmpl.JobAccess = templateAccess.GetJobs()
-	if err := s.sanitizeTemplateAccess(tmpl, true, true); err != nil {
+	if err := s.sanitizeTemplateAccessForDisplay(tmpl); err != nil {
 		return nil, errswrap.NewError(err, errorsdocuments.ErrFailedQuery)
 	}
 	grpc_audit.SetAction(ctx, audit.EventAction_EVENT_ACTION_UPDATED)

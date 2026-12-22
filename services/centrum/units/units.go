@@ -8,7 +8,6 @@ import (
 	"math"
 	"time"
 
-	resourcesaccess "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/access"
 	centrumunits "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/centrum/units"
 	unitsaccess "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/centrum/units/access"
 	"github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/common"
@@ -445,10 +444,15 @@ func sameUnitStatusContent(current, next *centrumunits.UnitStatus) bool {
 		current.GetCreatorJob() == next.GetCreatorJob()
 }
 
+// normalizeUnitAccess permits an empty ACL, meaning the unit has no ACL restriction.
+func normalizeUnitAccess(in *unitsaccess.UnitAccess) (*unitsaccess.UnitAccess, error) {
+	return access.NormalizeAccess(access.RemoveUnsupportedAccessSubjects(in, access.AccessSubjectsJobsAndQualifications), nil, nil, 15)
+}
+
 func (s *UnitDB) CreateUnit(
 	ctx context.Context,
 	creatorJob string,
-	creatorGrade int32,
+	_ int32,
 	unit *centrumunits.Unit,
 ) (*centrumunits.Unit, error) {
 	if unit.GetAccess() == nil {
@@ -517,31 +521,7 @@ func (s *UnitDB) CreateUnit(
 		return nil, err
 	}
 
-	highestGrade := creatorGrade
-	if grade, ok := s.enricher.GetHighestJobGrade(creatorJob); ok {
-		highestGrade = grade
-	}
-	unit.Access = access.EnsureJobAccessEntries(
-		unit.GetAccess(),
-		&resourcesaccess.JobAccess{
-			Job:          creatorJob,
-			MinimumGrade: creatorGrade,
-			Access:       int32(unitsaccess.UnitAccessLevel_UNIT_ACCESS_LEVEL_JOIN),
-		},
-		&resourcesaccess.JobAccess{
-			Job:          creatorJob,
-			MinimumGrade: highestGrade,
-			Access:       int32(unitsaccess.UnitAccessLevel_UNIT_ACCESS_LEVEL_JOIN),
-			Required:     new(true),
-		},
-	)
-	normalizedAccess, err := access.NormalizeAccess(unit.GetAccess(), nil, &resourcesaccess.Access{
-		Jobs: []*resourcesaccess.JobAccess{{
-			Job:          creatorJob,
-			MinimumGrade: highestGrade,
-			Access:       int32(unitsaccess.UnitAccessLevel_UNIT_ACCESS_LEVEL_JOIN),
-		}},
-	}, 15)
+	normalizedAccess, err := normalizeUnitAccess(unit.GetAccess())
 	if err != nil {
 		return nil, err
 	}
@@ -572,12 +552,9 @@ func (s *UnitDB) CreateUnit(
 
 func (s *UnitDB) Update(
 	ctx context.Context,
-	userGrade int32,
+	_ int32,
 	unit *centrumunits.Unit,
 ) (*centrumunits.Unit, error) {
-	if unit.GetAccess() == nil {
-		unit.Access = &unitsaccess.UnitAccess{}
-	}
 
 	tUnits := table.FivenetCentrumUnits
 
@@ -631,30 +608,23 @@ func (s *UnitDB) Update(
 		return nil, err
 	}
 
-	highestGrade := userGrade
-	if grade, ok := s.enricher.GetHighestJobGrade(unit.GetJob()); ok {
-		highestGrade = grade
-	}
-	normalizedAccess, err := access.NormalizeAccess(unit.GetAccess(), nil, &resourcesaccess.Access{
-		Jobs: []*resourcesaccess.JobAccess{{
-			Job:          unit.GetJob(),
-			MinimumGrade: highestGrade,
-			Access:       int32(unitsaccess.UnitAccessLevel_UNIT_ACCESS_LEVEL_JOIN),
-		}},
-	}, 15)
-	if err != nil {
-		return nil, err
-	}
+	// Omitted access leaves the ACL unchanged; an explicit empty ACL is valid.
+	if unit.GetAccess() != nil {
+		normalizedAccess, err := normalizeUnitAccess(unit.GetAccess())
+		if err != nil {
+			return nil, err
+		}
+		if _, err := s.unitAccess.ReplaceTargetAccess(
+			ctx,
+			tx,
+			s.unitAccessResolver,
+			unit.GetId(),
+			normalizedAccess,
+			unitSubjectAccessOptions,
+		); err != nil {
+			return nil, err
+		}
 
-	if _, err := s.unitAccess.ReplaceTargetAccess(
-		ctx,
-		tx,
-		s.unitAccessResolver,
-		unit.GetId(),
-		normalizedAccess,
-		unitSubjectAccessOptions,
-	); err != nil {
-		return nil, err
 	}
 
 	// Commit the transaction

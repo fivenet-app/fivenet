@@ -3,7 +3,6 @@ package calendar
 import (
 	"context"
 
-	resourcesaccess "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/access"
 	"github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/audit"
 	calendar "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/calendar"
 	calendaraccess "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/calendar/access"
@@ -206,20 +205,7 @@ func (s *Server) CreateCalendar(
 	if grade, ok := s.enricher.GetHighestJobGrade(userInfo.GetJob()); ok {
 		highestGrade = grade
 	}
-	calendarAccess = access.EnsureJobAccessEntries(
-		calendarAccess,
-		&resourcesaccess.JobAccess{
-			Job:          userInfo.GetJob(),
-			MinimumGrade: userInfo.GetJobGrade(),
-			Access:       int32(calendaraccess.AccessLevel_ACCESS_LEVEL_MANAGE),
-		},
-		&resourcesaccess.JobAccess{
-			Job:          userInfo.GetJob(),
-			MinimumGrade: highestGrade,
-			Access:       int32(calendaraccess.AccessLevel_ACCESS_LEVEL_MANAGE),
-			Required:     new(true),
-		},
-	)
+
 	fallbackAccess := &calendaraccess.CalendarAccess{
 		Jobs: []*calendaraccess.CalendarJobAccess{{
 			Job:          userInfo.GetJob(),
@@ -227,7 +213,7 @@ func (s *Server) CreateCalendar(
 			Access:       int32(calendaraccess.AccessLevel_ACCESS_LEVEL_MANAGE),
 		}},
 	}
-	normalizedAccess, err := access.NormalizeAccess(calendarAccess, nil, fallbackAccess, 15)
+	normalizedAccess, err := access.NormalizeManagedAccessWithJobs(s.enricher, access.AccessSubjectsJobsAndUsers, calendarAccess, nil, fallbackAccess, 15, int32(calendaraccess.AccessLevel_ACCESS_LEVEL_MANAGE), CalendarSubjectAccessOptions.AllowedAccessLevels()...)
 	if err != nil {
 		return nil, errswrap.NewError(err, errorscalendar.ErrFailedQuery)
 	}
@@ -352,7 +338,7 @@ func (s *Server) UpdateCalendar(
 
 	grpc_audit.SetAction(ctx, audit.EventAction_EVENT_ACTION_UPDATED)
 
-	if !isBirthdayCalendar {
+	if !isBirthdayCalendar && req.GetCalendar().GetAccess() != nil {
 		calendarAccess := req.GetCalendar().GetAccess()
 		if calendarAccess == nil {
 			calendarAccess = &calendaraccess.CalendarAccess{}
@@ -368,7 +354,7 @@ func (s *Server) UpdateCalendar(
 				Access:       int32(calendaraccess.AccessLevel_ACCESS_LEVEL_MANAGE),
 			}},
 		}
-		normalizedAccess, err := access.NormalizeAccess(calendarAccess, nil, fallbackAccess, 15)
+		normalizedAccess, err := access.NormalizeManagedAccessWithJobs(s.enricher, access.AccessSubjectsJobsAndUsers, calendarAccess, nil, fallbackAccess, 15, int32(calendaraccess.AccessLevel_ACCESS_LEVEL_MANAGE), CalendarSubjectAccessOptions.AllowedAccessLevels()...)
 		if err != nil {
 			return nil, errswrap.NewError(err, errorscalendar.ErrFailedQuery)
 		}

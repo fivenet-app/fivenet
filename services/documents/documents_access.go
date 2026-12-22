@@ -136,30 +136,23 @@ func (s *Server) normalizeDocumentAccess(
 	docAccess *documentsaccess.DocumentAccess,
 	fallback *resourcesaccess.Access,
 ) (*documentsaccess.DocumentAccess, error) {
-	sanitizedDocAccess, err := access.SanitizeAccessJobs(s.jobs, docAccess)
-	if err != nil {
-		return nil, errswrap.NewError(err, errorsdocuments.ErrFailedQuery)
-	}
-
 	requiredAccess, err := s.store.GetDocumentRequiredAccess(ctx, documentID, userInfo)
 	if err != nil {
 		return nil, errswrap.NewError(err, errorsdocuments.ErrFailedQuery)
 	}
 
-	sanitizedRequiredAccess, err := access.SanitizeAccessJobs(s.jobs, requiredAccess)
-	if err != nil {
-		return nil, errswrap.NewError(err, errorsdocuments.ErrFailedQuery)
+	var normalizedAccess *resourcesaccess.Access
+	if fallback == nil {
+		sanitizedDocAccess, sanitizedRequiredAccess, sanitizeErr := access.SanitizeAccessPairForDisplay(s.jobs, docAccess, requiredAccess)
+		if sanitizeErr != nil {
+			return nil, errswrap.NewError(sanitizeErr, errorsdocuments.ErrFailedQuery)
+		}
+		normalizedAccess, err = access.NormalizeAccess(sanitizedDocAccess, sanitizedRequiredAccess, nil, documentAccessEntryLimit)
+	} else {
+		normalizedAccess, err = access.NormalizeManagedAccessWithJobs(s.enricher, access.AccessSubjectsJobsAndUsers, docAccess, requiredAccess, fallback, documentAccessEntryLimit, int32(documentsaccess.AccessLevel_ACCESS_LEVEL_EDIT), templateSubjectAccessOptions.AllowedAccessLevels()...)
 	}
-	sanitizedRequiredAccess = access.NormalizeRequiredAccessFloors(sanitizedRequiredAccess)
-
-	normalizedAccess, err := access.NormalizeAccess(
-		sanitizedDocAccess,
-		sanitizedRequiredAccess,
-		fallback,
-		documentAccessEntryLimit,
-	)
 	if err != nil {
-		if _, ok := errors.AsType[access.AccessEntryLimitError](err); ok {
+		if _, ok := errors.AsType[*access.AccessEntryLimitError](err); ok {
 			return nil, errorsdocuments.ErrDocRequiredAccessTemplate
 		}
 		return nil, errswrap.NewError(err, errorsdocuments.ErrFailedQuery)
@@ -226,32 +219,25 @@ func (s *Server) handleDocumentAccessChange(
 	userInfo *userinfo.UserInfo,
 	docAccess *documentsaccess.DocumentAccess,
 	addActivity bool,
-	creating bool,
+	seedCreator bool,
 ) error {
 	if docAccess == nil {
 		docAccess = &documentsaccess.DocumentAccess{}
+	}
+	// Document creation has no ACL input; seed the creator only when no
+	// template ACL was supplied, leaving template grants and denials intact.
+	if seedCreator {
+		docAccess = access.EnsureJobAccessEntries(docAccess, &resourcesaccess.JobAccess{
+			Job: userInfo.GetJob(), MinimumGrade: userInfo.GetJobGrade(),
+			Access: int32(documentsaccess.AccessLevel_ACCESS_LEVEL_EDIT),
+		})
 	}
 
 	highestGrade := userInfo.GetJobGrade()
 	if grade, ok := s.enricher.GetHighestJobGrade(userInfo.GetJob()); ok {
 		highestGrade = grade
 	}
-	if creating {
-		docAccess = access.EnsureJobAccessEntries(
-			docAccess,
-			&resourcesaccess.JobAccess{
-				Job:          userInfo.GetJob(),
-				MinimumGrade: userInfo.GetJobGrade(),
-				Access:       int32(documentsaccess.AccessLevel_ACCESS_LEVEL_EDIT),
-			},
-			&resourcesaccess.JobAccess{
-				Job:          userInfo.GetJob(),
-				MinimumGrade: highestGrade,
-				Access:       int32(documentsaccess.AccessLevel_ACCESS_LEVEL_EDIT),
-				Required:     new(true),
-			},
-		)
-	}
+
 	fallbackAccess := &resourcesaccess.Access{
 		Jobs: []*resourcesaccess.JobAccess{
 			{

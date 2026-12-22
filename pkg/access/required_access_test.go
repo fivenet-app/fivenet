@@ -1,11 +1,13 @@
 package access
 
 import (
+	"errors"
 	"testing"
 
 	resourcesaccess "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/access"
 	"github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/jobs"
 	"github.com/fivenet-app/fivenet/v2026/pkg/mstlystcdata"
+	"github.com/nats-io/nats.go/jetstream"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -351,4 +353,240 @@ func TestSanitizeAccessJobsDropsStaleJobEntries(t *testing.T) {
 	require.Len(t, out.GetUsers(), 1)
 	assert.Equal(t, int32(42), out.GetUsers()[0].GetUserId())
 	assert.True(t, out.GetUsers()[0].GetRequired())
+}
+
+func TestNormalizeManagedAccessPolicy(t *testing.T) {
+	highest := int32(5)
+	fallback := &resourcesaccess.Access{Jobs: []*resourcesaccess.JobAccess{{Job: "police", MinimumGrade: 3, Access: highest}}}
+	t.Run("existing other subject", func(t *testing.T) {
+		in := &resourcesaccess.Access{Users: []*resourcesaccess.UserAccess{{UserId: 7, Access: highest}}}
+		out, err := NormalizeManagedAccess(in, nil, fallback, 15, highest, 1, 2, 4, 5)
+		require.NoError(t, err)
+		require.Empty(t, out.GetJobs())
+		require.Equal(t, in.GetUsers()[0].GetAccess(), out.GetUsers()[0].GetAccess())
+	})
+	t.Run("upgrade fallback", func(t *testing.T) {
+		in := &resourcesaccess.Access{Jobs: []*resourcesaccess.JobAccess{{Job: "police", MinimumGrade: 3, Access: 2}}}
+		out, err := NormalizeManagedAccess(in, nil, fallback, 15, highest, 1, 2, 4, 5)
+		require.NoError(t, err)
+		require.Len(t, out.GetJobs(), 1)
+		require.Equal(t, highest, out.GetJobs()[0].GetAccess())
+		require.Equal(t, int32(2), in.GetJobs()[0].GetAccess())
+	})
+	t.Run("invalid level", func(t *testing.T) {
+		_, err := NormalizeManagedAccess(&resourcesaccess.Access{Users: []*resourcesaccess.UserAccess{{UserId: 7, Access: 99}}}, nil, fallback, 15, highest, 1, 2, 4, 5)
+		require.Error(t, err)
+	})
+	t.Run("limit", func(t *testing.T) {
+		_, err := NormalizeManagedAccess(&resourcesaccess.Access{Jobs: []*resourcesaccess.JobAccess{{Job: "other", Access: 2}}}, nil, fallback, 1, highest, 1, 2, 4, 5)
+		require.Error(t, err)
+	})
+}
+
+func TestSanitizeJobAccessEntriesRepairsSparseGrade(t *testing.T) {
+	js := mstlystcdata.NewDummyJobs(map[string]*jobs.Job{"police": {Name: "police", Grades: []*jobs.JobGrade{{Grade: 0}, {Grade: 3}, {Grade: 5}}}})
+	out, err := SanitizeJobAccessEntries(js, []*resourcesaccess.JobAccess{{Job: "police", MinimumGrade: 1}})
+	require.NoError(t, err)
+	require.Len(t, out, 1)
+	require.Equal(t, int32(5), out[0].GetMinimumGrade())
+}
+
+type managedTestJobs map[string]*jobs.Job
+
+func (j managedTestJobs) LookupJob(name string) (*jobs.Job, error) {
+	if job, ok := j[name]; ok {
+		return job, nil
+	}
+	return nil, jetstream.ErrKeyNotFound
+}
+
+type failedJobLookup struct{ err error }
+
+func (j failedJobLookup) Get(string) (*jobs.Job, error) { return nil, j.err }
+
+func TestSanitizeJobAccessEntriesPropagatesLookupFailure(t *testing.T) {
+	lookupErr := errors.New("lookup failed")
+	_, err := SanitizeJobAccessEntries(failedJobLookup{err: lookupErr}, []*resourcesaccess.JobAccess{{Job: "police"}})
+	require.ErrorIs(t, err, lookupErr)
+}
+
+func TestNormalizeManagedAccessWithJobsCleansStaleSubjectsBeforeFallback(t *testing.T) {
+	js := managedTestJobs{"police": {Name: "police", Grades: []*jobs.JobGrade{{Grade: 3}}}}
+	fallback := &resourcesaccess.Access{Jobs: []*resourcesaccess.JobAccess{{Job: "police", MinimumGrade: 3, Access: 5}}}
+	input := &resourcesaccess.Access{Jobs: []*resourcesaccess.JobAccess{{Job: "missing", MinimumGrade: 3, Access: 5}}}
+	out, err := NormalizeManagedAccessWithJobs(js, AccessSubjectsAll, input, nil, fallback, 15, 5, 1, 2, 4, 5)
+	require.NoError(t, err)
+	require.Len(t, out.GetJobs(), 1)
+	require.Equal(t, "police", out.GetJobs()[0].GetJob())
+	require.Equal(t, "missing", input.GetJobs()[0].GetJob())
+}
+
+func TestValidateJobAccessEntriesMissingJobIsNotLookupError(t *testing.T) {
+	entries := []*resourcesaccess.JobAccess{{Job: "missing", MinimumGrade: 1}}
+	valid, err := ValidateJobAccessEntries(mstlystcdata.NewDummyJobs(nil), &entries, false)
+	require.False(t, valid)
+	require.NoError(t, err)
+}
+
+type failedManagedLookup struct{ err error }
+
+func (j failedManagedLookup) LookupJob(string) (*jobs.Job, error) { return nil, j.err }
+
+func TestNormalizeManagedAccessWithJobsPropagatesLookupFailure(t *testing.T) {
+	lookupErr := errors.New("lookup failed")
+	in := &resourcesaccess.Access{Jobs: []*resourcesaccess.JobAccess{{Job: "police", MinimumGrade: 3, Access: 5}}}
+	_, err := NormalizeManagedAccessWithJobs(failedManagedLookup{err: lookupErr}, AccessSubjectsAll, in, nil, nil, 15, 5, 1, 2, 4, 5)
+	require.ErrorIs(t, err, lookupErr)
+	require.Len(t, in.GetJobs(), 1)
+}
+
+func TestNormalizeManagedAccessWithJobsRepairsStaleGrade(t *testing.T) {
+	js := managedTestJobs{"police": {Name: "police", Grades: []*jobs.JobGrade{{Grade: 0}, {Grade: 3}}}}
+	in := &resourcesaccess.Access{Jobs: []*resourcesaccess.JobAccess{{Job: "police", MinimumGrade: 1, Access: 5}}}
+	out, err := NormalizeManagedAccessWithJobs(js, AccessSubjectsJobsOnly, in, nil, nil, 15, 5, 1, 2, 4, 5)
+	require.NoError(t, err)
+	require.Equal(t, int32(3), out.GetJobs()[0].GetMinimumGrade())
+	require.Equal(t, int32(1), in.GetJobs()[0].GetMinimumGrade())
+}
+
+func TestNormalizeManagedAccessRespectsSubjectTypes(t *testing.T) {
+	js := managedTestJobs{"police": {Name: "police", Grades: []*jobs.JobGrade{{Grade: 3}}}}
+	fallback := &resourcesaccess.Access{Jobs: []*resourcesaccess.JobAccess{{Job: "police", MinimumGrade: 3, Access: 5}}}
+	cases := []struct {
+		name    string
+		allowed AccessSubjectTypes
+		acl     *resourcesaccess.Access
+		valid   bool
+	}{
+		{"jobs only removes user", AccessSubjectsJobsOnly, &resourcesaccess.Access{Users: []*resourcesaccess.UserAccess{{UserId: 7, Access: 5}}}, false},
+		{"jobs only removes qualification", AccessSubjectsJobsOnly, &resourcesaccess.Access{Qualifications: []*resourcesaccess.QualificationAccess{{QualificationId: 9, Access: 5}}}, false},
+		{"jobs and users accepts user", AccessSubjectsJobsAndUsers, &resourcesaccess.Access{Users: []*resourcesaccess.UserAccess{{UserId: 7, Access: 5}}}, true},
+		{"jobs and users removes qualification", AccessSubjectsJobsAndUsers, &resourcesaccess.Access{Qualifications: []*resourcesaccess.QualificationAccess{{QualificationId: 9, Access: 5}}}, false},
+		{"all accepts qualification", AccessSubjectsAll, &resourcesaccess.Access{Qualifications: []*resourcesaccess.QualificationAccess{{QualificationId: 9, Access: 5}}}, true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			out, err := NormalizeManagedAccessWithJobs(js, tc.allowed, tc.acl, nil, fallback, 15, 5, 1, 2, 4, 5)
+			if !tc.valid {
+				require.NoError(t, err)
+				require.Len(t, out.GetJobs(), 1)
+				require.Empty(t, out.GetUsers())
+				require.Empty(t, out.GetQualifications())
+				return
+			}
+			require.NoError(t, err)
+			require.Empty(t, out.GetJobs())
+		})
+	}
+}
+
+func TestNormalizeManagedAccessWithJobsCleansMissingJobWithoutAddingUnneededFallback(t *testing.T) {
+	js := managedTestJobs{}
+	in := &resourcesaccess.Access{
+		Jobs:  []*resourcesaccess.JobAccess{{Job: "missing", MinimumGrade: 1, Access: 5}},
+		Users: []*resourcesaccess.UserAccess{{UserId: 7, Access: 5}},
+	}
+	fallback := &resourcesaccess.Access{Jobs: []*resourcesaccess.JobAccess{{Job: "also-missing", MinimumGrade: 3, Access: 5}}}
+	out, err := NormalizeManagedAccessWithJobs(js, AccessSubjectsAll, in, nil, fallback, 15, 5, 1, 2, 4, 5)
+	require.NoError(t, err)
+	require.Empty(t, out.GetJobs())
+	require.Len(t, out.GetUsers(), 1)
+}
+
+func TestNormalizeManagedAccessWithJobsRejectsMissingFallbackWhenNeeded(t *testing.T) {
+	fallback := &resourcesaccess.Access{Jobs: []*resourcesaccess.JobAccess{{Job: "missing", MinimumGrade: 3, Access: 5}}}
+	_, err := NormalizeManagedAccessWithJobs(managedTestJobs{}, AccessSubjectsAll, nil, nil, fallback, 15, 5, 1, 2, 4, 5)
+	require.Error(t, err)
+}
+
+func TestSanitizeJobAccessEntriesMergesRepairedGrades(t *testing.T) {
+	js := mstlystcdata.NewDummyJobs(map[string]*jobs.Job{"police": {Name: "police", Grades: []*jobs.JobGrade{{Grade: 0}, {Grade: 5}}}})
+	t.Run("required floor remains separate from higher access", func(t *testing.T) {
+		in := []*resourcesaccess.JobAccess{
+			{Job: "police", MinimumGrade: 2, Access: 2, Required: new(true)},
+			{Job: "police", MinimumGrade: 5, Access: 5},
+		}
+		out, err := SanitizeJobAccessEntries(js, in)
+		require.NoError(t, err)
+		require.Len(t, out, 1)
+		require.Equal(t, int32(5), out[0].GetMinimumGrade())
+		require.Equal(t, int32(5), out[0].GetAccess())
+		require.True(t, out[0].GetRequired())
+		require.Equal(t, int32(2), out[0].GetRequiredAccess())
+		require.Equal(t, int32(2), in[0].GetMinimumGrade())
+	})
+	t.Run("highest required floor wins", func(t *testing.T) {
+		in := []*resourcesaccess.JobAccess{
+			{Job: "police", MinimumGrade: 2, Access: 4, Required: new(true), RequiredAccess: new(int32(2))},
+			{Job: "police", MinimumGrade: 5, Access: 5, Required: new(true), RequiredAccess: new(int32(4))},
+		}
+		out, err := SanitizeJobAccessEntries(js, in)
+		require.NoError(t, err)
+		require.Len(t, out, 1)
+		require.Equal(t, int32(4), out[0].GetRequiredAccess())
+		require.Equal(t, int32(5), out[0].GetAccess())
+	})
+	t.Run("blocked and allowed conflict", func(t *testing.T) {
+		in := []*resourcesaccess.JobAccess{{Job: "police", MinimumGrade: 2, Access: 1}, {Job: "police", MinimumGrade: 5, Access: 5}}
+		_, err := SanitizeJobAccessEntries(js, in)
+		var conflict *JobAccessConflictError
+		require.ErrorAs(t, err, &conflict)
+		require.Equal(t, "police", conflict.Job)
+		require.Equal(t, int32(5), conflict.Grade)
+	})
+}
+
+func TestRequiredOverlayKeepsHighestRequiredFloor(t *testing.T) {
+	current := &resourcesaccess.Access{Jobs: []*resourcesaccess.JobAccess{{Job: "police", MinimumGrade: 5, Access: 5, Required: new(true), RequiredAccess: new(int32(2))}}}
+	required := &resourcesaccess.Access{Jobs: []*resourcesaccess.JobAccess{{Job: "police", MinimumGrade: 5, Access: 4, Required: new(true), RequiredAccess: new(int32(4))}}}
+	out, err := ApplyRequiredAccessOverlay(current, required, 15)
+	require.NoError(t, err)
+	require.Len(t, out.GetJobs(), 1)
+	require.Equal(t, int32(5), out.GetJobs()[0].GetAccess())
+	require.Equal(t, int32(4), out.GetJobs()[0].GetRequiredAccess())
+}
+
+func TestNormalizeManagedAccessRepairedRequiredOverlay(t *testing.T) {
+	js := managedTestJobs{"police": {Name: "police", Grades: []*jobs.JobGrade{{Grade: 0}, {Grade: 5}}}}
+	current := &resourcesaccess.Access{Jobs: []*resourcesaccess.JobAccess{{Job: "police", MinimumGrade: 5, Access: 5}}}
+	t.Run("preserves required floor after repair", func(t *testing.T) {
+		required := &resourcesaccess.Access{Jobs: []*resourcesaccess.JobAccess{{Job: "police", MinimumGrade: 2, Access: 2, Required: new(true)}}}
+		out, err := NormalizeManagedAccessWithJobs(js, AccessSubjectsJobsOnly, current, required, nil, 15, 5, 1, 2, 4, 5)
+		require.NoError(t, err)
+		require.Len(t, out.GetJobs(), 1)
+		require.Equal(t, int32(5), out.GetJobs()[0].GetAccess())
+		require.True(t, out.GetJobs()[0].GetRequired())
+		require.Equal(t, int32(2), out.GetJobs()[0].GetRequiredAccess())
+	})
+	t.Run("rejects blocked and allowed collision", func(t *testing.T) {
+		required := &resourcesaccess.Access{Jobs: []*resourcesaccess.JobAccess{{Job: "police", MinimumGrade: 2, Access: 1, Required: new(true)}}}
+		_, err := NormalizeManagedAccessWithJobs(js, AccessSubjectsJobsOnly, current, required, nil, 15, 5, 1, 2, 4, 5)
+		var conflict *JobAccessConflictError
+		require.ErrorAs(t, err, &conflict)
+	})
+}
+
+func TestSanitizeJobAccessEntriesForDisplayPreservesConflicts(t *testing.T) {
+	js := mstlystcdata.NewDummyJobs(map[string]*jobs.Job{"police": {Name: "police", Grades: []*jobs.JobGrade{{Grade: 0}, {Grade: 5}}}})
+	in := []*resourcesaccess.JobAccess{{Job: "police", MinimumGrade: 2, Access: 1}, {Job: "police", MinimumGrade: 5, Access: 5}}
+	out, err := SanitizeJobAccessEntriesForDisplay(js, in)
+	require.NoError(t, err)
+	require.Len(t, out, 2)
+	require.Equal(t, int32(2), out[0].GetMinimumGrade())
+	require.Equal(t, int32(1), out[0].GetAccess())
+	require.NotSame(t, in[0], out[0])
+	_, err = SanitizeJobAccessEntries(js, in)
+	var conflict *JobAccessConflictError
+	require.ErrorAs(t, err, &conflict)
+}
+
+func TestSanitizeAccessPairForDisplayPreservesRepairedOverlayConflict(t *testing.T) {
+	js := mstlystcdata.NewDummyJobs(map[string]*jobs.Job{"police": {Name: "police", Grades: []*jobs.JobGrade{{Grade: 0}, {Grade: 5}}}})
+	current := &resourcesaccess.Access{Jobs: []*resourcesaccess.JobAccess{{Job: "police", MinimumGrade: 5, Access: 5}}}
+	required := &resourcesaccess.Access{Jobs: []*resourcesaccess.JobAccess{{Job: "police", MinimumGrade: 2, Access: 1, Required: new(true)}}}
+	displayedCurrent, displayedRequired, err := SanitizeAccessPairForDisplay(js, current, required)
+	require.NoError(t, err)
+	require.Equal(t, int32(5), displayedCurrent.GetJobs()[0].GetMinimumGrade())
+	require.Equal(t, int32(2), displayedRequired.GetJobs()[0].GetMinimumGrade())
+	require.Equal(t, int32(1), displayedRequired.GetJobs()[0].GetAccess())
 }

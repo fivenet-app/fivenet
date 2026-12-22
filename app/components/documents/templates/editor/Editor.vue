@@ -366,9 +366,9 @@ function setValuesFromTemplate(tpl: Template): void {
     state.contentState = tpl.state;
     state.category = tpl.category;
     state.jobAccess = tpl.jobAccess;
-    state.contentAccess = tpl.contentAccess ?? {
-        jobs: [],
-        users: [],
+    state.contentAccess = {
+        jobs: tpl.contentAccess?.jobs ?? [],
+        users: tpl.contentAccess?.users ?? [],
         qualifications: [],
     };
 
@@ -466,8 +466,17 @@ onBeforeMount(async () => {
             targetId: props.templateId ?? 0,
             job: activeChar.value!.job,
             minimumGrade: game.startJobGrade,
-            access: AccessLevel.VIEW,
+            access: activeChar.value!.jobGrade === game.startJobGrade ? AccessLevel.EDIT : AccessLevel.VIEW,
         });
+        if (activeChar.value!.jobGrade !== game.startJobGrade) {
+            state.jobAccess.push({
+                id: 0,
+                targetId: 0,
+                job: activeChar.value!.job,
+                minimumGrade: activeChar.value!.jobGrade,
+                access: AccessLevel.EDIT,
+            });
+        }
     }
 
     findCategories();

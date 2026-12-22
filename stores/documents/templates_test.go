@@ -110,3 +110,17 @@ func TestStoreTemplateWrites(t *testing.T) {
 
 	require.NoError(t, mock.ExpectationsWereMet())
 }
+
+func TestUpdateTemplatePreservesOmittedContentAccess(t *testing.T) {
+	var query string
+	db, mock, err := sqlmock.New(sqlmock.QueryMatcherOption(sqlmock.QueryMatcherFunc(func(_, actual string) error {
+		query = actual
+		return nil
+	})))
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = db.Close() })
+	mock.ExpectExec("UPDATE").WillReturnResult(sqlmock.NewResult(0, 1))
+	require.NoError(t, New(testParams(db)).UpdateTemplate(t.Context(), db, &documentstemplates.Template{Id: 7}, nil))
+	require.Regexp(t, `(?i)\baccess\s*=\s*(?:[\w]+\.)?access\b`, query)
+	require.NoError(t, mock.ExpectationsWereMet())
+}

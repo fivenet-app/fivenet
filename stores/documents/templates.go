@@ -230,6 +230,11 @@ func (s *Store) UpdateTemplate(
 	categoryID *int64,
 ) error {
 	tDTemplates := table.FivenetDocumentsTemplates
+	// Keep the stored content ACL when the update omits it.
+	var contentAccess any = tDTemplates.Access
+	if tmpl.GetContentAccess() != nil {
+		contentAccess = tmpl.GetContentAccess()
+	}
 	stmt := tDTemplates.
 		UPDATE(
 			tDTemplates.CategoryID,
@@ -254,14 +259,12 @@ func (s *Store) UpdateTemplate(
 			tmpl.GetContentTitle(),
 			tmpl.GetContent(),
 			tmpl.GetState(),
-			tmpl.GetContentAccess(),
+			contentAccess,
 			tmpl.GetSchema(),
 			tmpl.GetWorkflow(),
 			tmpl.GetApproval(),
 		).
-		WHERE(
-			tDTemplates.ID.EQ(mysql.Int64(tmpl.GetId())),
-		).
+		WHERE(tDTemplates.ID.EQ(mysql.Int64(tmpl.GetId()))).
 		LIMIT(1)
 
 	_, err := stmt.ExecContext(ctx, tx)

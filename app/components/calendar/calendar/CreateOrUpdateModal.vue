@@ -120,7 +120,17 @@ const state = reactive<Schema>({
     color: 'blue',
     icon: undefined,
     access: {
-        jobs: [],
+        jobs: activeChar.value?.job
+            ? [
+                  {
+                      id: 0,
+                      targetId: 0,
+                      job: activeChar.value.job,
+                      minimumGrade: activeChar.value.jobGrade,
+                      access: AccessLevel.MANAGE,
+                  },
+              ]
+            : [],
         users: [],
         qualifications: [],
     },
@@ -201,7 +211,7 @@ function setFromProps(): void {
     state.color = calendar.color ?? 'primary';
     state.icon = calendar.icon ?? undefined;
     if (calendar.access) {
-        state.access = calendar.access;
+        state.access = { ...calendar.access, qualifications: [] };
     }
     state.discordSettings = fromProtoDiscordSettings(calendar.discordSettings);
 

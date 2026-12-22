@@ -20,7 +20,7 @@ definePageMeta({
     permission: 'documents.StampsService/UpsertStamp',
 });
 
-const { can } = useAuth();
+const { can, activeChar } = useAuth();
 const notifications = useNotificationsStore();
 
 const schema = z.object({
@@ -39,7 +39,17 @@ const state = reactive<Schema>({
     name: '',
     svgData: '',
     access: {
-        jobs: [],
+        jobs: activeChar.value?.job
+            ? [
+                  {
+                      id: 0,
+                      targetId: 0,
+                      job: activeChar.value.job,
+                      minimumGrade: activeChar.value.jobGrade,
+                      access: AccessLevel.MANAGE,
+                  },
+              ]
+            : [],
         users: [],
         qualifications: [],
     },

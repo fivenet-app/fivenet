@@ -36,6 +36,10 @@ func dummyJobGrades(job string) []*jobs.JobGrade {
 	return grades
 }
 
+func (e *DummyEnricher) LookupJob(job string) (*jobs.Job, error) {
+	return e.GetJobByName(job), nil
+}
+
 func (e *DummyEnricher) GetJobByName(job string) *jobs.Job {
 	return &jobs.Job{
 		Name:   job,

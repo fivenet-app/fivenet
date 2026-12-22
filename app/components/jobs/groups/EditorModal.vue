@@ -42,6 +42,7 @@ const emit = defineEmits<{
 
 const notifications = useNotificationsStore();
 const { t } = useI18n();
+const { activeChar } = useAuth();
 const { fileUpload } = useAppConfig();
 const settingsStore = useSettingsStore();
 const { nuiEnabled } = storeToRefs(settingsStore);
@@ -59,7 +60,7 @@ const schema = z.object({
     state: z.enum(GroupState),
     access: z.object({
         jobs: z.custom<JobAccess>().array().max(20).default([]),
-        users: z.custom<UserAccess>().array().max(20).default([]),
+        users: z.custom<UserAccess>().array().max(0).default([]),
         qualifications: z.custom<QualificationAccess>().array().max(20).default([]),
     }),
 });
@@ -103,7 +104,7 @@ const isLegacyPolicyState = computed(() => isLegacyGroupPolicyState(props.group)
 function cloneAccess(access?: Access): Schema['access'] {
     return {
         jobs: access?.jobs.map((entry) => ({ ...entry })) ?? [],
-        users: access?.users.map((entry) => ({ ...entry })) ?? [],
+        users: [],
         qualifications: access?.qualifications.map((entry) => ({ ...entry })) ?? [],
     };
 }
@@ -118,6 +119,15 @@ function setFormFromProps(): void {
     state.membershipMode = props.group?.membershipMode ?? GroupMembershipMode.FLEXIBLE;
     state.state = props.group?.state ?? GroupState.ACTIVE;
     state.access = cloneAccess(props.access);
+    if (!props.group && activeChar.value?.job) {
+        state.access.jobs.push({
+            id: 0,
+            targetId: 0,
+            job: activeChar.value.job,
+            minimumGrade: activeChar.value.jobGrade,
+            access: GroupAccessLevel.MANAGE,
+        });
+    }
     pendingGroupLogo.value = undefined;
     logoFile.value = props.group?.logoFile;
     selectedLeaderUsers.value = [];

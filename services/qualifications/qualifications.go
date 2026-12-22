@@ -2,6 +2,7 @@ package qualifications
 
 import (
 	"context"
+	resourcesaccess "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/access"
 	"time"
 
 	"github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/audit"
@@ -241,7 +242,7 @@ func (s *Server) CreateQualification(
 		jobAccess = qualificationCreationJobAccess(userInfo, job, lastId)
 	}
 
-	normalizedAccess, err := normalizeQualificationJobAccess(userInfo, highestGrade, jobAccess)
+	normalizedAccess, err := s.normalizeQualificationAccess(userInfo, highestGrade, &resourcesaccess.Access{Jobs: jobAccess})
 	if err != nil {
 		return nil, errswrap.NewError(err, errorsqualifications.ErrFailedQuery)
 	}
@@ -390,10 +391,10 @@ func (s *Server) UpdateQualification(
 			highestGrade = grade
 		}
 
-		normalizedAccess, err := normalizeQualificationJobAccess(
+		normalizedAccess, err := s.normalizeQualificationAccess(
 			userInfo,
 			highestGrade,
-			req.GetQualification().GetAccess().GetJobs(),
+			req.GetQualification().GetAccess(),
 		)
 		if err != nil {
 			return nil, errswrap.NewError(err, errorsqualifications.ErrFailedQuery)

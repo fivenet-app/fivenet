@@ -117,11 +117,7 @@ function setFromProps(): void {
 
     state.name = stamp.value.name || '';
     state.svgData = stamp.value.svgTemplate || '';
-    state.access = stamp.value.access ?? {
-        jobs: [],
-        users: [],
-        qualifications: [],
-    };
+    state.access = { jobs: stamp.value.access?.jobs ?? [], users: [], qualifications: [] };
 }
 
 setFromProps();

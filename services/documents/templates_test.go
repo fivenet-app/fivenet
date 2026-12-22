@@ -6,9 +6,11 @@ import (
 	documentstemplates "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/documents/templates"
 	jobscolleagues "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/jobs/colleagues"
 	properties "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/properties"
+	"github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/userinfo"
 	users "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/users"
 	usersprops "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/users/props"
 	resourcesvehicles "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/vehicles"
+	"github.com/fivenet-app/fivenet/v2026/pkg/mstlystcdata"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -285,4 +287,17 @@ func TestValidateTemplateRequirementsAfterResolution(t *testing.T) {
 	err := validateTemplateRequirements(tmpl, &resolvedTemplateData{Users: []*users.User{{}}})
 
 	require.Equal(t, codes.InvalidArgument, status.Code(err))
+}
+
+func TestNormalizeTemplateJobAccessEmptyUsesFallback(t *testing.T) {
+	server := &Server{enricher: mstlystcdata.NewDummyUserAwareEnricher()}
+	user := &userinfo.UserInfo{Job: "police", JobGrade: 1}
+	for _, entries := range [][]*documentstemplates.TemplateJobAccess{nil, {}} {
+		out, err := server.normalizeTemplateJobAccess(user, entries)
+		require.NoError(t, err)
+		require.Len(t, out.GetJobs(), 1)
+		require.Equal(t, "police", out.GetJobs()[0].GetJob())
+		require.Equal(t, int32(3), out.GetJobs()[0].GetMinimumGrade())
+		require.Equal(t, int32(6), out.GetJobs()[0].GetAccess())
+	}
 }

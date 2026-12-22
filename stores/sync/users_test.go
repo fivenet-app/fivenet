@@ -35,6 +35,7 @@ func (labelEnricher) EnrichJobInfoNoFallback(common.IJobInfo) {}
 
 func (labelEnricher) EnrichJobName(common.IJobName) {}
 
+func (labelEnricher) LookupJob(string) (*jobs.Job, error)     { return nil, nil }
 func (labelEnricher) GetJobByName(string) *jobs.Job           { return nil }
 func (labelEnricher) GetHighestJobGrade(string) (int32, bool) { return 0, false }
 

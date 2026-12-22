@@ -63,17 +63,17 @@ func qualificationCreationJobAccess(
 	return entries
 }
 
-func normalizeQualificationJobAccess(
+func (s *Server) normalizeQualificationAccess(
 	userInfo *userinfo.UserInfo,
 	highestGrade int32,
-	jobs []*qualificationsaccess.QualificationJobAccess,
+	current *resourcesaccess.Access,
 ) (*resourcesaccess.Access, error) {
 	if highestGrade < 0 {
 		highestGrade = userInfo.GetJobGrade()
 	}
 
-	return access.NormalizeAccess(
-		&resourcesaccess.Access{Jobs: jobs},
+	return access.NormalizeManagedAccessWithJobs(s.enricher, access.AccessSubjectsJobsOnly,
+		current,
 		nil,
 		&resourcesaccess.Access{
 			Jobs: []*resourcesaccess.JobAccess{{
@@ -82,7 +82,7 @@ func normalizeQualificationJobAccess(
 				Access:       int32(qualificationsaccess.AccessLevel_ACCESS_LEVEL_EDIT),
 			}},
 		},
-		15,
+		15, int32(qualificationsaccess.AccessLevel_ACCESS_LEVEL_EDIT), qualificationSubjectAccessOptions.AllowedAccessLevels()...,
 	)
 }
 
@@ -172,10 +172,10 @@ func (s *Server) SetQualificationAccess(
 			highestGrade = grade
 		}
 
-		normalizedAccess, err := normalizeQualificationJobAccess(
+		normalizedAccess, err := s.normalizeQualificationAccess(
 			userInfo,
 			highestGrade,
-			req.GetAccess().GetJobs(),
+			req.GetAccess(),
 		)
 		if err != nil {
 			return nil, errswrap.NewError(err, errorsqualifications.ErrFailedQuery)

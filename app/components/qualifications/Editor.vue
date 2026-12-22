@@ -450,7 +450,7 @@ function setFromProps(): void {
         state.exam = qualification.value.exam ?? { questions: [] };
     }
     if (qualification.value.access) {
-        state.access = qualification.value.access;
+        state.access = { ...qualification.value.access, users: [], qualifications: [] };
     }
     state.labelSyncEnabled = qualification.value.labelSyncEnabled;
     state.labelSyncFormat = qualification.value.labelSyncFormat || '%abbr%: %name%';

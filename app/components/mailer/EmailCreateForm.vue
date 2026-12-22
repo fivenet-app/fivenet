@@ -123,7 +123,18 @@ const state = reactive<Schema>({
     domain: '',
     deactivated: false,
     access: {
-        jobs: [],
+        jobs:
+            !props.personalEmail && !email.value?.id && activeChar.value?.job
+                ? [
+                      {
+                          id: 0,
+                          targetId: 0,
+                          job: activeChar.value.job,
+                          minimumGrade: activeChar.value.jobGrade,
+                          access: AccessLevel.MANAGE,
+                      },
+                  ]
+                : [],
         users: [],
         qualifications: [],
     },

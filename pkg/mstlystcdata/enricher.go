@@ -23,6 +23,7 @@ type IEnricher interface {
 	EnrichJobInfoNoFallback(usr common.IJobInfo)
 	EnrichJobName(usr common.IJobName)
 	GetJobByName(job string) *jobs.Job
+	LookupJob(job string) (*jobs.Job, error)
 	GetHighestJobGrade(job string) (int32, bool)
 	GetJobGrade(job string, grade int32) (*jobs.Job, *jobs.JobGrade)
 }
@@ -102,6 +103,11 @@ func (e *Enricher) EnrichJobName(usr common.IJobName) {
 	} else {
 		usr.SetJobLabel(usr.GetJob())
 	}
+}
+
+// LookupJob preserves missing-job and underlying store errors for validation.
+func (e *Enricher) LookupJob(job string) (*jobs.Job, error) {
+	return e.jobs.Get(job)
 }
 
 // GetJobByName returns the Job struct for a given job name, or nil if not found.
