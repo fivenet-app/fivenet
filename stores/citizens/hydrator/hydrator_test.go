@@ -2,6 +2,7 @@ package citizenshydrator
 
 import (
 	"context"
+	"regexp"
 	"testing"
 
 	"github.com/DATA-DOG/go-sqlmock"
@@ -13,7 +14,43 @@ import (
 	"github.com/fivenet-app/fivenet/v2026/internal/tests/permsstub"
 	"github.com/fivenet-app/fivenet/v2026/pkg/mstlystcdata"
 	"github.com/fivenet-app/fivenet/v2026/pkg/perms"
+	"github.com/stretchr/testify/require"
 )
+
+func TestLoadUserPropsMapsMugshot(t *testing.T) {
+	db, mock, err := sqlmock.New()
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = db.Close() })
+	mock.ExpectQuery(regexp.QuoteMeta(`AS "user_props.user_id"`) + `(?s).*` +
+		regexp.QuoteMeta(`AS "user_props.mugshot_file_id"`) + `(?s).*` +
+		regexp.QuoteMeta(`AS "mugshot.id"`)).
+		WillReturnRows(sqlmock.NewRows([]string{"user_props.user_id", "user_props.mugshot_file_id", "mugshot.id", "mugshot.file_path"}).
+			AddRow(int32(42), int64(100), int64(100), "/mugshot.jpg"))
+
+	props, err := (&Hydrator{}).loadUserProps(t.Context(), db, []int32{42}, resolvedFields{mugshot: true})
+	require.NoError(t, err)
+	require.Contains(t, props, int32(42))
+	require.Equal(t, int64(100), props[42].GetMugshotFileId())
+	require.NotNil(t, props[42].GetMugshot())
+	require.Equal(t, int64(100), props[42].GetMugshot().GetId())
+	require.Equal(t, "/mugshot.jpg", props[42].GetMugshot().GetFilePath())
+	require.NoError(t, mock.ExpectationsWereMet())
+}
+
+func TestLoadLicensesMapsColumns(t *testing.T) {
+	db, mock, err := sqlmock.New()
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = db.Close() })
+	mock.ExpectQuery(regexp.QuoteMeta(`AS "license.type"`) + `(?s).*` + regexp.QuoteMeta(`AS "license.label"`)).
+		WillReturnRows(sqlmock.NewRows([]string{"license.type", "license.label"}).AddRow("drive", "Driver"))
+
+	licenses, err := (&Hydrator{}).loadLicenses(t.Context(), db, 42)
+	require.NoError(t, err)
+	require.Len(t, licenses, 1)
+	require.Equal(t, "drive", licenses[0].GetType())
+	require.Equal(t, "Driver", licenses[0].GetLabel())
+	require.NoError(t, mock.ExpectationsWereMet())
+}
 
 type testPermissions struct {
 	permsstub.Permissions

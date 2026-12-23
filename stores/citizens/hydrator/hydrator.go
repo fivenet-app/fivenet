@@ -758,9 +758,9 @@ func (h *Hydrator) loadUserProps(
 		tFiles := table.FivenetFiles.AS("mugshot")
 		mugshots := []*usersprops.UserProps{}
 		stmt := tUserFiles.SELECT(
-			tUserFiles.UserID,
-			tUserFiles.FileID.AS("mugshot_file_id"),
-			tFiles.ID.AS("mugshot.mugshot_file_id"),
+			tUserFiles.UserID.AS("user_props.user_id"),
+			tUserFiles.FileID.AS("user_props.mugshot_file_id"),
+			tFiles.ID.AS("mugshot.id"),
 			tFiles.FilePath,
 		).FROM(tUserFiles.LEFT_JOIN(tFiles, tFiles.ID.EQ(tUserFiles.FileID))).WHERE(mysql.AND(
 			tUserFiles.UserID.IN(userIDExprs...),
@@ -797,8 +797,8 @@ func (h *Hydrator) loadLicenses(
 
 	stmt := tCitizenLicenses.
 		SELECT(
-			tLicenses.Type.AS("type"),
-			tLicenses.Label.AS("label"),
+			tLicenses.Type.AS("license.type"),
+			tLicenses.Label.AS("license.label"),
 		).
 		FROM(
 			tCitizenLicenses.
