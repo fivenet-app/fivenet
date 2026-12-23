@@ -30,7 +30,7 @@
         "@iconify-json/mdi": "1.2.3",
         "@iconify-json/simple-icons": "1.2.107",
         "@internationalized/date": "3.12.4",
-        "@nuxt/content": "3.17.0",
+        "@nuxt/content": "3.17.1",
         "@nuxt/fonts": "1.2.2",
         "@nuxt/image": "2.2.1",
         "@nuxt/ui": "4.13.3",
@@ -101,7 +101,7 @@
         "howler": "2.2.4",
         "leaflet": "1.9.4",
         "leaflet.heat": "1.0.1",
-        "maska": "3.2.2",
+        "maska": "3.3.0",
         "mdi-vue3": "7.4.47",
         "mitt": "3.0.1",
         "pica": "10.0.3",
@@ -121,7 +121,7 @@
     },
     "devDependencies": {
         "@csmith/release-it-calver-plugin": "2026.9.0",
-        "@nuxt/devtools": "4.3.0",
+        "@nuxt/devtools": "4.4.0",
         "@nuxt/eslint": "1.17.0",
         "@nuxt/test-utils": "4.5.0",
         "@nuxtjs/i18n": "10.8.0",
@@ -162,21 +162,21 @@
         "sass": "1.109.0",
         "tailwindcss": "4.3.5",
         "typescript": "catalog:",
-        "vite": "8.4.4",
+        "vite": "8.4.5",
         "vitest": "5.1.2",
         "vue-router": "5.7.6",
-        "vue-tsc": "3.4.3",
+        "vue-tsc": "3.4.4",
         "westures": "1.1.1"
     },
     "resolutions": {
-        "@devframes/agentic": "1.5.0",
-        "@devframes/hub": "1.5.0",
+        "@devframes/agentic": "1.6.0",
+        "@devframes/hub": "1.6.0",
         "@internationalized/date": "3.12.4",
         "@nuxt/kit": "4.7.1",
         "@tiptap/core": "3.35.3",
         "@tiptap/pm": "3.35.3",
         "@tiptap/vue-3": "3.35.3",
-        "devframe": "1.5.0"
+        "devframe": "1.6.0"
     },
     "packageManager": "pnpm@12.30.1"
 }
