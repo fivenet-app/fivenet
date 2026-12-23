@@ -102,16 +102,21 @@ func (s *Store) GetUserProps(
 	tUserFiles := table.FivenetUserFiles.AS("mugshot_file")
 	tFiles := table.FivenetFiles.AS("mugshot")
 	fileStmt := tUserFiles.SELECT(
-		tUserFiles.FileID.AS("mugshot_file_id"),
-		tFiles.ID.AS("mugshot.mugshot_file_id"),
+		tUserFiles.FileID.AS("user_props.mugshot_file_id"),
+		tFiles.ID.AS("mugshot.id"),
 		tFiles.FilePath,
 	).FROM(tUserFiles.LEFT_JOIN(tFiles, tFiles.ID.EQ(tUserFiles.FileID))).WHERE(mysql.AND(
 		tUserFiles.UserID.EQ(mysql.Int32(userId)),
 		tUserFiles.Kind.EQ(mysql.String("mugshot")),
 	)).LIMIT(1)
-	if err := fileStmt.QueryContext(ctx, tx, dest); err != nil && !errors.Is(err, qrm.ErrNoRows) {
+	// Jet replaces the destination struct when a row is found. Scan separately
+	// so loading a mugshot cannot discard the citizen ID and scalar properties.
+	mugshotProps := &usersprops.UserProps{}
+	if err := fileStmt.QueryContext(ctx, tx, mugshotProps); err != nil && !errors.Is(err, qrm.ErrNoRows) {
 		return nil, err
 	}
+	dest.MugshotFileId = mugshotProps.MugshotFileId
+	dest.Mugshot = mugshotProps.Mugshot
 
 	return dest, nil
 }

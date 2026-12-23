@@ -77,11 +77,17 @@ func TestStoreGetUserPropsLoadsScalarPropsOnly(t *testing.T) {
 		))
 	mock.ExpectQuery(regexp.QuoteMeta(`FROM fivenet_user_files AS mugshot_file`)+`(?s).*`+regexp.QuoteMeta(`LEFT JOIN fivenet_files AS mugshot ON`)).
 		WithArgs(int32(42), "mugshot", int64(1)).
-		WillReturnRows(sqlmock.NewRows([]string{"mugshot_file_id", "mugshot.mugshot_file_id", "file_path"}).AddRow(int64(100), int64(100), "/files/mugshot.jpg"))
+		WillReturnRows(sqlmock.NewRows([]string{"user_props.mugshot_file_id", "mugshot.id", "mugshot.file_path"}).AddRow(int64(100), int64(100), "/files/mugshot.jpg"))
 
 	props, err := store.GetUserProps(t.Context(), db, 42)
 	require.NoError(t, err)
 	assert.Equal(t, int32(42), props.GetUserId())
+	assert.True(t, props.GetWanted())
+	assert.Equal(t, "police", props.GetJobName())
+	assert.Equal(t, int64(100), props.GetMugshotFileId())
+	require.NotNil(t, props.GetMugshot())
+	assert.Equal(t, int64(100), props.GetMugshot().GetId())
+	assert.Equal(t, "/files/mugshot.jpg", props.GetMugshot().GetFilePath())
 	assert.Equal(
 		t,
 		timestamp.New(time.Date(2026, 7, 22, 10, 0, 0, 0, time.UTC)),
