@@ -4,18 +4,18 @@ packages:
 catalog:
   '@protobuf-ts/plugin': 2.11.1
   google-protobuf: 4.0.3
-  typescript: npm:typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2
+  typescript: npm:typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1
 
 overrides:
-  "@devframes/agentic": "1.5.0"
-  "@devframes/hub": "1.5.0"
+  "@devframes/agentic": "1.6.0"
+  "@devframes/hub": "1.6.0"
   "@internationalized/date": "3.12.4"
   "@nuxt/kit": "4.7.1"
   "@tiptap/core": "3.35.3"
   "@tiptap/pm": "3.35.3"
   "@tiptap/vue-3": "3.35.3"
-  "devframe": "1.5.0"
-  typescript: npm:typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2
+  "devframe": "1.6.0"
+  typescript: npm:typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1
   "@unhead/vue": "3.5.5"
   "fontless>esbuild": "0.28.2"
   "nuxt-typed-router>defu": "6.1.7"
