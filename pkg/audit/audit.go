@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"strings"
 	"sync"
+	"unicode/utf8"
 
 	codegenaudit "github.com/fivenet-app/fivenet/v2026/gen/go/proto/codegen/audit"
 	"github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/audit"
@@ -167,11 +168,29 @@ func (a *AuditStorer) worker(ctx context.Context) {
 			}
 
 			if err := a.store(ctx, in); err != nil {
-				a.logger.Error("failed to store audit log", zap.Error(err))
+				a.logStoreFailure(in, err)
 				continue
 			}
 		}
 	}
+}
+
+func (a *AuditStorer) logStoreFailure(in *audit.AuditEntry, err error) {
+	fields := []zap.Field{
+		zap.String("service", in.GetService()),
+		zap.String("method", in.GetMethod()),
+		zap.Error(err),
+	}
+	if meta := in.GetMeta(); meta != nil {
+		encoded, marshalErr := meta.Value()
+		if marshalErr != nil {
+			fields = append(fields, zap.NamedError("meta_marshal_error", marshalErr))
+		} else if serialized, ok := encoded.(string); ok {
+			// Serialization may vary slightly between calls, so this is an estimate.
+			fields = append(fields, zap.Int("meta_json_chars_approx", utf8.RuneCountInString(serialized)))
+		}
+	}
+	a.logger.Error("failed to store audit log", fields...)
 }
 
 // Log records an audit entry, applies filter callbacks, serializes data, and queues it for storage.
