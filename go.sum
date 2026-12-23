@@ -229,8 +229,8 @@ github.com/galexrt/go-grpc-middleware/v2 v2.0.0-20260414203341-0eb9f84a034b h1:p
 github.com/galexrt/go-grpc-middleware/v2 v2.0.0-20260414203341-0eb9f84a034b/go.mod h1:NbCUVmiS4foBGBHOYlCT25+YmGpJ32dZPi75pGEUpj4=
 github.com/galexrt/iconify-go v0.2.0 h1:rDKwBae5NhPeYWIRYhaf3CWiiVzwhksI77BJao8hEoU=
 github.com/galexrt/iconify-go v0.2.0/go.mod h1:9eTfR2BKse3S3LvVD0CeoAOpezTBju5siYMFfJdcixM=
-github.com/galexrt/orb v0.0.0-20260401093544-6bd5b3eed9dc h1:N2oDMaQJmz4MjDIhccGec/Q5EjbufbezFPyVk1wL1ks=
-github.com/galexrt/orb v0.0.0-20260401093544-6bd5b3eed9dc/go.mod h1:6scRWINywA2Jf05dcjOfLfxrUIMECvTSG2MVbRLxu/k=
+github.com/galexrt/orb v0.0.0-20261223220833-3aedea833f3c h1:CH6kNtrCSqDYek2Z+urGhTI0a4T6omhzdoi0ex0iUqs=
+github.com/galexrt/orb v0.0.0-20261223220833-3aedea833f3c/go.mod h1:6scRWINywA2Jf05dcjOfLfxrUIMECvTSG2MVbRLxu/k=
 github.com/ghodss/yaml v1.0.0/go.mod h1:4dBDuWmgqj2HViK6kFavaiC9ZROes6MMH2rRYeMEF04=
 github.com/gin-contrib/cors v1.7.12 h1:WuCiIUi0ZLjYiFUqP+/5bHYMtjzSeIVvs7jw2qBkmLc=
 github.com/gin-contrib/cors v1.7.12/go.mod h1:oNYQEiPpOdET8sYXxQPqXMoU7HJv4frcm8br19plLNU=
