@@ -15,8 +15,8 @@ func TestRemoveDispatchesFromEmptyUnitMapsDispatchIDs(t *testing.T) {
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = db.Close() })
-	mock.ExpectQuery(`(?i)SELECT .*dispatch_id AS "dispatch_id" FROM`).
-		WithArgs(int64(7)).
+	mock.ExpectQuery(`(?is)SELECT .*dispatch_id AS "dispatch_id" FROM.*LEFT JOIN.*SELECT MAX\(last_status.id\).*last_status.dispatch_id = fivenet_centrum_dispatches_asgmts.dispatch_id.*status.*NOT IN`).
+		WithArgs(int64(7), int32(11), int32(12), int32(13), int32(14)).
 		WillReturnRows(sqlmock.NewRows([]string{"dispatch_id"}).AddRow(12).AddRow(34))
 
 	var dispatchIDs []int64

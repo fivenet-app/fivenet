@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"time"
 
+	centrumdispatches "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/centrum/dispatches"
 	centrumunits "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/centrum/units"
 	"github.com/fivenet-app/fivenet/v2026/query/fivenet/table"
 	errorscentrum "github.com/fivenet-app/fivenet/v2026/services/centrum/errors"
@@ -58,20 +59,14 @@ func (s *Housekeeper) watchUnitAssignments(ctx context.Context) error {
 				continue
 			}
 			unit := &centrumunits.Unit{Id: members.GetUnitId()}
-			if s.units != nil {
-				unit, err = s.units.Get(ctx, members.GetUnitId())
-			}
-			if err != nil || unit == nil {
-				s.logger.Warn(
-					"cannot compose unit after membership update",
-					zap.Int64("unit_id", members.GetUnitId()),
-					zap.Error(err),
-				)
-				continue
-			}
 
 			s.metrics.IncHousekeeperEvent("unit_assignments", "empty_unit")
 			removed, err := s.emptyUnitCleaner.Remove(ctx, unit)
+			s.metrics.AddHousekeeperEvents(
+				"unit_assignments",
+				"dispatch_assignments_removed",
+				removed,
+			)
 			if err != nil {
 				s.metrics.IncHousekeeperEvent(
 					"unit_assignments",
@@ -84,11 +79,6 @@ func (s *Housekeeper) watchUnitAssignments(ctx context.Context) error {
 				)
 				continue
 			}
-			s.metrics.AddHousekeeperEvents(
-				"unit_assignments",
-				"dispatch_assignments_removed",
-				removed,
-			)
 		}
 	}
 }
@@ -98,10 +88,22 @@ func (s *Housekeeper) removeDispatchesFromEmptyUnit(
 	unit *centrumunits.Unit,
 ) (int, error) {
 	assignments := table.FivenetCentrumDispatchesAsgmts
+	statuses := table.FivenetCentrumDispatchesStatus.AS("dispatch_status")
+	lastStatus := table.FivenetCentrumDispatchesStatus.AS("last_status")
+	lastStatusID := lastStatus.SELECT(mysql.MAX(lastStatus.ID)).FROM(lastStatus).
+		WHERE(lastStatus.DispatchID.EQ(assignments.DispatchID))
 	stmt := assignments.
 		SELECT(assignments.DispatchID.AS("dispatch_id")).
-		FROM(assignments).
-		WHERE(assignments.UnitID.EQ(mysql.Int64(unit.GetId())))
+		FROM(assignments.LEFT_JOIN(statuses, statuses.ID.EQ(mysql.IntExp(lastStatusID)))).
+		WHERE(mysql.AND(
+			assignments.UnitID.EQ(mysql.Int64(unit.GetId())),
+			statuses.ID.IS_NULL().OR(statuses.Status.NOT_IN(
+				mysql.Int32(int32(centrumdispatches.StatusDispatch_STATUS_DISPATCH_COMPLETED)),
+				mysql.Int32(int32(centrumdispatches.StatusDispatch_STATUS_DISPATCH_CANCELLED)),
+				mysql.Int32(int32(centrumdispatches.StatusDispatch_STATUS_DISPATCH_ARCHIVED)),
+				mysql.Int32(int32(centrumdispatches.StatusDispatch_STATUS_DISPATCH_DELETED)),
+			)),
+		))
 
 	rows := []*struct {
 		DispatchID int64 `alias:"dispatch_id"`
@@ -116,7 +118,8 @@ func (s *Housekeeper) removeDispatchesFromEmptyUnit(
 		if row == nil || row.DispatchID <= 0 {
 			continue
 		}
-		if err := s.removeUnitFromDispatch(ctx, row.DispatchID, unit.GetId(), nil); err != nil {
+		didRemove, err := s.removeUnitFromDispatch(ctx, row.DispatchID, unit.GetId(), nil)
+		if err != nil {
 			errs = errors.Join(errs, fmt.Errorf(
 				"failed to remove unit %d from dispatch %d. %w",
 				unit.GetId(),
@@ -125,7 +128,9 @@ func (s *Housekeeper) removeDispatchesFromEmptyUnit(
 			))
 			continue
 		}
-		removed++
+		if didRemove {
+			removed++
+		}
 	}
 
 	return removed, errs
@@ -137,18 +142,10 @@ func (s *Housekeeper) removeUnitFromDispatch(
 	ctx context.Context,
 	dispatchID, unitID int64,
 	creatorJob *string,
-) error {
-	err := s.unitDispatchAssignments.UpdateAssignments(
-		ctx,
-		creatorJob,
-		nil,
-		dispatchID,
-		nil,
-		[]int64{unitID},
-		time.Time{},
-	)
+) (bool, error) {
+	removed, err := s.unitDispatchAssignments.RemoveEmptyUnitAssignment(ctx, creatorJob, dispatchID, unitID)
 	if !errors.Is(err, errorscentrum.ErrDispatchNotFound) {
-		return err
+		return removed > 0, err
 	}
 
 	// A dispatch projection can be observed just before the backing SQL row is
@@ -156,8 +153,8 @@ func (s *Housekeeper) removeUnitFromDispatch(
 	// expected NotFound result.
 	if err := s.unitDispatchAssignments.Delete(ctx, dispatchID, false); err != nil &&
 		!errors.Is(err, jetstream.ErrKeyNotFound) {
-		return fmt.Errorf("failed to delete stale dispatch %d projection. %w", dispatchID, err)
+		return false, fmt.Errorf("failed to delete stale dispatch %d projection. %w", dispatchID, err)
 	}
 
-	return nil
+	return false, nil
 }

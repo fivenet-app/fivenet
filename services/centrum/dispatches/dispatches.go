@@ -263,15 +263,110 @@ func (s *DispatchDB) LoadFromDB(ctx context.Context, cond mysql.BoolExpression) 
 		}
 	}
 
+	dsps, err := s.loadDispatchSnapshots(ctx, s.db, cond, 200, false)
+	if err != nil {
+		return 0, err
+	}
+
+	if len(dsps) == 0 {
+		return 0, nil
+	}
+
+	for i := range dsps {
+		dsp := dsps[i]
+		var err error
+		dsp.Units, err = s.LoadDispatchAssignments(ctx, dsp.GetId())
+		if err != nil {
+			return 0, err
+		}
+
+		if dsp.Postal == nil {
+			if postal, ok := s.postals.Closest(dsp.GetX(), dsp.GetY()); postal != nil &&
+				ok {
+				dsp.Postal = postal.Code
+			}
+		}
+
+		// Ensure dispatch has a status
+		if dsp.GetStatus() == nil {
+			dsp.Status, err = s.AddDispatchStatus(ctx, s.db, &centrumdispatches.DispatchStatus{
+				CreatedAt:  timestamp.Now(),
+				DispatchId: dsp.GetId(),
+				Status:     centrumdispatches.StatusDispatch_STATUS_DISPATCH_NEW,
+				Postal:     dsp.Postal,
+				X:          &dsp.X,
+				Y:          &dsp.Y,
+			})
+			if err != nil {
+				return 0, fmt.Errorf(
+					"failed to add dispatch (id: %d) status. %w",
+					dsp.GetId(),
+					err,
+				)
+			}
+		}
+
+		s.EnrichJobLabels(dsp)
+
+		// Update dispatch in db and in kv
+		if _, err := s.Update(ctx, nil, dsp); err != nil {
+			return 0, err
+		}
+		if err := s.syncComponents(ctx, dsp); err != nil {
+			return 0, err
+		}
+
+		if err := s.UpdateDispatchLocation(dsp); err != nil {
+			return 0, err
+		}
+	}
+
+	if err := s.hydrateSnapshotCreators(ctx, s.db, dsps); err != nil {
+		return 0, err
+	}
+
+	return len(dsps), nil
+}
+
+// hydrateSnapshotCreators applies the same creator privacy rules to startup and recovery snapshots.
+func (s *DispatchDB) hydrateSnapshotCreators(ctx context.Context, db qrm.DB, dsps []*centrumdispatches.Dispatch) error {
+	creatorTargets := make([]citizenshydrator.BasicTarget, 0, len(dsps))
+	for _, dsp := range dsps {
+		if dsp.GetCreatorId() > 0 {
+			creatorTargets = append(creatorTargets, citizenshydrator.BasicTarget{UserID: dsp.GetCreatorId(), Set: dsp.SetCreator})
+		}
+	}
+	if len(creatorTargets) == 0 {
+		return nil
+	}
+	if err := s.hydrator.HydrateBasicTargetsSafeFunc(nil)(ctx, db, creatorTargets); err != nil {
+		return err
+	}
+	publicJobs := s.appCfg.Get().JobInfo.GetPublicJobs()
+	for _, dsp := range dsps {
+		if dsp.GetCreator() == nil {
+			continue
+		}
+		if !slices.Contains(publicJobs, dsp.GetCreator().GetJob()) {
+			dsp.Creator.Job = ""
+		}
+		dsp.Creator.JobGrade = 0
+	}
+	return nil
+}
+
+// loadDispatchSnapshots reads nonterminal dispatches and their latest status
+// without changing either store. Callers must use the "dispatch" table alias
+// in cond; repair requests a locking read to serialize with SQL writers.
+func (s *DispatchDB) loadDispatchSnapshots(ctx context.Context, db qrm.Queryable, cond mysql.BoolExpression, limit int64, lock bool) ([]*centrumdispatches.Dispatch, error) {
 	tDispatch := table.FivenetCentrumDispatches.AS("dispatch")
 	tDispatchStatus := table.FivenetCentrumDispatchesStatus.AS("dispatch_status")
-
+	lastStatus := table.FivenetCentrumDispatchesStatus.AS("dispatchstatus")
+	lastStatusID := lastStatus.SELECT(mysql.MAX(lastStatus.ID)).FROM(lastStatus).WHERE(lastStatus.DispatchID.EQ(tDispatch.ID))
 	condition := tDispatchStatus.ID.IS_NULL().OR(
 		mysql.AND(
 			tDispatchStatus.ID.EQ(
-				mysql.RawInt(
-					"SELECT MAX(`dispatchstatus`.`id`) FROM `fivenet_centrum_dispatches_status` AS `dispatchstatus` WHERE `dispatchstatus`.`dispatch_id` = `dispatch`.`id`",
-				),
+				mysql.IntExp(lastStatusID),
 			).
 				// Don't load archived dispatches into cache
 				AND(tDispatchStatus.Status.NOT_IN(
@@ -325,98 +420,19 @@ func (s *DispatchDB) LoadFromDB(ctx context.Context, cond mysql.BoolExpression) 
 		ORDER_BY(
 			tDispatch.ID.DESC(),
 		).
-		LIMIT(200)
+		LIMIT(limit)
+	if lock {
+		stmt = stmt.FOR(mysql.UPDATE())
+	}
 
 	dsps := []*centrumdispatches.Dispatch{}
-	if err := stmt.QueryContext(ctx, s.db, &dsps); err != nil {
+	if err := stmt.QueryContext(ctx, db, &dsps); err != nil {
 		if !errors.Is(err, qrm.ErrNoRows) {
-			return 0, err
+			return nil, err
 		}
 	}
 
-	if len(dsps) == 0 {
-		return 0, nil
-	}
-
-	publicJobs := s.appCfg.Get().JobInfo.GetPublicJobs()
-	creatorTargets := make([]citizenshydrator.BasicTarget, 0, len(dsps))
-	for i := range dsps {
-		dsp := dsps[i]
-		var err error
-		dsp.Units, err = s.LoadDispatchAssignments(ctx, dsp.GetId())
-		if err != nil {
-			return 0, err
-		}
-
-		if dsp.GetCreatorId() > 0 {
-			creatorTargets = append(creatorTargets, citizenshydrator.BasicTarget{
-				UserID: dsp.GetCreatorId(),
-				Set:    dsp.SetCreator,
-			})
-		}
-
-		if dsp.Postal == nil {
-			if postal, ok := s.postals.Closest(dsp.GetX(), dsp.GetY()); postal != nil &&
-				ok {
-				dsp.Postal = postal.Code
-			}
-		}
-
-		// Ensure dispatch has a status
-		if dsp.GetStatus() == nil {
-			dsp.Status, err = s.AddDispatchStatus(ctx, s.db, &centrumdispatches.DispatchStatus{
-				CreatedAt:  timestamp.Now(),
-				DispatchId: dsp.GetId(),
-				Status:     centrumdispatches.StatusDispatch_STATUS_DISPATCH_NEW,
-				Postal:     dsp.Postal,
-				X:          &dsp.X,
-				Y:          &dsp.Y,
-			})
-			if err != nil {
-				return 0, fmt.Errorf(
-					"failed to add dispatch (id: %d) status. %w",
-					dsp.GetId(),
-					err,
-				)
-			}
-		}
-
-		s.EnrichJobLabels(dsp)
-
-		// Update dispatch in db and in kv
-		if _, err := s.Update(ctx, nil, dsp); err != nil {
-			return 0, err
-		}
-		if err := s.syncComponents(ctx, dsp); err != nil {
-			return 0, err
-		}
-
-		if err := s.UpdateDispatchLocation(dsp); err != nil {
-			return 0, err
-		}
-	}
-
-	if err := s.hydrator.HydrateBasicTargetsSafeFunc(nil)(
-		ctx,
-		s.db,
-		creatorTargets,
-	); err != nil {
-		return 0, err
-	}
-
-	for i := range dsps {
-		if dsps[i].GetCreator() == nil {
-			continue
-		}
-
-		// Clear dispatch creator's job info if it isn't a public job
-		if !slices.Contains(publicJobs, dsps[i].GetCreator().GetJob()) {
-			dsps[i].Creator.Job = ""
-		}
-		dsps[i].Creator.JobGrade = 0
-	}
-
-	return len(dsps), nil
+	return dsps, nil
 }
 
 func (s *DispatchDB) removeOrphanedProjections(ctx context.Context) error {

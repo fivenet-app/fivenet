@@ -6,14 +6,54 @@ import (
 	"testing"
 	"time"
 
+	centrum "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/centrum"
+	centrumdispatches "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/centrum/dispatches"
 	centrumunits "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/centrum/units"
+	"github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/common"
 	"github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/timestamp"
 	"github.com/fivenet-app/fivenet/v2026/internal/tests/nats"
+	"github.com/fivenet-app/fivenet/v2026/pkg/nats/store"
 	"github.com/nats-io/nats.go/jetstream"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"go.uber.org/zap"
 )
+
+type failingJobIndexKV struct {
+	jetstream.KeyValue
+	err error
+}
+
+func (s *failingJobIndexKV) Create(ctx context.Context, key string, value []byte, opts ...jetstream.KVCreateOpt) (uint64, error) {
+	if s.err != nil {
+		return 0, s.err
+	}
+	return s.KeyValue.Create(ctx, key, value, opts...)
+}
+
+func TestRecoveryPublishesSpecOnlyAfterJobIndex(t *testing.T) {
+	ctx := t.Context()
+	js := nats.NewServer(t, nats.ServerOptions{InProcess: true}).GetJS()
+	kv, err := js.CreateOrUpdateKeyValue(ctx, jetstream.KeyValueConfig{Bucket: "test_recovery_spec_order", Storage: jetstream.MemoryStorage, History: 1})
+	require.NoError(t, err)
+	failure := errors.New("job index unavailable")
+	jobKV := &failingJobIndexKV{KeyValue: kv, err: failure}
+	spec, err := store.New[centrumdispatches.DispatchSpec, *centrumdispatches.DispatchSpec](ctx, zap.NewNop(), js, "test_recovery_spec_order", store.WithJetstreamKV[centrumdispatches.DispatchSpec, *centrumdispatches.DispatchSpec](kv), store.WithKVPrefix[centrumdispatches.DispatchSpec, *centrumdispatches.DispatchSpec]("spec"), store.WithLocks[centrumdispatches.DispatchSpec, *centrumdispatches.DispatchSpec](nil))
+	require.NoError(t, err)
+	jobs, err := store.New[common.IDMapping, *common.IDMapping](ctx, zap.NewNop(), js, "test_recovery_spec_order", store.WithJetstreamKV[common.IDMapping, *common.IDMapping](jobKV), store.WithKVPrefix[common.IDMapping, *common.IDMapping]("job"), store.WithLocks[common.IDMapping, *common.IDMapping](nil))
+	require.NoError(t, err)
+	require.NoError(t, spec.Start(ctx, true))
+	require.NoError(t, jobs.Start(ctx, true))
+	db := &DispatchDB{specStore: spec, jobMapping: jobs}
+	dsp := &centrumdispatches.Dispatch{Id: 42, Jobs: &centrum.JobList{Jobs: []*centrum.JobListEntry{{Name: "police"}}}}
+	require.ErrorIs(t, db.syncSpecWithActivity(ctx, dsp, false), failure)
+	_, err = spec.Get("42")
+	require.ErrorIs(t, err, jetstream.ErrKeyNotFound)
+	jobKV.err = nil
+	require.NoError(t, db.syncSpecWithActivity(ctx, dsp, false))
+	_, err = spec.Get("42")
+	require.NoError(t, err)
+}
 
 type failingAssignmentTimerKV struct {
 	jetstream.KeyValue

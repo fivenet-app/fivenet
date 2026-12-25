@@ -375,7 +375,7 @@ func (s *Server) UpdateDispatch(
 
 	userInfo := auth.MustGetUserInfoFromContext(ctx)
 
-	dsp, err := s.dispatches.Get(ctx, req.GetDispatch().GetId())
+	dsp, err := s.dispatches.GetForLiveOperation(ctx, req.GetDispatch().GetId())
 	if err != nil || dsp == nil {
 		return nil, errswrap.NewError(err, errorscentrum.ErrFailedQuery)
 	}
@@ -436,7 +436,7 @@ func (s *Server) UpdateDispatchStatus(
 ) (*pbcentrum.UpdateDispatchStatusResponse, error) {
 	userInfo := auth.MustGetUserInfoFromContext(ctx)
 
-	dsp, err := s.dispatches.Get(ctx, req.GetDispatchId())
+	dsp, err := s.dispatches.GetForLiveOperation(ctx, req.GetDispatchId())
 	if err != nil {
 		return nil, errswrap.NewError(err, errorscentrum.ErrFailedQuery)
 	}
@@ -516,7 +516,7 @@ func (s *Server) AssignDispatch(
 
 	userInfo := auth.MustGetUserInfoFromContext(ctx)
 
-	dsp, err := s.dispatches.Get(ctx, req.GetDispatchId())
+	dsp, err := s.dispatches.GetForLiveOperation(ctx, req.GetDispatchId())
 	if err != nil {
 		if errors.Is(err, jetstream.ErrKeyNotFound) {
 			return nil, errorscentrum.ErrDispatchNotFound

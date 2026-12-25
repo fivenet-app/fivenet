@@ -111,7 +111,7 @@ func (s *DispatchDB) UpdateStatus(
 	dspId int64,
 	in *centrumdispatches.DispatchStatus,
 ) (*centrumdispatches.DispatchStatus, error) {
-	dsp, err := s.Get(ctx, dspId)
+	dsp, err := s.GetForLiveOperation(ctx, dspId)
 	if err != nil {
 		if errors.Is(err, jetstream.ErrKeyNotFound) {
 			return nil, fmt.Errorf(

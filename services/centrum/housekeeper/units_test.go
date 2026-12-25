@@ -53,7 +53,9 @@ func TestRemoveUnitFromDispatchEvictsMissingDispatchProjection(t *testing.T) {
 		},
 	}
 
-	require.NoError(t, h.removeUnitFromDispatch(t.Context(), 530199, 5, nil))
+	removed, err := h.removeUnitFromDispatch(t.Context(), 530199, 5, nil)
+	require.NoError(t, err)
+	assert.False(t, removed)
 	assert.Equal(t, int64(530199), deletedID)
 	assert.False(t, removeFromDB)
 }

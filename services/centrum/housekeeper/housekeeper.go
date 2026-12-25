@@ -124,7 +124,7 @@ type unitAssignments interface {
 }
 
 type unitDispatchAssignments interface {
-	UpdateAssignments(context.Context, *string, *int32, int64, []int64, []int64, time.Time) error
+	RemoveEmptyUnitAssignment(context.Context, *string, int64, int64) (int, error)
 	Delete(context.Context, int64, bool) error
 }
 

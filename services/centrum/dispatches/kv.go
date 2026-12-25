@@ -52,6 +52,10 @@ func (s *DispatchDB) syncSpec(
 	ctx context.Context,
 	dispatch *centrumdispatches.Dispatch,
 ) error {
+	return s.syncSpecWithActivity(ctx, dispatch, true)
+}
+
+func (s *DispatchDB) syncSpecWithActivity(ctx context.Context, dispatch *centrumdispatches.Dispatch, touchActivity bool) error {
 	if dispatch == nil {
 		return nil
 	}
@@ -76,8 +80,12 @@ func (s *DispatchDB) syncSpec(
 		Creator:     dispatch.Creator,
 		References:  dispatch.GetReferences(),
 	}
-	if _, err := s.specStore.PutIfChanged(ctx, key, spec); err != nil {
-		return err
+	// During recovery, publish the spec last. If a job-index write fails,
+	// callers will still see a missing spec and can retry the whole repair.
+	if touchActivity {
+		if _, err := s.specStore.PutIfChanged(ctx, key, spec); err != nil {
+			return err
+		}
 	}
 	newJobs := make(map[string]struct{}, len(dispatch.GetJobs().GetJobStrings()))
 	for _, jobEntry := range dispatch.GetJobs().GetJobStrings() {
@@ -110,8 +118,15 @@ func (s *DispatchDB) syncSpec(
 			}
 		}
 	}
-	if err := s.TouchActivity(ctx, dispatch.GetId()); err != nil {
-		return err
+	if !touchActivity {
+		if _, err := s.specStore.PutIfChanged(ctx, key, spec); err != nil {
+			return err
+		}
+	}
+	if touchActivity {
+		if err := s.TouchActivity(ctx, dispatch.GetId()); err != nil {
+			return err
+		}
 	}
 	return nil
 }
@@ -120,6 +135,10 @@ func (s *DispatchDB) syncComponents(
 	ctx context.Context,
 	dispatch *centrumdispatches.Dispatch,
 ) error {
+	return s.syncComponentsWithActivity(ctx, dispatch, true)
+}
+
+func (s *DispatchDB) syncComponentsWithActivity(ctx context.Context, dispatch *centrumdispatches.Dispatch, touchActivity bool) error {
 	key := centrumutils.IdKey(dispatch.GetId())
 	job := ""
 	if jobs := dispatch.GetJobs().GetJobStrings(); len(jobs) > 0 {
@@ -140,7 +159,7 @@ func (s *DispatchDB) syncComponents(
 		return err
 	}
 	// Expose the spec only after all runtime components are initialized.
-	if err := s.syncSpec(ctx, dispatch); err != nil {
+	if err := s.syncSpecWithActivity(ctx, dispatch, touchActivity); err != nil {
 		return err
 	}
 	return nil

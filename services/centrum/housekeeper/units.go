@@ -343,6 +343,7 @@ func (s *Housekeeper) cleanupUnitStatus(ctx context.Context) (int, error) {
 // and restores UNASSIGNED status when a dispatch has no assignments left.
 func (s *Housekeeper) removeDispatchesFromEmptyUnits(ctx context.Context) (int, int, error) {
 	dispatchesUnassigned, emptyUnitsRemoved := 0, 0
+	var auditErr error
 	for _, settings := range s.settings.List(ctx) {
 		job := settings.GetJob()
 		dispatches := s.dispatches.Filter(
@@ -380,11 +381,12 @@ func (s *Housekeeper) removeDispatchesFromEmptyUnits(ctx context.Context) (int, 
 							ctx,
 							dispatch.GetId(),
 						); deleteErr != nil {
-							return dispatchesUnassigned, emptyUnitsRemoved, deleteErr
+							auditErr = errors.Join(auditErr, deleteErr)
 						}
 						continue
 					}
-					return dispatchesUnassigned, emptyUnitsRemoved, err
+					auditErr = errors.Join(auditErr, err)
+					continue
 				}
 				dispatchesUnassigned++
 				continue
@@ -402,12 +404,13 @@ func (s *Housekeeper) removeDispatchesFromEmptyUnits(ctx context.Context) (int, 
 				if err != nil || len(unit.GetUsers()) > 0 {
 					continue
 				}
-				if err := s.removeUnitFromDispatch(
+				removed, err := s.removeUnitFromDispatch(
 					ctx,
 					dispatch.GetId(),
 					unitID,
 					new(job),
-				); err != nil {
+				)
+				if err != nil {
 					s.logger.Error(
 						"failed to remove empty unit from dispatch",
 						zap.String("job", job),
@@ -420,9 +423,11 @@ func (s *Housekeeper) removeDispatchesFromEmptyUnits(ctx context.Context) (int, 
 					)
 					continue
 				}
-				emptyUnitsRemoved++
+				if removed {
+					emptyUnitsRemoved++
+				}
 			}
 		}
 	}
-	return dispatchesUnassigned, emptyUnitsRemoved, nil
+	return dispatchesUnassigned, emptyUnitsRemoved, auditErr
 }

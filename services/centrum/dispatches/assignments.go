@@ -19,13 +19,20 @@ import (
 	centrumutils "github.com/fivenet-app/fivenet/v2026/services/centrum/utils"
 	"github.com/go-jet/jet/v2/mysql"
 	"github.com/go-jet/jet/v2/qrm"
+	"github.com/nats-io/nats.go/jetstream"
 	"go.uber.org/zap"
 )
+
+var errMissingDispatchProjection = errors.New("dispatch spec projection missing")
 
 func (s *DispatchDB) LoadDispatchAssignments(
 	ctx context.Context,
 	dispatchID int64,
 ) ([]*centrumdispatches.DispatchAssignment, error) {
+	return s.loadDispatchAssignments(ctx, s.db, dispatchID)
+}
+
+func (s *DispatchDB) loadDispatchAssignments(ctx context.Context, db qrm.Queryable, dispatchID int64) ([]*centrumdispatches.DispatchAssignment, error) {
 	tDispatchAssignment := table.FivenetCentrumDispatchesAsgmts.AS("dispatch_assignment")
 	stmt := tDispatchAssignment.
 		SELECT(
@@ -39,12 +46,20 @@ func (s *DispatchDB) LoadDispatchAssignments(
 		WHERE(tDispatchAssignment.DispatchID.EQ(mysql.Int64(dispatchID)))
 
 	dest := []*centrumdispatches.DispatchAssignment{}
-	if err := stmt.QueryContext(ctx, s.db, &dest); err != nil && !errors.Is(err, qrm.ErrNoRows) {
+	if err := stmt.QueryContext(ctx, db, &dest); err != nil && !errors.Is(err, qrm.ErrNoRows) {
 		return nil, err
 	}
 	for i := range dest {
 		unit, err := s.units.Get(ctx, dest[i].GetUnitId())
-		if unit == nil || err != nil {
+		if err != nil {
+			return nil, fmt.Errorf(
+				"failed to load unit %d for dispatch %d: %w",
+				dest[i].GetUnitId(),
+				dispatchID,
+				err,
+			)
+		}
+		if unit == nil {
 			return nil, fmt.Errorf(
 				"no unit found for dispatch id %d with id %d",
 				dispatchID,
@@ -74,7 +89,14 @@ func (s *DispatchDB) UpdateAssignments(
 		toRemove,
 		expiresAt,
 		false,
+		false,
 	)
+	if errors.Is(err, errMissingDispatchProjection) {
+		if _, repairErr := s.GetForLiveOperation(ctx, dspId); repairErr != nil {
+			return repairErr
+		}
+		_, err = s.updateAssignments(ctx, creatorJob, creatorId, dspId, toAdd, toRemove, expiresAt, false, false)
+	}
 	return err
 }
 
@@ -86,7 +108,23 @@ func (s *DispatchDB) UpdateExpiredAssignments(
 	dspId int64,
 	toRemove []int64,
 ) (int, error) {
-	return s.updateAssignments(ctx, creatorJob, nil, dspId, nil, toRemove, time.Time{}, true)
+	return s.updateAssignments(ctx, creatorJob, nil, dspId, nil, toRemove, time.Time{}, true, false)
+}
+
+// RemoveEmptyUnitAssignment performs the housekeeper removal with checks that
+// protect historical assignments and membership changes.
+func (s *DispatchDB) RemoveEmptyUnitAssignment(ctx context.Context, creatorJob *string, dispatchID, unitID int64) (int, error) {
+	removed, err := s.updateAssignments(ctx, creatorJob, nil, dispatchID, nil, []int64{unitID}, time.Time{}, false, true)
+	if !errors.Is(err, errMissingDispatchProjection) {
+		return removed, err
+	}
+	_, err = s.restoreMissingLiveProjection(ctx, dispatchID)
+	if err != nil {
+		return 0, fmt.Errorf("failed to restore dispatch %d projection: %w", dispatchID, err)
+	}
+	// Recheck SQL state even if nothing was restored: the dispatch may have
+	// closed or disappeared. An active missing projection remains an error.
+	return s.updateAssignments(ctx, creatorJob, nil, dispatchID, nil, []int64{unitID}, time.Time{}, false, true)
 }
 
 func (s *DispatchDB) updateAssignments(
@@ -98,6 +136,7 @@ func (s *DispatchDB) updateAssignments(
 	toRemove []int64,
 	expiresAt time.Time,
 	expiredOnly bool,
+	emptyUnitOnly bool,
 ) (int, error) {
 	unlock := s.lockProjection(dspId)
 	defer unlock()
@@ -155,14 +194,16 @@ func (s *DispatchDB) updateAssignments(
 		jobs   []string
 	}
 	pendingStatuses := []pendingDispatchStatus{}
-	dsp, err := s.Get(ctx, dspId)
-	if err != nil {
-		return 0, err
+	// For housekeeping, verify the SQL guards first. A missing projection is
+	// expected for a terminal dispatch and must not hide that no-op outcome.
+	var dsp *centrumdispatches.Dispatch
+	var err error
+	if !emptyUnitOnly {
+		dsp, err = s.getAssignmentProjection(ctx, dspId)
+		if err != nil {
+			return 0, err
+		}
 	}
-	if dsp == nil {
-		return 0, fmt.Errorf("dispatch %d not found", dspId)
-	}
-	jobs := slices.Clone(dsp.GetJobs().GetJobStrings())
 
 	// Begin transaction
 	tx, err := s.db.BeginTx(ctx, nil)
@@ -171,6 +212,12 @@ func (s *DispatchDB) updateAssignments(
 	}
 	// Defer a rollback in case anything fails
 	defer tx.Rollback()
+	if emptyUnitOnly {
+		eligible, err := lockEmptyUnit(ctx, tx, toRemove[0])
+		if err != nil || !eligible {
+			return 0, err
+		}
+	}
 
 	// The dispatch projection can briefly outlive its database row (for example
 	// while a delete event is propagating). Lock the source row before writing
@@ -190,6 +237,17 @@ func (s *DispatchDB) updateAssignments(
 		}
 		return 0, err
 	}
+	if emptyUnitOnly {
+		eligible, err := dispatchAcceptsEmptyUnitCleanup(ctx, tx, dspId)
+		if err != nil || !eligible {
+			return 0, err
+		}
+		dsp, err = s.getAssignmentProjection(ctx, dspId)
+		if err != nil {
+			return 0, err
+		}
+	}
+	jobs := slices.Clone(dsp.GetJobs().GetJobStrings())
 
 	existingRows := []struct {
 		UnitID int64 `alias:"unit_id"`
@@ -495,6 +553,65 @@ func (s *DispatchDB) updateAssignments(
 	}
 
 	return len(actualRemove), nil
+}
+
+func (s *DispatchDB) getAssignmentProjection(ctx context.Context, id int64) (*centrumdispatches.Dispatch, error) {
+	dispatch, err := s.Get(ctx, id)
+	if errors.Is(err, jetstream.ErrKeyNotFound) || (err == nil && dispatch == nil) {
+		return nil, fmt.Errorf("%w: %w", errMissingDispatchProjection, jetstream.ErrKeyNotFound)
+	}
+	if err != nil {
+		return nil, err
+	}
+	return dispatch, nil
+}
+
+// The caller holds the dispatch row lock shared with status writers.
+func dispatchAcceptsEmptyUnitCleanup(ctx context.Context, tx *sql.Tx, dispatchID int64) (bool, error) {
+	statuses := table.FivenetCentrumDispatchesStatus
+	stmt := statuses.SELECT(statuses.Status.AS("status")).FROM(statuses).
+		WHERE(statuses.DispatchID.EQ(mysql.Int64(dispatchID))).
+		ORDER_BY(statuses.ID.DESC()).LIMIT(1).FOR(mysql.UPDATE())
+	var result struct {
+		Status int32 `alias:"status"`
+	}
+	err := stmt.QueryContext(ctx, tx, &result)
+	if errors.Is(err, qrm.ErrNoRows) {
+		return true, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	return !centrumutils.IsStatusDispatchComplete(centrumdispatches.StatusDispatch(result.Status)), nil
+}
+
+// lockEmptyUnit serializes the empty check with membership writers. The unit
+// row provides a lock even if there are no membership rows to lock.
+func lockEmptyUnit(ctx context.Context, tx *sql.Tx, unitID int64) (bool, error) {
+	units := table.FivenetCentrumUnits
+	stmt := units.SELECT(units.ID.AS("id")).FROM(units).
+		WHERE(units.ID.EQ(mysql.Int64(unitID))).FOR(mysql.UPDATE())
+	var unit struct {
+		ID int64 `alias:"id"`
+	}
+	err := stmt.QueryContext(ctx, tx, &unit)
+	if errors.Is(err, qrm.ErrNoRows) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	members := table.FivenetCentrumUnitsUsers
+	memberStmt := members.SELECT(members.UserID.AS("user_id")).FROM(members).
+		WHERE(members.UnitID.EQ(mysql.Int64(unitID))).LIMIT(1).FOR(mysql.UPDATE())
+	var member struct {
+		UserID int32 `alias:"user_id"`
+	}
+	err = memberStmt.QueryContext(ctx, tx, &member)
+	if errors.Is(err, qrm.ErrNoRows) {
+		return true, nil
+	}
+	return false, err
 }
 
 func selectExpiredAssignmentIDs(
@@ -831,6 +948,12 @@ func (s *DispatchDB) TakeDispatch(
 	unit, err := s.units.Get(ctx, unitId)
 	if err != nil {
 		return errswrap.NewError(err, errorscentrum.ErrFailedQuery)
+	}
+	// Recover before taking projection locks or changing assignments in SQL.
+	for _, dispatchID := range dispatchIds {
+		if _, err := s.GetForLiveOperation(ctx, dispatchID); err != nil {
+			return errswrap.NewError(err, errorscentrum.ErrFailedQuery)
+		}
 	}
 
 	var x, y *float64

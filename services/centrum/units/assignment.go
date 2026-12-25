@@ -132,6 +132,16 @@ func (s *UnitDB) applyUnitAssignmentChanges(
 	}
 	// Defer a rollback in case anything fails
 	defer tx.Rollback()
+	// Serialize membership changes with empty-unit dispatch reconciliation.
+	tUnit := table.FivenetCentrumUnits
+	lockStmt := tUnit.SELECT(tUnit.ID.AS("id")).FROM(tUnit).
+		WHERE(tUnit.ID.EQ(mysql.Int64(unitId))).FOR(mysql.UPDATE())
+	var lockedUnit struct {
+		ID int64 `alias:"id"`
+	}
+	if err := lockStmt.QueryContext(ctx, tx, &lockedUnit); err != nil {
+		return nil, err
+	}
 
 	if len(toAdd) > 0 {
 		for i := range toAdd {

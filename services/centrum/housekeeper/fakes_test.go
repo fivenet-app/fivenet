@@ -16,6 +16,14 @@ type fakeUnitDispatchAssignments struct {
 	delete func(context.Context, int64, bool) error
 }
 
+func (f fakeUnitDispatchAssignments) RemoveEmptyUnitAssignment(ctx context.Context, job *string, dispatchID, unitID int64) (int, error) {
+	if f.update == nil {
+		return 0, nil
+	}
+	err := f.update(ctx, job, nil, dispatchID, nil, []int64{unitID}, time.Time{})
+	return 1, err
+}
+
 func (f fakeUnitDispatchAssignments) UpdateAssignments(
 	ctx context.Context,
 	creatorJob *string,
