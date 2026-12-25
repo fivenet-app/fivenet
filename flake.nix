@@ -44,21 +44,25 @@
             hardeningDisable = [ "fortify" ];
 
             packages = with pkgs; [
-              # go
+              # go + go Utilities
               go
-              # goimports, godoc, etc.
+              ## goimports, godoc, etc.
               gotools
               gofumpt
-              # https://github.com/golangci/golangci-lint
+              ## https://github.com/golangci/golangci-lint
               unstablePkgs.golangci-lint
+              ## Debugging
+              delve
 
-              # NodeJS stuff
+              # NodeJS
               nodejs_26
               pnpm_12
 
               # Protobuf
               buf
               protobuf
+              protoc-gen-go
+              protoc-gen-go-grpc
 
               # Utilities
               commitlint
@@ -66,6 +70,7 @@
               sd
               shellcheck
               imagemagick
+              natscli
             ];
           };
         }
