@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useRoute, useRouter } from 'vue-router';
 import type { z, ZodDefault, ZodObject, ZodRawShape } from 'zod';
 import { useSearchesStore } from '~/stores/searches';
 
