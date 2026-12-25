@@ -4,7 +4,7 @@ packages:
 catalog:
   '@protobuf-ts/plugin': 2.11.1
   google-protobuf: 4.0.3
-  typescript: npm:typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1
+  typescript: npm:typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.2
 
 overrides:
   "@devframes/agentic": "1.6.0"
@@ -15,14 +15,14 @@ overrides:
   "@tiptap/pm": "3.35.3"
   "@tiptap/vue-3": "3.35.3"
   "devframe": "1.6.0"
-  typescript: npm:typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1
+  typescript: npm:typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.2
   "@unhead/vue": "3.5.5"
   "fontless>esbuild": "0.28.2"
   "nuxt-typed-router>defu": "6.1.7"
   "nuxt-typed-router>lodash-es": "4.18.1"
   "nuxt-typed-router>nanoid": "6.0.2"
   "release-it>undici": "^8.14.1"
-  "get-uri>basic-ftp": "^6.2.6"
+  "get-uri>basic-ftp": "^6.2.8"
   "unhead": "3.5.5"
   "vue": "3.5.48"
   # protobuf-ts relies on the TypeScript 3.9 compiler API.
