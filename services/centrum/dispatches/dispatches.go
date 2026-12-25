@@ -674,6 +674,26 @@ func (s *DispatchDB) Update(
 		return nil, err
 	}
 
+	// SQL may have been deleted after the initial live read. Serialize the
+	// projection write with deletion, and do not republish a missing row.
+	unlock := s.lockProjection(dsp.GetId())
+	defer unlock()
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback()
+	var existing struct {
+		ID int64 `alias:"id"`
+	}
+	lockStmt := tDispatch.SELECT(tDispatch.ID.AS("id")).FROM(tDispatch).
+		WHERE(tDispatch.ID.EQ(mysql.Int64(dsp.GetId()))).FOR(mysql.UPDATE())
+	if err := lockStmt.QueryContext(ctx, tx, &existing); err != nil {
+		if errors.Is(err, qrm.ErrNoRows) {
+			return nil, errorscentrum.ErrDispatchNotFound
+		}
+		return nil, err
+	}
 	if err := s.syncSpec(ctx, dsp); err != nil {
 		return nil, err
 	}
@@ -682,6 +702,9 @@ func (s *DispatchDB) Update(
 		return nil, err
 	}
 	if err := s.UpdateDispatchLocation(current); err != nil {
+		return nil, err
+	}
+	if err := tx.Commit(); err != nil {
 		return nil, err
 	}
 
@@ -744,17 +767,39 @@ func (s *DispatchDB) AddReferencesToDispatch(
 }
 
 func (s *DispatchDB) Delete(ctx context.Context, id int64, removeFromDB bool) error {
-	if err := s.deleteInKV(ctx, id); err != nil && !errors.Is(err, jetstream.ErrKeyNotFound) {
+	if !removeFromDB {
+		err := s.deleteInKV(ctx, id)
+		if errors.Is(err, jetstream.ErrKeyNotFound) {
+			return nil
+		}
 		return err
 	}
-	if !removeFromDB {
-		return nil
-	}
 
+	// Use the same lock order as projection recovery. The SQL row remains
+	// locked until deletion commits, so another instance cannot restore it
+	// after the projection has been removed.
+	unlock := s.lockProjection(id)
+	defer unlock()
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
 	dispatches := table.FivenetCentrumDispatches
+	var existing struct {
+		ID int64 `alias:"id"`
+	}
+	lockStmt := dispatches.SELECT(dispatches.ID.AS("id")).FROM(dispatches).
+		WHERE(dispatches.ID.EQ(mysql.Int64(id))).FOR(mysql.UPDATE())
+	if err := lockStmt.QueryContext(ctx, tx, &existing); err != nil && !errors.Is(err, qrm.ErrNoRows) {
+		return err
+	}
+	if err := s.deleteInKVLocked(ctx, id); err != nil && !errors.Is(err, jetstream.ErrKeyNotFound) {
+		return err
+	}
 	stmt := dispatches.DELETE().WHERE(dispatches.ID.EQ(mysql.Int64(id))).LIMIT(1)
-	if _, err := stmt.ExecContext(ctx, s.db); err != nil {
+	if _, err := stmt.ExecContext(ctx, tx); err != nil {
 		return errorscentrum.ErrFailedQuery
 	}
-	return nil
+	return tx.Commit()
 }

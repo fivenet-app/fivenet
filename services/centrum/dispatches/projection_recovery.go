@@ -91,14 +91,23 @@ func (s *DispatchDB) restoreMissingLiveProjection(ctx context.Context, id int64)
 	if err := s.ScheduleProjectionCleanup(ctx, id, dispatch.GetCreatedAt()); err != nil {
 		return false, err
 	}
-	if err := s.syncComponentsWithActivity(ctx, dispatch, false); err != nil {
-		return false, err
-	}
-	if err := s.UpdateDispatchLocation(dispatch); err != nil {
+	if err := s.publishRecoveredProjection(ctx, dispatch); err != nil {
 		return false, err
 	}
 	if err := tx.Commit(); err != nil {
 		return false, err
 	}
 	return true, nil
+}
+
+// publishRecoveredProjection keeps the spec absent until indexing succeeds.
+func (s *DispatchDB) publishRecoveredProjection(ctx context.Context, dispatch *centrumdispatches.Dispatch) error {
+	if err := s.UpdateDispatchLocation(dispatch); err != nil {
+		return err
+	}
+	if err := s.syncComponentsWithActivity(ctx, dispatch, false); err != nil {
+		s.RemoveDispatchLocation(dispatch.GetId())
+		return err
+	}
+	return nil
 }

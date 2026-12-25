@@ -188,7 +188,12 @@ func (s *DispatchDB) deleteComponents(ctx context.Context, id int64) error {
 	// source, so clients must not observe the tombstone while a component write
 	// can still publish a later revision. Callers hold the per-dispatch lock so
 	// component writes cannot get between these deletes.
-	for _, deleteFn := range []func(context.Context, string) error{s.specStore.Delete, s.assignmentsStore.Delete, s.statusStore.Delete} {
+	// Do not remove the other components or index if the spec remains visible.
+	// If it is removed successfully, a partial failure can be repaired from SQL.
+	if err := s.specStore.Delete(ctx, key); err != nil && !errors.Is(err, jetstream.ErrKeyNotFound) {
+		return err
+	}
+	for _, deleteFn := range []func(context.Context, string) error{s.assignmentsStore.Delete, s.statusStore.Delete} {
 		if err := deleteFn(ctx, key); err != nil && !errors.Is(err, jetstream.ErrKeyNotFound) {
 			errs = errors.Join(errs, err)
 		}
@@ -429,8 +434,14 @@ func (s *DispatchDB) updateInKV(
 func (s *DispatchDB) deleteInKV(ctx context.Context, id int64) error {
 	unlock := s.lockProjection(id)
 	defer unlock()
+	return s.deleteInKVLocked(ctx, id)
+}
 
-	err := s.deleteComponents(ctx, id)
+// deleteInKVLocked requires the caller to hold the dispatch projection lock.
+func (s *DispatchDB) deleteInKVLocked(ctx context.Context, id int64) error {
+	if err := s.deleteComponents(ctx, id); err != nil {
+		return err
+	}
 	s.RemoveDispatchLocation(id)
 	if s.idleKV != nil {
 		if deleteErr := s.idleKV.Delete(
@@ -438,10 +449,10 @@ func (s *DispatchDB) deleteInKV(ctx context.Context, id int64) error {
 			"idle."+centrumutils.IdKey(id),
 		); deleteErr != nil &&
 			!errors.Is(deleteErr, jetstream.ErrKeyNotFound) {
-			err = errors.Join(err, deleteErr)
+			return deleteErr
 		}
 	}
-	return err
+	return nil
 }
 
 func (s *DispatchDB) Get(ctx context.Context, id int64) (*centrumdispatches.Dispatch, error) {

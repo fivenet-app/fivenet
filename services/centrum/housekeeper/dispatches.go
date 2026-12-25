@@ -12,6 +12,7 @@ import (
 	"github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/cron"
 	"github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/timestamp"
 	"github.com/fivenet-app/fivenet/v2026/query/fivenet/table"
+	dispatchstore "github.com/fivenet-app/fivenet/v2026/services/centrum/dispatches"
 	errorscentrum "github.com/fivenet-app/fivenet/v2026/services/centrum/errors"
 	centrumutils "github.com/fivenet-app/fivenet/v2026/services/centrum/utils"
 	"github.com/go-jet/jet/v2/mysql"
@@ -408,7 +409,7 @@ func (s *Housekeeper) handleDispatchAssignmentExpiration(
 				units,
 			)
 			if err != nil {
-				if errors.Is(err, jetstream.ErrKeyNotFound) {
+				if errors.Is(err, dispatchstore.ErrMissingDispatchProjection) {
 					cleanupDeleted, cleanupErr := s.assignmentExpirationWriter.DeleteExpiredAssignments(
 						ctx,
 						dispatchID,

@@ -120,6 +120,106 @@ func TestProjectionRecoveryPreservesDispatchAnonymity(t *testing.T) {
 	require.Nil(t, dispatch.GetCreator())
 }
 
+func TestDeleteLocksDispatchBeforeRemovingProjection(t *testing.T) {
+	srv, db, _, dispatchID := newDispatchAssignmentFixture(t)
+	ctx := t.Context()
+	tx, err := db.BeginTx(ctx, nil)
+	require.NoError(t, err)
+	defer tx.Rollback()
+	dispatches := table.FivenetCentrumDispatches
+	var locked struct {
+		ID int64 `alias:"id"`
+	}
+	require.NoError(t, dispatches.SELECT(dispatches.ID.AS("id")).FROM(dispatches).
+		WHERE(dispatches.ID.EQ(mysql.Int64(dispatchID))).FOR(mysql.UPDATE()).QueryContext(ctx, tx, &locked))
+
+	started := make(chan struct{})
+	result := make(chan error, 1)
+	go func() {
+		close(started)
+		result <- srv.dispatches.Delete(ctx, dispatchID, true)
+	}()
+	<-started
+	select {
+	case err := <-result:
+		t.Fatalf("delete returned while SQL row was locked: %v", err)
+	case <-time.After(150 * time.Millisecond):
+	}
+	_, err = srv.dispatches.Get(ctx, dispatchID)
+	require.NoError(t, err, "projection must remain until delete owns the SQL row lock")
+	require.NoError(t, tx.Commit())
+	require.NoError(t, <-result)
+	_, err = srv.dispatches.Get(ctx, dispatchID)
+	require.ErrorIs(t, err, jetstream.ErrKeyNotFound)
+}
+
+func TestStaleEditCannotRepublishDeletedDispatch(t *testing.T) {
+	srv, _, _, dispatchID := newDispatchAssignmentFixture(t)
+	ctx := t.Context()
+	stale, err := srv.dispatches.Get(ctx, dispatchID)
+	require.NoError(t, err)
+	require.NoError(t, srv.dispatches.Delete(ctx, dispatchID, true))
+	_, err = srv.dispatches.Update(ctx, nil, stale)
+	require.ErrorIs(t, err, errorscentrum.ErrDispatchNotFound)
+	_, err = srv.dispatches.Get(ctx, dispatchID)
+	require.ErrorIs(t, err, jetstream.ErrKeyNotFound)
+}
+
+func TestProjectionRecoveryWaitsForSQLDeletion(t *testing.T) {
+	srv, db, _, dispatchID := newDispatchAssignmentFixture(t)
+	ctx := t.Context()
+	tx, err := db.BeginTx(ctx, nil)
+	require.NoError(t, err)
+	defer tx.Rollback()
+	dispatches := table.FivenetCentrumDispatches
+	var locked struct {
+		ID int64 `alias:"id"`
+	}
+	require.NoError(t, dispatches.SELECT(dispatches.ID.AS("id")).FROM(dispatches).
+		WHERE(dispatches.ID.EQ(mysql.Int64(dispatchID))).FOR(mysql.UPDATE()).QueryContext(ctx, tx, &locked))
+	// This models a second instance holding the SQL row lock while it removes
+	// the live projection, before committing its dispatch deletion.
+	require.NoError(t, srv.dispatches.Delete(ctx, dispatchID, false))
+	result := make(chan error, 1)
+	go func() {
+		_, err := srv.dispatches.GetForLiveOperation(ctx, dispatchID)
+		result <- err
+	}()
+	select {
+	case err := <-result:
+		t.Fatalf("recovery returned while SQL row was locked: %v", err)
+	case <-time.After(150 * time.Millisecond):
+	}
+	_, err = dispatches.DELETE().WHERE(dispatches.ID.EQ(mysql.Int64(dispatchID))).ExecContext(ctx, tx)
+	require.NoError(t, err)
+	require.NoError(t, tx.Commit())
+	require.ErrorIs(t, <-result, jetstream.ErrKeyNotFound)
+	_, err = srv.dispatches.Get(ctx, dispatchID)
+	require.ErrorIs(t, err, jetstream.ErrKeyNotFound)
+}
+
+func TestProjectionRecoveryRetriesAfterLocationFailure(t *testing.T) {
+	srv, db, _, dispatchID := newDispatchAssignmentFixture(t)
+	ctx := t.Context()
+	dispatches := table.FivenetCentrumDispatches
+	setX := func(x float64) {
+		_, err := dispatches.UPDATE().SET(dispatches.X.SET(mysql.Float(x))).
+			WHERE(dispatches.ID.EQ(mysql.Int64(dispatchID))).ExecContext(ctx, db)
+		require.NoError(t, err)
+	}
+	setX(50000)
+	require.NoError(t, srv.dispatches.Delete(ctx, dispatchID, false))
+	_, err := srv.dispatches.GetForLiveOperation(ctx, dispatchID)
+	require.Error(t, err)
+	_, err = srv.dispatches.Get(ctx, dispatchID)
+	require.ErrorIs(t, err, jetstream.ErrKeyNotFound)
+
+	setX(0)
+	dispatch, err := srv.dispatches.GetForLiveOperation(ctx, dispatchID)
+	require.NoError(t, err)
+	require.Equal(t, dispatchID, dispatch.GetId())
+}
+
 func TestLiveMutationsRecoverMissingDispatchProjection(t *testing.T) {
 	srv, _, unitID, dispatchID := newDispatchAssignmentFixture(t)
 	ctx := t.Context()

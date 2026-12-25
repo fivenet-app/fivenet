@@ -23,7 +23,8 @@ import (
 	"go.uber.org/zap"
 )
 
-var errMissingDispatchProjection = errors.New("dispatch spec projection missing")
+// ErrMissingDispatchProjection identifies a missing spec during assignment preflight.
+var ErrMissingDispatchProjection = errors.New("dispatch spec projection missing")
 
 func (s *DispatchDB) LoadDispatchAssignments(
 	ctx context.Context,
@@ -91,7 +92,7 @@ func (s *DispatchDB) UpdateAssignments(
 		false,
 		false,
 	)
-	if errors.Is(err, errMissingDispatchProjection) {
+	if errors.Is(err, ErrMissingDispatchProjection) {
 		if _, repairErr := s.GetForLiveOperation(ctx, dspId); repairErr != nil {
 			return repairErr
 		}
@@ -115,7 +116,7 @@ func (s *DispatchDB) UpdateExpiredAssignments(
 // protect historical assignments and membership changes.
 func (s *DispatchDB) RemoveEmptyUnitAssignment(ctx context.Context, creatorJob *string, dispatchID, unitID int64) (int, error) {
 	removed, err := s.updateAssignments(ctx, creatorJob, nil, dispatchID, nil, []int64{unitID}, time.Time{}, false, true)
-	if !errors.Is(err, errMissingDispatchProjection) {
+	if !errors.Is(err, ErrMissingDispatchProjection) {
 		return removed, err
 	}
 	_, err = s.restoreMissingLiveProjection(ctx, dispatchID)
@@ -558,7 +559,7 @@ func (s *DispatchDB) updateAssignments(
 func (s *DispatchDB) getAssignmentProjection(ctx context.Context, id int64) (*centrumdispatches.Dispatch, error) {
 	dispatch, err := s.Get(ctx, id)
 	if errors.Is(err, jetstream.ErrKeyNotFound) || (err == nil && dispatch == nil) {
-		return nil, fmt.Errorf("%w: %w", errMissingDispatchProjection, jetstream.ErrKeyNotFound)
+		return nil, fmt.Errorf("%w: %w", ErrMissingDispatchProjection, jetstream.ErrKeyNotFound)
 	}
 	if err != nil {
 		return nil, err

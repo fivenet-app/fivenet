@@ -9,6 +9,7 @@ import (
 	centrumdispatches "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/centrum/dispatches"
 	"github.com/fivenet-app/fivenet/v2026/internal/tests/nats"
 	"github.com/fivenet-app/fivenet/v2026/pkg/nats/store"
+	errorscentrum "github.com/fivenet-app/fivenet/v2026/services/centrum/errors"
 	"github.com/nats-io/nats.go/jetstream"
 	"github.com/stretchr/testify/require"
 	"go.uber.org/zap"
@@ -76,6 +77,28 @@ func TestEmptyUnitCleanupSkipsTerminalDispatchWithoutProjection(t *testing.T) {
 	removed, err := dispatches.RemoveEmptyUnitAssignment(t.Context(), nil, 42, 7)
 	require.NoError(t, err)
 	require.Zero(t, removed)
+	require.NoError(t, mock.ExpectationsWereMet())
+}
+
+func TestExpiredAssignmentMissingSpecHasDistinctError(t *testing.T) {
+	dispatches := &DispatchDB{logger: zap.NewNop()}
+	_, err := dispatches.UpdateExpiredAssignments(t.Context(), nil, 42, []int64{7})
+	require.ErrorIs(t, err, ErrMissingDispatchProjection)
+	require.ErrorIs(t, err, jetstream.ErrKeyNotFound)
+}
+
+func TestUpdateDoesNotRepublishDeletedDispatch(t *testing.T) {
+	db, mock, err := sqlmock.New()
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = db.Close() })
+	mock.ExpectExec(`(?s)UPDATE .*fivenet_centrum_dispatches.*`).WillReturnResult(sqlmock.NewResult(0, 0))
+	mock.ExpectBegin()
+	mock.ExpectQuery(`(?s)SELECT .*id.*FROM fivenet_centrum_dispatches WHERE .*FOR UPDATE`).
+		WithArgs(int64(42)).WillReturnRows(sqlmock.NewRows([]string{"id"}))
+	mock.ExpectRollback()
+	dispatches := &DispatchDB{db: db}
+	_, err = dispatches.Update(t.Context(), nil, &centrumdispatches.Dispatch{Id: 42})
+	require.ErrorIs(t, err, errorscentrum.ErrDispatchNotFound)
 	require.NoError(t, mock.ExpectationsWereMet())
 }
 

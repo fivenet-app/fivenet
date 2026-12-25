@@ -7,6 +7,7 @@ import (
 
 	"github.com/DATA-DOG/go-sqlmock"
 	"github.com/adhocore/gronx"
+	"github.com/fivenet-app/fivenet/v2026/services/centrum/dispatches"
 	"github.com/nats-io/nats.go/jetstream"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -91,7 +92,7 @@ func TestHandleDispatchAssignmentExpirationCleansArchivedDispatch(t *testing.T) 
 	mock.ExpectQuery("SELECT .*dispatch_id AS.*unit_id AS.*job AS.*FROM.*expires_at.*LIMIT").
 		WillReturnRows(rows)
 
-	writer := &assignmentExpirationWriterStub{updateErr: jetstream.ErrKeyNotFound}
+	writer := &assignmentExpirationWriterStub{updateErr: dispatches.ErrMissingDispatchProjection}
 	h := &Housekeeper{
 		db:                         db,
 		logger:                     zap.NewNop(),
@@ -110,6 +111,20 @@ func TestHandleDispatchAssignmentExpirationCleansArchivedDispatch(t *testing.T) 
 	assert.Equal(t, 1, units)
 	assert.False(t, backlog)
 	assert.Equal(t, 1, writer.deleteCalls)
+	require.NoError(t, mock.ExpectationsWereMet())
+}
+
+func TestHandleDispatchAssignmentExpirationDoesNotTreatMissingDependencyAsMissingSpec(t *testing.T) {
+	db, mock, err := sqlmock.New()
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = db.Close() })
+	mock.ExpectQuery("SELECT .*dispatch_id AS.*unit_id AS.*job AS.*FROM.*expires_at.*LIMIT").
+		WillReturnRows(sqlmock.NewRows([]string{"dispatch_id", "unit_id", "job"}).AddRow(42, 7, "ambulance"))
+	writer := &assignmentExpirationWriterStub{updateErr: jetstream.ErrKeyNotFound}
+	h := &Housekeeper{db: db, logger: zap.NewNop(), assignmentExpirationWriter: writer}
+	_, _, _, _, _, _, _, err = h.handleDispatchAssignmentExpiration(t.Context())
+	require.ErrorIs(t, err, jetstream.ErrKeyNotFound)
+	require.Zero(t, writer.deleteCalls)
 	require.NoError(t, mock.ExpectationsWereMet())
 }
 

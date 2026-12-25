@@ -7,6 +7,7 @@ import (
 	centrum "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/centrum"
 	centrumdispatches "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/centrum/dispatches"
 	"github.com/fivenet-app/fivenet/v2026/pkg/coords"
+	"github.com/paulmach/orb"
 	"github.com/stretchr/testify/require"
 )
 
@@ -52,4 +53,21 @@ func TestUpdateDispatchLocationReconcilesJobsAndTerminalStatus(t *testing.T) {
 		t,
 		db.GetLocations("fire").Has(updated, centrumdispatches.DispatchPointMatchFn(7)),
 	)
+}
+
+func TestUpdateDispatchLocationRollsBackPartialJobIndex(t *testing.T) {
+	for range 20 {
+		db := &DispatchDB{
+			dispatchLocationsMutex: &sync.Mutex{},
+			dispatchLocations: map[string]*coords.Coords[*centrumdispatches.Dispatch]{
+				"good": coords.New[*centrumdispatches.Dispatch](),
+				"bad":  coords.NewWithBounds[*centrumdispatches.Dispatch](orb.Bound{Min: orb.Point{10, 10}, Max: orb.Point{20, 20}}),
+			},
+			dispatchLocationEntries: make(map[int64]map[string]*centrumdispatches.Dispatch),
+		}
+		dsp := &centrumdispatches.Dispatch{Id: 7, Jobs: &centrum.JobList{Jobs: []*centrum.JobListEntry{{Name: "good"}, {Name: "bad"}}}}
+		require.Error(t, db.UpdateDispatchLocation(dsp))
+		require.False(t, db.GetLocations("good").Has(dsp, centrumdispatches.DispatchPointMatchFn(7)))
+		require.False(t, db.GetLocations("bad").Has(dsp, centrumdispatches.DispatchPointMatchFn(7)))
+	}
 }
