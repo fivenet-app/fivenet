@@ -15,10 +15,10 @@ require (
 	github.com/DeRuina/timberjack v1.4.11
 	github.com/HugoSmits86/nativewebp v1.3.0
 	github.com/XSAM/otelsql v0.44.0
-	github.com/adhocore/gronx v1.20.17
+	github.com/adhocore/gronx v1.20.18
 	github.com/alecthomas/kong v1.17.0
 	github.com/blevesearch/bleve/v2 v2.6.4
-	github.com/brianvoe/gofakeit/v7 v7.20.2
+	github.com/brianvoe/gofakeit/v7 v7.20.3
 	github.com/cespare/xxhash/v2 v2.3.0
 	github.com/coder/websocket v1.8.17
 	github.com/creasty/defaults v1.11.1
