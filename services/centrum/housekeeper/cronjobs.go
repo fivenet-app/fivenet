@@ -46,10 +46,11 @@ type housekeeperCronjob struct {
 func (s *Housekeeper) cronjobs() []housekeeperCronjob {
 	return []housekeeperCronjob{
 		{
-			name:     cronjobDispatchAssignmentExpiration,
-			schedule: "*/2 * * * * * *",
-			timeout:  3 * time.Second,
-			handler:  s.runHandleDispatchAssignmentExpiration,
+			name: cronjobDispatchAssignmentExpiration,
+			// The NATS timer is the normal path; this catches missed events.
+			schedule: auditDispatchAssignmentsSchedule,
+			timeout:  30 * time.Second,
+			handler:  s.runAuditExpiredDispatchAssignments,
 		},
 		{
 			name:     cronjobCleanupUnits,

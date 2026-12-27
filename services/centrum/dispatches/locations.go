@@ -91,7 +91,10 @@ func (s *DispatchDB) UpdateDispatchLocation(dispatch *centrumdispatches.Dispatch
 			// Roll back entries already added for other jobs; otherwise a failed
 			// multi-job update leaves points that cannot be removed by ID.
 			for addedJob := range entries {
-				s.dispatchLocations[addedJob].Remove(dispatch, centrumdispatches.DispatchPointMatchFn(dispatch.GetId()))
+				s.dispatchLocations[addedJob].Remove(
+					dispatch,
+					centrumdispatches.DispatchPointMatchFn(dispatch.GetId()),
+				)
 			}
 			return fmt.Errorf("failed to add dispatch to spatial index: %w", err)
 		}

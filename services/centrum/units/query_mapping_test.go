@@ -9,6 +9,8 @@ import (
 )
 
 func TestUnitAssignmentUserQueryMapping(t *testing.T) {
+	t.Parallel()
+
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = db.Close() })
@@ -24,6 +26,8 @@ func TestUnitAssignmentUserQueryMapping(t *testing.T) {
 }
 
 func TestUnitIDForUserQueryMapping(t *testing.T) {
+	t.Parallel()
+
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = db.Close() })
@@ -39,6 +43,8 @@ func TestUnitIDForUserQueryMapping(t *testing.T) {
 }
 
 func TestNextSortOrderQueryMapping(t *testing.T) {
+	t.Parallel()
+
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = db.Close() })

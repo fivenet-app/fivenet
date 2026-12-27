@@ -292,9 +292,10 @@ type projectionFeedEventKey struct {
 }
 
 type pendingProjectionFeedEvent struct {
-	jobs       map[string]struct{}
-	response   *pbcentrum.StreamResponse
-	kvRevision uint64
+	jobs         map[string]struct{}
+	response     *pbcentrum.StreamResponse
+	kvRevision   uint64
+	retainedJobs []string
 }
 
 type feedEvent struct {
@@ -302,6 +303,8 @@ type feedEvent struct {
 	// Jobs is a de-duplicated list of jobs authorized to receive Response.
 	Jobs     []string
 	Response *pbcentrum.StreamResponse
+	// RetainedDispatchJobs are jobs that still have access after a mapping delete.
+	RetainedDispatchJobs []string
 	// Resync tells connected clients that a source-feed interruption may have
 	// skipped updates. They must reload a snapshot before accepting more events.
 	Resync bool
@@ -323,7 +326,7 @@ func (s *Server) publishFeedEvent(
 	// ordered so clients never mistake concurrent publications for a gap.
 	s.feedMu.Lock()
 	defer s.feedMu.Unlock()
-	s.publishFeedEventLocked(feed, jobs, response, kvRevision)
+	s.publishFeedEventLocked(feed, jobs, response, kvRevision, nil)
 }
 
 func (s *Server) publishFeedEventLocked(
@@ -331,6 +334,7 @@ func (s *Server) publishFeedEventLocked(
 	jobs []string,
 	response *pbcentrum.StreamResponse,
 	kvRevision uint64,
+	retainedJobs []string,
 ) {
 	response.KvRevision = kvRevision
 	if s.feedBroker.SubCount() == 0 {
@@ -339,9 +343,10 @@ func (s *Server) publishFeedEventLocked(
 	}
 
 	s.feedBroker.Publish(&feedEvent{
-		Sequence: s.feedSequence.Add(1),
-		Jobs:     jobs,
-		Response: response,
+		Sequence:             s.feedSequence.Add(1),
+		Jobs:                 jobs,
+		Response:             response,
+		RetainedDispatchJobs: retainedJobs,
 	})
 	s.metrics.IncFeedMessage(feed, "published")
 }
@@ -448,7 +453,7 @@ func (s *Server) queueDispatchFeedEventContext(
 		s.publishFeedEvent("centrum_dispatches", []string{job}, response, kvRevision)
 		return
 	}
-	s.queueProjectionFeedEvent(job, response, kvRevision, key)
+	s.queueProjectionFeedEvent(job, response, kvRevision, key, nil)
 }
 
 type dispatchComponentRevisionReader interface {
@@ -503,7 +508,7 @@ func (s *Server) queueDispatchComponentFeedEvent(
 		s.publishFeedEvent("centrum_dispatches", []string{job}, response, kvRevision)
 		return
 	}
-	s.queueProjectionFeedEvent(job, response, kvRevision, key)
+	s.queueProjectionFeedEvent(job, response, kvRevision, key, nil)
 }
 
 func unitFeedKey(response *pbcentrum.StreamResponse) (projectionFeedEventKey, bool) {
@@ -576,7 +581,7 @@ func (s *Server) queueUnitFeedEvent(
 		s.publishFeedEvent("centrum_units", []string{job}, response, kvRevision)
 		return
 	}
-	s.queueProjectionFeedEvent(job, response, kvRevision, key)
+	s.queueProjectionFeedEvent(job, response, kvRevision, key, nil)
 }
 
 func unitSpecFromUnit(unit *centrumunits.Unit) *centrumunits.UnitSpec {
@@ -608,7 +613,7 @@ func (s *Server) queueUnitComponentFeedEvent(
 		s.publishFeedEvent("centrum_units", []string{job}, response, kvRevision)
 		return
 	}
-	s.queueProjectionFeedEvent(job, response, kvRevision, key)
+	s.queueProjectionFeedEvent(job, response, kvRevision, key, nil)
 }
 
 // queueProjectionFeedEvent coalesces job-mapping updates while preserving an
@@ -618,6 +623,7 @@ func (s *Server) queueProjectionFeedEvent(
 	response *pbcentrum.StreamResponse,
 	kvRevision uint64,
 	key projectionFeedEventKey,
+	retainedJobs []string,
 ) {
 	if response == nil {
 		return
@@ -652,6 +658,9 @@ func (s *Server) queueProjectionFeedEvent(
 
 	pending.jobs[job] = struct{}{}
 	pending.response = response
+	if kvRevision >= pending.kvRevision {
+		pending.retainedJobs = retainedJobs
+	}
 	pending.kvRevision = max(pending.kvRevision, kvRevision)
 }
 
@@ -673,7 +682,13 @@ func (s *Server) flushProjectionFeedEventLocked(key projectionFeedEventKey) {
 		jobs = append(jobs, job)
 	}
 	slices.Sort(jobs)
-	s.publishFeedEventLocked(key.feed, jobs, pending.response, pending.kvRevision)
+	s.publishFeedEventLocked(
+		key.feed,
+		jobs,
+		pending.response,
+		pending.kvRevision,
+		pending.retainedJobs,
+	)
 }
 
 func (s *Server) publishFeedResync(feed string) {
@@ -830,7 +845,22 @@ func (s *Server) consumeKVFeed(ctx context.Context, feed feedCfg) (bool, error) 
 			response := feed.WrapDelete(key)
 			switch feed.StreamName {
 			case "centrum_dispatches":
-				s.queueDispatchFeedEventContext(ctx, job, response, kvRevision)
+				if response == nil {
+					continue
+				}
+				currentJobs, err := s.dispatches.CurrentJobs(ctx, response.GetDispatchDeleted())
+				if err != nil && !errors.Is(err, jetstream.ErrKeyNotFound) {
+					s.logger.Warn(
+						"failed to check dispatch jobs after mapping deletion",
+						zap.Error(err),
+					)
+					s.publishFeedResync(feed.StreamName)
+					continue
+				}
+				feedKey, ok := dispatchFeedKey(response)
+				if ok {
+					s.queueProjectionFeedEvent(job, response, kvRevision, feedKey, currentJobs)
+				}
 			case "centrum_units":
 				s.queueUnitFeedEvent(job, response, kvRevision)
 			default:

@@ -16,7 +16,11 @@ type fakeUnitDispatchAssignments struct {
 	delete func(context.Context, int64, bool) error
 }
 
-func (f fakeUnitDispatchAssignments) RemoveEmptyUnitAssignment(ctx context.Context, job *string, dispatchID, unitID int64) (int, error) {
+func (f fakeUnitDispatchAssignments) RemoveEmptyUnitAssignment(
+	ctx context.Context,
+	job *string,
+	dispatchID, unitID int64,
+) (int, error) {
 	if f.update == nil {
 		return 0, nil
 	}
@@ -104,12 +108,24 @@ func (f fakeDispatcherUserState) Range(fn func(string, *centrumdispatchers.Dispa
 }
 
 type fakeDispatchLifecycle struct {
+	cancelOld  func(context.Context, int64, []string) (bool, error)
 	get        func(context.Context, int64) (*centrumdispatches.Dispatch, error)
 	update     func(context.Context, int64, *centrumdispatches.DispatchStatus) (*centrumdispatches.DispatchStatus, error)
 	updateInDB func(context.Context, int64, *centrumdispatches.DispatchStatus) (*centrumdispatches.DispatchStatus, error)
 	attribute  func(context.Context, *centrumdispatches.Dispatch, centrumdispatches.DispatchAttribute) error
 	delete     func(context.Context, int64, bool) error
 	schedule   func(context.Context, int64, *timestamp.Timestamp) error
+}
+
+func (f fakeDispatchLifecycle) CancelOldDispatch(
+	ctx context.Context,
+	id int64,
+	jobs []string,
+) (bool, error) {
+	if f.cancelOld == nil {
+		return false, fmt.Errorf("unexpected old dispatch cancellation for %d", id)
+	}
+	return f.cancelOld(ctx, id, jobs)
 }
 
 func (f fakeDispatchLifecycle) Get(

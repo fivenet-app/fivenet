@@ -291,6 +291,30 @@ func TestFeedHubPreservesDispatchUpdateBeforeDeletion(t *testing.T) {
 	assert.Less(t, updated.Sequence, deleted.Sequence)
 }
 
+func TestFeedHubMappingDeleteKeepsCurrentJobs(t *testing.T) {
+	t.Parallel()
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	srv := &Server{
+		feedBroker: broker.NewWithResyncOnSlowSubscriber[*feedEvent](10),
+		metrics:    centrummetrics.Get(),
+	}
+	go srv.feedBroker.Start(ctx)
+	feed := srv.feedBroker.Subscribe()
+	defer srv.feedBroker.Unsubscribe(feed)
+	response := &pbcentrum.StreamResponse{
+		Change: &pbcentrum.StreamResponse_DispatchDeleted{DispatchDeleted: 42},
+	}
+	key, ok := dispatchFeedKey(response)
+	require.True(t, ok)
+	srv.queueProjectionFeedEvent("fire", response, 8, key, []string{"police"})
+	event := waitForFeedEvent(t, feed, func(event *feedEvent) bool {
+		return event.Response.GetDispatchDeleted() == 42
+	})
+	assert.Equal(t, []string{"fire"}, event.Jobs)
+	assert.Equal(t, []string{"police"}, event.RetainedDispatchJobs)
+}
+
 func waitForFeedHubConsumer(t *testing.T, srv *Server, streamName string) {
 	t.Helper()
 

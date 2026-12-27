@@ -33,7 +33,11 @@ func (s *DispatchDB) LoadDispatchAssignments(
 	return s.loadDispatchAssignments(ctx, s.db, dispatchID)
 }
 
-func (s *DispatchDB) loadDispatchAssignments(ctx context.Context, db qrm.Queryable, dispatchID int64) ([]*centrumdispatches.DispatchAssignment, error) {
+func (s *DispatchDB) loadDispatchAssignments(
+	ctx context.Context,
+	db qrm.Queryable,
+	dispatchID int64,
+) ([]*centrumdispatches.DispatchAssignment, error) {
 	tDispatchAssignment := table.FivenetCentrumDispatchesAsgmts.AS("dispatch_assignment")
 	stmt := tDispatchAssignment.
 		SELECT(
@@ -96,7 +100,17 @@ func (s *DispatchDB) UpdateAssignments(
 		if _, repairErr := s.GetForLiveOperation(ctx, dspId); repairErr != nil {
 			return repairErr
 		}
-		_, err = s.updateAssignments(ctx, creatorJob, creatorId, dspId, toAdd, toRemove, expiresAt, false, false)
+		_, err = s.updateAssignments(
+			ctx,
+			creatorJob,
+			creatorId,
+			dspId,
+			toAdd,
+			toRemove,
+			expiresAt,
+			false,
+			false,
+		)
 	}
 	return err
 }
@@ -109,13 +123,38 @@ func (s *DispatchDB) UpdateExpiredAssignments(
 	dspId int64,
 	toRemove []int64,
 ) (int, error) {
+	removed, err := s.updateAssignments(ctx, creatorJob, nil, dspId, nil, toRemove, time.Time{}, true, false)
+	if !errors.Is(err, ErrMissingDispatchProjection) {
+		return removed, err
+	}
+	if _, repairErr := s.GetForLiveOperation(ctx, dspId); repairErr != nil {
+		if errors.Is(repairErr, ErrLiveDispatchUnavailable) {
+			// The SQL-only fallback checks under lock whether this is terminal.
+			return 0, err
+		}
+		return 0, repairErr
+	}
 	return s.updateAssignments(ctx, creatorJob, nil, dspId, nil, toRemove, time.Time{}, true, false)
 }
 
 // RemoveEmptyUnitAssignment performs the housekeeper removal with checks that
 // protect historical assignments and membership changes.
-func (s *DispatchDB) RemoveEmptyUnitAssignment(ctx context.Context, creatorJob *string, dispatchID, unitID int64) (int, error) {
-	removed, err := s.updateAssignments(ctx, creatorJob, nil, dispatchID, nil, []int64{unitID}, time.Time{}, false, true)
+func (s *DispatchDB) RemoveEmptyUnitAssignment(
+	ctx context.Context,
+	creatorJob *string,
+	dispatchID, unitID int64,
+) (int, error) {
+	removed, err := s.updateAssignments(
+		ctx,
+		creatorJob,
+		nil,
+		dispatchID,
+		nil,
+		[]int64{unitID},
+		time.Time{},
+		false,
+		true,
+	)
 	if !errors.Is(err, ErrMissingDispatchProjection) {
 		return removed, err
 	}
@@ -125,7 +164,17 @@ func (s *DispatchDB) RemoveEmptyUnitAssignment(ctx context.Context, creatorJob *
 	}
 	// Recheck SQL state even if nothing was restored: the dispatch may have
 	// closed or disappeared. An active missing projection remains an error.
-	return s.updateAssignments(ctx, creatorJob, nil, dispatchID, nil, []int64{unitID}, time.Time{}, false, true)
+	return s.updateAssignments(
+		ctx,
+		creatorJob,
+		nil,
+		dispatchID,
+		nil,
+		[]int64{unitID},
+		time.Time{},
+		false,
+		true,
+	)
 }
 
 func (s *DispatchDB) updateAssignments(
@@ -238,11 +287,18 @@ func (s *DispatchDB) updateAssignments(
 		}
 		return 0, err
 	}
-	if emptyUnitOnly {
-		eligible, err := dispatchAcceptsEmptyUnitCleanup(ctx, tx, dspId)
-		if err != nil || !eligible {
-			return 0, err
+	eligible, err := dispatchIsActive(ctx, tx, dspId)
+	if err != nil {
+		return 0, err
+	}
+	terminal := !eligible
+	if terminal && !expiredOnly {
+		if emptyUnitOnly {
+			return 0, nil
 		}
+		return 0, errorscentrum.ErrDispatchAlreadyCompleted
+	}
+	if emptyUnitOnly {
 		dsp, err = s.getAssignmentProjection(ctx, dspId)
 		if err != nil {
 			return 0, err
@@ -363,7 +419,8 @@ func (s *DispatchDB) updateAssignments(
 				removeWhere,
 				tDispatchUnit.ExpiresAt.IS_NOT_NULL(),
 				tDispatchUnit.ExpiresAt.LT_EQ(
-					mysql.CURRENT_TIMESTAMP().SUB(mysql.INTERVAL(2, mysql.SECOND)),
+					mysql.CURRENT_TIMESTAMP().
+						SUB(mysql.INTERVAL(centrumutils.AssignmentExpirationGraceSeconds, mysql.SECOND)),
 				),
 			)
 		}
@@ -410,6 +467,9 @@ func (s *DispatchDB) updateAssignments(
 	}
 
 	for _, unitId := range effectiveRemove {
+		if terminal {
+			break
+		}
 		pendingStatuses = append(pendingStatuses, pendingDispatchStatus{
 			status: &centrumdispatches.DispatchStatus{
 				CreatedAt:  timestamp.Now(),
@@ -447,7 +507,7 @@ func (s *DispatchDB) updateAssignments(
 	if len(existingUnits) == 0 &&
 		(len(effectiveRemove) > 0 || len(actualAdd) > 0) &&
 		dsp.GetStatus() != nil &&
-		!centrumutils.IsStatusDispatchComplete(dsp.GetStatus().GetStatus()) {
+		!terminal && !centrumutils.IsStatusDispatchComplete(dsp.GetStatus().GetStatus()) {
 		pendingStatuses = append(pendingStatuses, pendingDispatchStatus{
 			status: &centrumdispatches.DispatchStatus{
 				CreatedAt:  timestamp.Now(),
@@ -556,7 +616,10 @@ func (s *DispatchDB) updateAssignments(
 	return len(actualRemove), nil
 }
 
-func (s *DispatchDB) getAssignmentProjection(ctx context.Context, id int64) (*centrumdispatches.Dispatch, error) {
+func (s *DispatchDB) getAssignmentProjection(
+	ctx context.Context,
+	id int64,
+) (*centrumdispatches.Dispatch, error) {
 	dispatch, err := s.Get(ctx, id)
 	if errors.Is(err, jetstream.ErrKeyNotFound) || (err == nil && dispatch == nil) {
 		return nil, fmt.Errorf("%w: %w", ErrMissingDispatchProjection, jetstream.ErrKeyNotFound)
@@ -568,10 +631,10 @@ func (s *DispatchDB) getAssignmentProjection(ctx context.Context, id int64) (*ce
 }
 
 // The caller holds the dispatch row lock shared with status writers.
-func dispatchAcceptsEmptyUnitCleanup(ctx context.Context, tx *sql.Tx, dispatchID int64) (bool, error) {
+func dispatchIsActive(ctx context.Context, tx *sql.Tx, dispatchID int64) (bool, error) {
 	statuses := table.FivenetCentrumDispatchesStatus
 	stmt := statuses.SELECT(statuses.Status.AS("status")).FROM(statuses).
-		WHERE(statuses.DispatchID.EQ(mysql.Int64(dispatchID))).
+		WHERE(statuses.DispatchID.EQ(mysql.Int64(dispatchID)).AND(centrumutils.DispatchStateStatus(statuses.Status))).
 		ORDER_BY(statuses.ID.DESC()).LIMIT(1).FOR(mysql.UPDATE())
 	var result struct {
 		Status int32 `alias:"status"`
@@ -583,7 +646,9 @@ func dispatchAcceptsEmptyUnitCleanup(ctx context.Context, tx *sql.Tx, dispatchID
 	if err != nil {
 		return false, err
 	}
-	return !centrumutils.IsStatusDispatchComplete(centrumdispatches.StatusDispatch(result.Status)), nil
+	return !centrumutils.IsStatusDispatchComplete(
+		centrumdispatches.StatusDispatch(result.Status),
+	), nil
 }
 
 // lockEmptyUnit serializes the empty check with membership writers. The unit
@@ -639,7 +704,8 @@ func selectExpiredAssignmentIDs(
 			tDispatchAssignment.UnitID.IN(removeIDs...),
 			tDispatchAssignment.ExpiresAt.IS_NOT_NULL(),
 			tDispatchAssignment.ExpiresAt.LT_EQ(
-				mysql.CURRENT_TIMESTAMP().SUB(mysql.INTERVAL(2, mysql.SECOND)),
+				mysql.CURRENT_TIMESTAMP().
+					SUB(mysql.INTERVAL(centrumutils.AssignmentExpirationGraceSeconds, mysql.SECOND)),
 			),
 		)).
 		FOR(mysql.UPDATE())
@@ -672,6 +738,23 @@ func (s *DispatchDB) DeleteExpiredAssignments(
 		return 0, err
 	}
 	defer tx.Rollback()
+	// Serialize with completion and acceptance before deciding that a missing
+	// projection belongs to a terminal dispatch.
+	dispatches := table.FivenetCentrumDispatches
+	var existing struct {
+		ID int64 `alias:"id"`
+	}
+	if err := dispatches.SELECT(dispatches.ID.AS("id")).FROM(dispatches).
+		WHERE(dispatches.ID.EQ(mysql.Int64(dspID))).FOR(mysql.UPDATE()).QueryContext(ctx, tx, &existing); err != nil {
+		if errors.Is(err, qrm.ErrNoRows) {
+			return 0, nil
+		}
+		return 0, err
+	}
+	active, err := dispatchIsActive(ctx, tx, dspID)
+	if err != nil || active {
+		return 0, err
+	}
 
 	expiredIDs, err := selectExpiredAssignmentIDs(ctx, tx, dspID, unitIDs)
 	if err != nil {
@@ -805,13 +888,15 @@ func (s *DispatchDB) acceptDispatchAssignment(
 
 	// Lock the dispatch row while taking a snapshot of its latest status.
 	dispatchTable := table.FivenetCentrumDispatches.AS("dispatch_for_update")
+	statuses := table.FivenetCentrumDispatchesStatus.AS("dispatch_state")
+	latestState := statuses.SELECT(statuses.Status).FROM(statuses).
+		WHERE(statuses.DispatchID.EQ(dispatchTable.ID).AND(centrumutils.DispatchStateStatus(statuses.Status))).
+		ORDER_BY(statuses.ID.DESC()).LIMIT(1)
 	statusRow := struct {
 		Status *int32 `alias:"status"`
 	}{}
 	statusStmt := dispatchTable.
-		SELECT(mysql.RawInt(
-			"(SELECT `status` FROM `fivenet_centrum_dispatches_status` WHERE `dispatch_id` = `dispatch_for_update`.`id` ORDER BY `id` DESC LIMIT 1)",
-		).AS("status")).
+		SELECT(mysql.IntExp(latestState).AS("status")).
 		FROM(dispatchTable).
 		WHERE(dispatchTable.ID.EQ(mysql.Int64(dspId))).
 		FOR(mysql.UPDATE())
@@ -872,7 +957,8 @@ func (s *DispatchDB) acceptDispatchAssignment(
 					tDispatchUnit.DispatchID.EQ(mysql.Int64(dspId)),
 					tDispatchUnit.UnitID.EQ(mysql.Int64(unitId)),
 					tDispatchUnit.ExpiresAt.GT_EQ(
-						mysql.CURRENT_TIMESTAMP().SUB(mysql.INTERVAL(2, mysql.SECOND)),
+						mysql.CURRENT_TIMESTAMP().
+							SUB(mysql.INTERVAL(centrumutils.AssignmentExpirationGraceSeconds, mysql.SECOND)),
 					),
 				))
 			result, err := clearStmt.ExecContext(ctx, tx)
@@ -928,6 +1014,59 @@ func (s *DispatchDB) acceptDispatchAssignment(
 	return nil
 }
 
+// declineDispatchAssignment protects archived assignments against a response
+// that arrives after completion, including completion on another instance.
+func (s *DispatchDB) declineDispatchAssignment(
+	ctx context.Context,
+	dispatchID, unitID int64,
+) (int64, error) {
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return 0, err
+	}
+	defer tx.Rollback()
+	dispatches := table.FivenetCentrumDispatches
+	var existing struct {
+		ID int64 `alias:"id"`
+	}
+	if err := dispatches.SELECT(dispatches.ID.AS("id")).FROM(dispatches).
+		WHERE(dispatches.ID.EQ(mysql.Int64(dispatchID))).
+		FOR(mysql.UPDATE()).QueryContext(ctx, tx, &existing); err != nil {
+		if errors.Is(err, qrm.ErrNoRows) {
+			return 0, errorscentrum.ErrNotPartOfDispatch
+		}
+		return 0, err
+	}
+	active, err := dispatchIsActive(ctx, tx, dispatchID)
+	if err != nil {
+		return 0, err
+	}
+	if !active {
+		return 0, errorscentrum.ErrDispatchAlreadyCompleted
+	}
+	assignments := table.FivenetCentrumDispatchesAsgmts
+	result, err := assignments.DELETE().WHERE(mysql.AND(
+		assignments.DispatchID.EQ(
+			mysql.Int64(dispatchID),
+		),
+		assignments.UnitID.EQ(mysql.Int64(unitID)),
+	)).LIMIT(1).ExecContext(ctx, tx)
+	if err != nil {
+		return 0, err
+	}
+	rows, err := result.RowsAffected()
+	if err != nil {
+		return 0, err
+	}
+	if rows == 0 {
+		return 0, errorscentrum.ErrNotPartOfDispatch
+	}
+	if err := tx.Commit(); err != nil {
+		return 0, err
+	}
+	return rows, nil
+}
+
 func (s *DispatchDB) TakeDispatch(
 	ctx context.Context,
 	userJob string,
@@ -965,8 +1104,6 @@ func (s *DispatchDB) TakeDispatch(
 		postal = um.Postal
 	}
 
-	tDispatchUnit := table.FivenetCentrumDispatchesAsgmts
-
 	// Hold all dispatch projection locks in a stable order for the complete
 	// multi-dispatch operation. This keeps deletion from interleaving with the
 	// SQL mutation and its component writes, without allowing duplicate IDs or
@@ -985,7 +1122,7 @@ func (s *DispatchDB) TakeDispatch(
 		var statusToPublish *centrumdispatches.DispatchStatus
 		var publishJobs []string
 		action := "declined"
-		var result sql.Result
+		rowsAffected := int64(-1)
 
 		if resp == centrumdispatches.TakeDispatchResp_TAKE_DISPATCH_RESP_ACCEPTED {
 			action = "accepted"
@@ -998,34 +1135,13 @@ func (s *DispatchDB) TakeDispatch(
 				return err
 			}
 		} else {
-			stmt := tDispatchUnit.
-				DELETE().
-				WHERE(mysql.AND(
-					tDispatchUnit.DispatchID.EQ(mysql.Int64(dspId)),
-					tDispatchUnit.UnitID.EQ(mysql.Int64(unit.GetId())),
-				)).
-				LIMIT(1)
-
-			result, err = stmt.ExecContext(ctx, s.db)
+			rowsAffected, err = s.declineDispatchAssignment(ctx, dspId, unit.GetId())
 			if err != nil {
-				if !dbutils.IsDuplicateError(err) {
-					return errswrap.NewError(err, errorscentrum.ErrFailedQuery)
+				if errors.Is(err, errorscentrum.ErrNotPartOfDispatch) ||
+					errors.Is(err, errorscentrum.ErrDispatchAlreadyCompleted) {
+					return err
 				}
-			}
-			if rows, err := result.RowsAffected(); err != nil {
 				return errswrap.NewError(err, errorscentrum.ErrFailedQuery)
-			} else if rows == 0 {
-				// Declining is not additive: a unit may only decline its own
-				// pending/accepted assignment and must not emit a status event
-				// for a dispatch it was never assigned to.
-				return errorscentrum.ErrNotPartOfDispatch
-			}
-		}
-
-		rowsAffected := int64(-1)
-		if resp != centrumdispatches.TakeDispatchResp_TAKE_DISPATCH_RESP_ACCEPTED && result != nil {
-			if rows, err := result.RowsAffected(); err == nil {
-				rowsAffected = rows
 			}
 		}
 		assignments, assignmentErr := s.LoadDispatchAssignments(ctx, dspId)
@@ -1039,7 +1155,9 @@ func (s *DispatchDB) TakeDispatch(
 				if resp == centrumdispatches.TakeDispatchResp_TAKE_DISPATCH_RESP_ACCEPTED &&
 					assignment.GetUnitId() == unit.GetId() &&
 					assignment.GetExpiresAt() != nil &&
-					assignment.GetExpiresAt().AsTime().Before(time.Now().Add(-2*time.Second)) {
+					assignment.GetExpiresAt().
+						AsTime().
+						Before(time.Now().Add(-centrumutils.AssignmentExpirationGrace)) {
 					assignmentExpired = true
 				}
 			}

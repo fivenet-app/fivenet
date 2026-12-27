@@ -1,8 +1,28 @@
 package centrumutils
 
 import (
+	"time"
+
 	centrumdispatches "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/centrum/dispatches"
+	"github.com/go-jet/jet/v2/mysql"
 )
+
+// AssignmentExpirationGrace gives acceptance and expiration the same cutoff.
+const (
+	AssignmentExpirationGraceSeconds = 2
+	AssignmentExpirationGrace        = AssignmentExpirationGraceSeconds * time.Second
+)
+
+// DispatchStateStatus excludes assignment history events, which may be
+// recorded without changing the dispatch's lifecycle state.
+func DispatchStateStatus(status mysql.ColumnInteger) mysql.BoolExpression {
+	return status.NOT_IN(
+		mysql.Int32(int32(centrumdispatches.StatusDispatch_STATUS_DISPATCH_UNIT_ASSIGNED)),
+		mysql.Int32(int32(centrumdispatches.StatusDispatch_STATUS_DISPATCH_UNIT_UNASSIGNED)),
+		mysql.Int32(int32(centrumdispatches.StatusDispatch_STATUS_DISPATCH_UNIT_ACCEPTED)),
+		mysql.Int32(int32(centrumdispatches.StatusDispatch_STATUS_DISPATCH_UNIT_DECLINED)),
+	)
+}
 
 func IsStatusDispatchComplete(in centrumdispatches.StatusDispatch) bool {
 	return in == centrumdispatches.StatusDispatch_STATUS_DISPATCH_ARCHIVED ||

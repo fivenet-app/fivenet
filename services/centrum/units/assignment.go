@@ -372,7 +372,11 @@ func (s *UnitDB) applyUnitAssignmentChanges(
 	return syncUserIds, nil
 }
 
-func loadUnitAssignmentUsers(ctx context.Context, db qrm.Queryable, unitID int64) (map[int32]struct{}, error) {
+func loadUnitAssignmentUsers(
+	ctx context.Context,
+	db qrm.Queryable,
+	unitID int64,
+) (map[int32]struct{}, error) {
 	tUnitUser := table.FivenetCentrumUnitsUsers
 	stmt := tUnitUser.
 		SELECT(tUnitUser.UserID.AS("user_id")).

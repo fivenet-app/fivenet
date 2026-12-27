@@ -10,6 +10,7 @@ import (
 	"github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/timestamp"
 	"github.com/fivenet-app/fivenet/v2026/internal/tests/nats"
 	centrummetrics "github.com/fivenet-app/fivenet/v2026/services/centrum/metrics"
+	centrumutils "github.com/fivenet-app/fivenet/v2026/services/centrum/utils"
 	"github.com/nats-io/nats.go/jetstream"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -43,15 +44,12 @@ func (s *assignmentExpirationSourceStub) Get(
 	return s.dispatch, nil
 }
 
-func (s *assignmentExpirationSourceStub) UpdateAssignments(
+func (s *assignmentExpirationSourceStub) UpdateExpiredAssignments(
 	_ context.Context,
 	_ *string,
-	_ *int32,
 	_ int64,
-	_ []int64,
 	toRemove []int64,
-	_ time.Time,
-) error {
+) (int, error) {
 	s.mu.Lock()
 	s.dispatch.Units = removeDispatchAssignments(s.dispatch.GetUnits(), toRemove)
 	s.mu.Unlock()
@@ -60,7 +58,7 @@ func (s *assignmentExpirationSourceStub) UpdateAssignments(
 	case s.removals <- append([]int64(nil), toRemove...):
 	default:
 	}
-	return nil
+	return len(toRemove), nil
 }
 
 func removeDispatchAssignments(
@@ -126,7 +124,7 @@ func newAssignmentExpirationWatcherTest(
 func TestDispatchAssignmentExpirationWatcherRemovesOnlyExpiredAssignment(t *testing.T) {
 	t.Parallel()
 
-	expiredAt := timestamp.New(time.Now().Add(-time.Second))
+	expiredAt := timestamp.New(time.Now().Add(time.Second))
 	futureAt := timestamp.New(time.Now().Add(time.Minute))
 	source, _, _ := newAssignmentExpirationWatcherTest(t, &centrumdispatches.Dispatch{
 		Id: 42,
@@ -136,13 +134,14 @@ func TestDispatchAssignmentExpirationWatcherRemovesOnlyExpiredAssignment(t *test
 		},
 	})
 
-	_, err := source.kv.Create(t.Context(), "assignment.42.7", nil, jetstream.KeyTTL(time.Second))
+	_, err := source.kv.Create(t.Context(), "assignment.42.7", nil,
+		jetstream.KeyTTL(2*time.Second+centrumutils.AssignmentExpirationGrace))
 	require.NoError(t, err)
 
 	select {
 	case removed := <-source.removals:
 		assert.Equal(t, []int64{7}, removed)
-	case <-time.After(5 * time.Second):
+	case <-time.After(8 * time.Second):
 		t.Fatal("assignment TTL expiry was not handled")
 	}
 

@@ -21,6 +21,7 @@ import (
 	"github.com/fivenet-app/fivenet/v2026/pkg/grpc/errswrap"
 	grpc_audit "github.com/fivenet-app/fivenet/v2026/pkg/grpc/interceptors/audit"
 	"github.com/fivenet-app/fivenet/v2026/query/fivenet/table"
+	dispatchstore "github.com/fivenet-app/fivenet/v2026/services/centrum/dispatches"
 	errorscentrum "github.com/fivenet-app/fivenet/v2026/services/centrum/errors"
 	colleagueshydrator "github.com/fivenet-app/fivenet/v2026/stores/jobs/colleagues/hydrator"
 	"github.com/go-jet/jet/v2/mysql"
@@ -518,7 +519,7 @@ func (s *Server) AssignDispatch(
 
 	dsp, err := s.dispatches.GetForLiveOperation(ctx, req.GetDispatchId())
 	if err != nil {
-		if errors.Is(err, jetstream.ErrKeyNotFound) {
+		if errors.Is(err, dispatchstore.ErrLiveDispatchUnavailable) {
 			return nil, errorscentrum.ErrDispatchNotFound
 		}
 		return nil, errswrap.NewError(err, errorscentrum.ErrFailedQuery)

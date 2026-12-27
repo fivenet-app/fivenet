@@ -14,6 +14,7 @@ import (
 	pbcentrum "github.com/fivenet-app/fivenet/v2026/gen/go/proto/services/centrum"
 	"github.com/fivenet-app/fivenet/v2026/pkg/grpc/auth"
 	"github.com/fivenet-app/fivenet/v2026/query/fivenet/table"
+	dispatchstore "github.com/fivenet-app/fivenet/v2026/services/centrum/dispatches"
 	errorscentrum "github.com/fivenet-app/fivenet/v2026/services/centrum/errors"
 	"github.com/go-jet/jet/v2/mysql"
 	"github.com/nats-io/nats.go/jetstream"
@@ -49,9 +50,22 @@ func assignmentKeyForTest(dispatchID, unitID int64) string {
 }
 
 func TestEmptyUnitCleanupPreservesCompletedDispatchAssignments(t *testing.T) {
+	t.Parallel()
+
 	srv, db, unitID, dispatchID := newDispatchAssignmentFixture(t)
 	ctx := t.Context()
-	require.NoError(t, srv.dispatches.UpdateAssignments(ctx, nil, nil, dispatchID, []int64{unitID}, nil, time.Time{}))
+	require.NoError(
+		t,
+		srv.dispatches.UpdateAssignments(
+			ctx,
+			nil,
+			nil,
+			dispatchID,
+			[]int64{unitID},
+			nil,
+			time.Time{},
+		),
+	)
 
 	// An old empty-unit event must not remove an assignment after a member joins.
 	removed, err := srv.dispatches.RemoveEmptyUnitAssignment(ctx, nil, dispatchID, unitID)
@@ -84,10 +98,68 @@ func TestEmptyUnitCleanupPreservesCompletedDispatchAssignments(t *testing.T) {
 	require.Equal(t, int64(1), result.Count)
 }
 
-func TestEmptyUnitCleanupRepairsMissingLiveProjection(t *testing.T) {
+func TestAssignmentMutationsPreserveCompletedDispatchHistory(t *testing.T) {
+	t.Parallel()
+
 	srv, db, unitID, dispatchID := newDispatchAssignmentFixture(t)
 	ctx := t.Context()
-	require.NoError(t, srv.dispatches.UpdateAssignments(ctx, nil, nil, dispatchID, []int64{unitID}, nil, time.Time{}))
+	require.NoError(
+		t,
+		srv.dispatches.UpdateAssignments(
+			ctx,
+			nil,
+			nil,
+			dispatchID,
+			[]int64{unitID},
+			nil,
+			time.Time{},
+		),
+	)
+	// SQL may be completed while the live projection is still stale.
+	_, err := srv.dispatches.UpdateStatusInDB(ctx, dispatchID, &centrumdispatches.DispatchStatus{
+		DispatchId: dispatchID, Status: centrumdispatches.StatusDispatch_STATUS_DISPATCH_COMPLETED,
+	})
+	require.NoError(t, err)
+	err = srv.dispatches.UpdateAssignments(
+		ctx,
+		nil,
+		nil,
+		dispatchID,
+		nil,
+		[]int64{unitID},
+		time.Time{},
+	)
+	require.ErrorIs(t, err, errorscentrum.ErrDispatchAlreadyCompleted)
+	err = srv.dispatches.TakeDispatch(ctx, "ambulance", 1, unitID,
+		centrumdispatches.TakeDispatchResp_TAKE_DISPATCH_RESP_DECLINED, []int64{dispatchID})
+	require.ErrorIs(t, err, errorscentrum.ErrDispatchAlreadyCompleted)
+	assignments := table.FivenetCentrumDispatchesAsgmts
+	var result struct {
+		Count int64 `alias:"count"`
+	}
+	require.NoError(t, assignments.SELECT(mysql.COUNT(mysql.STAR).AS("count")).FROM(assignments).
+		WHERE(assignments.DispatchID.EQ(mysql.Int64(dispatchID)).AND(assignments.UnitID.EQ(mysql.Int64(unitID)))).
+		QueryContext(ctx, db, &result))
+	require.Equal(t, int64(1), result.Count)
+}
+
+func TestEmptyUnitCleanupRepairsMissingLiveProjection(t *testing.T) {
+	t.Parallel()
+
+	srv, db, unitID, dispatchID := newDispatchAssignmentFixture(t)
+	ctx := t.Context()
+	require.NoError(
+		t,
+		srv.dispatches.UpdateAssignments(
+			ctx,
+			nil,
+			nil,
+			dispatchID,
+			[]int64{unitID},
+			nil,
+			time.Time{},
+		),
+	)
 	members := table.FivenetCentrumUnitsUsers
 	_, err := members.DELETE().WHERE(members.UnitID.EQ(mysql.Int64(unitID))).ExecContext(ctx, db)
 	require.NoError(t, err)
@@ -101,6 +173,8 @@ func TestEmptyUnitCleanupRepairsMissingLiveProjection(t *testing.T) {
 }
 
 func TestProjectionRecoveryPreservesDispatchAnonymity(t *testing.T) {
+	t.Parallel()
+
 	srv, db, _, dispatchID := newDispatchAssignmentFixture(t)
 	ctx := t.Context()
 	dispatches := table.FivenetCentrumDispatches
@@ -121,6 +195,8 @@ func TestProjectionRecoveryPreservesDispatchAnonymity(t *testing.T) {
 }
 
 func TestDeleteLocksDispatchBeforeRemovingProjection(t *testing.T) {
+	t.Parallel()
+
 	srv, db, _, dispatchID := newDispatchAssignmentFixture(t)
 	ctx := t.Context()
 	tx, err := db.BeginTx(ctx, nil)
@@ -131,7 +207,8 @@ func TestDeleteLocksDispatchBeforeRemovingProjection(t *testing.T) {
 		ID int64 `alias:"id"`
 	}
 	require.NoError(t, dispatches.SELECT(dispatches.ID.AS("id")).FROM(dispatches).
-		WHERE(dispatches.ID.EQ(mysql.Int64(dispatchID))).FOR(mysql.UPDATE()).QueryContext(ctx, tx, &locked))
+		WHERE(dispatches.ID.EQ(mysql.Int64(dispatchID))).
+		FOR(mysql.UPDATE()).QueryContext(ctx, tx, &locked))
 
 	started := make(chan struct{})
 	result := make(chan error, 1)
@@ -154,6 +231,8 @@ func TestDeleteLocksDispatchBeforeRemovingProjection(t *testing.T) {
 }
 
 func TestStaleEditCannotRepublishDeletedDispatch(t *testing.T) {
+	t.Parallel()
+
 	srv, _, _, dispatchID := newDispatchAssignmentFixture(t)
 	ctx := t.Context()
 	stale, err := srv.dispatches.Get(ctx, dispatchID)
@@ -166,6 +245,8 @@ func TestStaleEditCannotRepublishDeletedDispatch(t *testing.T) {
 }
 
 func TestProjectionRecoveryWaitsForSQLDeletion(t *testing.T) {
+	t.Parallel()
+
 	srv, db, _, dispatchID := newDispatchAssignmentFixture(t)
 	ctx := t.Context()
 	tx, err := db.BeginTx(ctx, nil)
@@ -176,7 +257,8 @@ func TestProjectionRecoveryWaitsForSQLDeletion(t *testing.T) {
 		ID int64 `alias:"id"`
 	}
 	require.NoError(t, dispatches.SELECT(dispatches.ID.AS("id")).FROM(dispatches).
-		WHERE(dispatches.ID.EQ(mysql.Int64(dispatchID))).FOR(mysql.UPDATE()).QueryContext(ctx, tx, &locked))
+		WHERE(dispatches.ID.EQ(mysql.Int64(dispatchID))).
+		FOR(mysql.UPDATE()).QueryContext(ctx, tx, &locked))
 	// This models a second instance holding the SQL row lock while it removes
 	// the live projection, before committing its dispatch deletion.
 	require.NoError(t, srv.dispatches.Delete(ctx, dispatchID, false))
@@ -190,15 +272,19 @@ func TestProjectionRecoveryWaitsForSQLDeletion(t *testing.T) {
 		t.Fatalf("recovery returned while SQL row was locked: %v", err)
 	case <-time.After(150 * time.Millisecond):
 	}
-	_, err = dispatches.DELETE().WHERE(dispatches.ID.EQ(mysql.Int64(dispatchID))).ExecContext(ctx, tx)
+	_, err = dispatches.DELETE().
+		WHERE(dispatches.ID.EQ(mysql.Int64(dispatchID))).
+		ExecContext(ctx, tx)
 	require.NoError(t, err)
 	require.NoError(t, tx.Commit())
-	require.ErrorIs(t, <-result, jetstream.ErrKeyNotFound)
+	require.ErrorIs(t, <-result, dispatchstore.ErrLiveDispatchUnavailable)
 	_, err = srv.dispatches.Get(ctx, dispatchID)
 	require.ErrorIs(t, err, jetstream.ErrKeyNotFound)
 }
 
 func TestProjectionRecoveryRetriesAfterLocationFailure(t *testing.T) {
+	t.Parallel()
+
 	srv, db, _, dispatchID := newDispatchAssignmentFixture(t)
 	ctx := t.Context()
 	dispatches := table.FivenetCentrumDispatches
@@ -221,13 +307,26 @@ func TestProjectionRecoveryRetriesAfterLocationFailure(t *testing.T) {
 }
 
 func TestLiveMutationsRecoverMissingDispatchProjection(t *testing.T) {
+	t.Parallel()
+
 	srv, _, unitID, dispatchID := newDispatchAssignmentFixture(t)
 	ctx := t.Context()
 	deleteProjection := func() { require.NoError(t, srv.dispatches.Delete(ctx, dispatchID, false)) }
 
 	// Assignment changes must restore before mutating SQL.
 	deleteProjection()
-	require.NoError(t, srv.dispatches.UpdateAssignments(ctx, nil, nil, dispatchID, []int64{unitID}, nil, time.Time{}))
+	require.NoError(
+		t,
+		srv.dispatches.UpdateAssignments(
+			ctx,
+			nil,
+			nil,
+			dispatchID,
+			[]int64{unitID},
+			nil,
+			time.Time{},
+		),
+	)
 
 	deleteProjection()
 	_, err := srv.dispatches.UpdateStatus(ctx, dispatchID, &centrumdispatches.DispatchStatus{
@@ -246,16 +345,290 @@ func TestLiveMutationsRecoverMissingDispatchProjection(t *testing.T) {
 	require.Equal(t, dispatchID, dispatch.GetId())
 	dispatch.Message = "updated after recovery"
 	deleteProjection()
-	authCtx := auth.ContextWithUserInfo(ctx, &userinfo.UserInfo{UserId: 1, Job: "ambulance", JobGrade: 1})
-	updated, err := srv.UpdateDispatch(authCtx, &pbcentrum.UpdateDispatchRequest{Dispatch: dispatch})
+	authCtx := auth.ContextWithUserInfo(
+		ctx,
+		&userinfo.UserInfo{UserId: 1, Job: "ambulance", JobGrade: 1},
+	)
+	updated, err := srv.UpdateDispatch(
+		authCtx,
+		&pbcentrum.UpdateDispatchRequest{Dispatch: dispatch},
+	)
 	require.NoError(t, err)
 	require.Equal(t, "updated after recovery", updated.GetDispatch().GetMessage())
 }
 
-func TestConcurrentEmptyUnitCleanupRepairsOnce(t *testing.T) {
+func TestExpiredAssignmentRecoversMissingActiveProjection(t *testing.T) {
+	t.Parallel()
 	srv, db, unitID, dispatchID := newDispatchAssignmentFixture(t)
 	ctx := t.Context()
-	require.NoError(t, srv.dispatches.UpdateAssignments(ctx, nil, nil, dispatchID, []int64{unitID}, nil, time.Time{}))
+	assignments := table.FivenetCentrumDispatchesAsgmts
+	_, err := assignments.INSERT(assignments.DispatchID, assignments.UnitID, assignments.ExpiresAt).
+		VALUES(dispatchID, unitID, time.Now().Add(-time.Minute)).ExecContext(ctx, db)
+	require.NoError(t, err)
+	require.NoError(t, srv.dispatches.Delete(ctx, dispatchID, false))
+	removed, err := srv.dispatches.UpdateExpiredAssignments(ctx, nil, dispatchID, []int64{unitID})
+	require.NoError(t, err)
+	require.Equal(t, 1, removed)
+	dispatch, err := srv.dispatches.Get(ctx, dispatchID)
+	require.NoError(t, err)
+	require.Empty(t, dispatch.GetUnits())
+}
+
+func TestProjectionRecoveryPreservesOperationalStatusAfterAcceptance(t *testing.T) {
+	t.Parallel()
+
+	srv, _, unitID, dispatchID := newDispatchAssignmentFixture(t)
+	ctx := t.Context()
+	require.NoError(
+		t,
+		srv.dispatches.UpdateAssignments(
+			ctx,
+			nil,
+			nil,
+			dispatchID,
+			[]int64{unitID},
+			nil,
+			time.Now().Add(time.Minute),
+		),
+	)
+	_, err := srv.dispatches.UpdateStatus(ctx, dispatchID, &centrumdispatches.DispatchStatus{
+		DispatchId: dispatchID, Status: centrumdispatches.StatusDispatch_STATUS_DISPATCH_EN_ROUTE,
+	})
+	require.NoError(t, err)
+	require.NoError(t, srv.dispatches.TakeDispatch(ctx, "ambulance", 1, unitID,
+		centrumdispatches.TakeDispatchResp_TAKE_DISPATCH_RESP_ACCEPTED, []int64{dispatchID}))
+	// Startup reloads must preserve the operational status both when a live
+	// projection exists and when it has to be rebuilt entirely from SQL.
+	tDispatch := table.FivenetCentrumDispatches.AS("dispatch")
+	condition := tDispatch.ID.EQ(mysql.Int64(dispatchID))
+	for _, missing := range []bool{false, true} {
+		if missing {
+			require.NoError(t, srv.dispatches.Delete(ctx, dispatchID, false))
+		}
+		count, err := srv.dispatches.LoadFromDB(ctx, condition)
+		require.NoError(t, err)
+		require.Equal(t, 1, count)
+		dispatch, err := srv.dispatches.Get(ctx, dispatchID)
+		require.NoError(t, err)
+		require.Equal(
+			t,
+			centrumdispatches.StatusDispatch_STATUS_DISPATCH_EN_ROUTE,
+			dispatch.GetStatus().GetStatus(),
+		)
+	}
+	require.NoError(t, srv.dispatches.Delete(ctx, dispatchID, false))
+	dispatch, err := srv.dispatches.GetForLiveOperation(ctx, dispatchID)
+	require.NoError(t, err)
+	require.Equal(
+		t,
+		centrumdispatches.StatusDispatch_STATUS_DISPATCH_EN_ROUTE,
+		dispatch.GetStatus().GetStatus(),
+	)
+}
+
+func TestExpiredAssignmentPreservesTerminalStatusAndHistory(t *testing.T) {
+	t.Parallel()
+
+	srv, db, acceptedUnit, dispatchID := newDispatchAssignmentFixture(t)
+	ctx := auth.ContextWithUserInfo(
+		t.Context(),
+		&userinfo.UserInfo{UserId: 1, Job: "ambulance", JobGrade: 1},
+	)
+	other := createUnitForTest(t, srv, ctx, "Pending-Expiration")
+	require.NoError(
+		t,
+		srv.dispatches.UpdateAssignments(
+			ctx,
+			nil,
+			nil,
+			dispatchID,
+			[]int64{acceptedUnit},
+			nil,
+			time.Time{},
+		),
+	)
+	assignments := table.FivenetCentrumDispatchesAsgmts
+	_, err := assignments.INSERT(assignments.DispatchID, assignments.UnitID, assignments.ExpiresAt).
+		VALUES(dispatchID, other.GetId(), time.Now().Add(-time.Minute)).ExecContext(ctx, db)
+	require.NoError(t, err)
+	_, err = srv.dispatches.UpdateStatus(ctx, dispatchID, &centrumdispatches.DispatchStatus{
+		DispatchId: dispatchID, Status: centrumdispatches.StatusDispatch_STATUS_DISPATCH_COMPLETED,
+	})
+	require.NoError(t, err)
+	removed, err := srv.dispatches.UpdateExpiredAssignments(
+		ctx,
+		nil,
+		dispatchID,
+		[]int64{other.GetId()},
+	)
+	require.NoError(t, err)
+	require.Equal(t, 1, removed)
+	statuses := table.FivenetCentrumDispatchesStatus
+	var latest struct {
+		Status int32 `alias:"status"`
+	}
+	require.NoError(t, statuses.SELECT(statuses.Status.AS("status")).FROM(statuses).
+		WHERE(statuses.DispatchID.EQ(mysql.Int64(dispatchID))).
+		ORDER_BY(statuses.ID.DESC()).LIMIT(1).QueryContext(ctx, db, &latest))
+	require.Equal(
+		t,
+		int32(centrumdispatches.StatusDispatch_STATUS_DISPATCH_COMPLETED),
+		latest.Status,
+	)
+
+	// Older versions could append a unit event after completion. Neither empty
+	// unit cleanup nor recovery may treat such a dispatch as active.
+	_, err = srv.dispatches.UpdateStatusInDB(ctx, dispatchID, &centrumdispatches.DispatchStatus{
+		DispatchId: dispatchID,
+		Status:     centrumdispatches.StatusDispatch_STATUS_DISPATCH_UNIT_UNASSIGNED,
+	})
+	require.NoError(t, err)
+	members := table.FivenetCentrumUnitsUsers
+	_, err = members.DELETE().
+		WHERE(members.UnitID.EQ(mysql.Int64(acceptedUnit))).
+		ExecContext(ctx, db)
+	require.NoError(t, err)
+	removed, err = srv.dispatches.RemoveEmptyUnitAssignment(ctx, nil, dispatchID, acceptedUnit)
+	require.NoError(t, err)
+	require.Zero(t, removed)
+	require.NoError(t, srv.dispatches.Delete(ctx, dispatchID, false))
+	_, err = srv.dispatches.GetForLiveOperation(ctx, dispatchID)
+	require.ErrorIs(t, err, dispatchstore.ErrLiveDispatchUnavailable)
+	var remaining struct {
+		Count int64 `alias:"count"`
+	}
+	require.NoError(t, assignments.SELECT(mysql.COUNT(mysql.STAR).AS("count")).FROM(assignments).
+		WHERE(assignments.DispatchID.EQ(mysql.Int64(dispatchID)).AND(assignments.UnitID.EQ(mysql.Int64(acceptedUnit)))).
+		QueryContext(ctx, db, &remaining))
+	require.Equal(t, int64(1), remaining.Count)
+}
+
+func TestCancelOldDispatchWaitsForPendingAssignmentsAndPreservesAccepted(t *testing.T) {
+	t.Parallel()
+
+	srv, db, acceptedUnit, dispatchID := newDispatchAssignmentFixture(t)
+	ctx := auth.ContextWithUserInfo(
+		t.Context(),
+		&userinfo.UserInfo{UserId: 1, Job: "ambulance", JobGrade: 1},
+	)
+	other := createUnitForTest(t, srv, ctx, "Pending-Old")
+	require.NoError(
+		t,
+		srv.dispatches.UpdateAssignments(
+			ctx,
+			nil,
+			nil,
+			dispatchID,
+			[]int64{acceptedUnit},
+			nil,
+			time.Time{},
+		),
+	)
+	assignments := table.FivenetCentrumDispatchesAsgmts
+	_, err := assignments.INSERT(assignments.DispatchID, assignments.UnitID, assignments.ExpiresAt).
+		VALUES(dispatchID, other.GetId(), time.Now().Add(-time.Minute)).ExecContext(ctx, db)
+	require.NoError(t, err)
+	cancelled, err := srv.dispatches.CancelOldDispatch(ctx, dispatchID, []string{"ambulance"})
+	require.ErrorIs(t, err, dispatchstore.ErrPendingDispatchAssignments)
+	require.False(t, cancelled)
+	_, err = assignments.UPDATE().
+		SET(assignments.ExpiresAt.SET(mysql.TimestampT(time.Now().Add(-4*time.Minute)))).
+		WHERE(assignments.DispatchID.EQ(mysql.Int64(dispatchID)).AND(assignments.UnitID.EQ(mysql.Int64(other.GetId())))).
+		ExecContext(ctx, db)
+	require.NoError(t, err)
+	cancelled, err = srv.dispatches.CancelOldDispatch(ctx, dispatchID, []string{"ambulance"})
+	require.NoError(t, err)
+	require.True(t, cancelled)
+	dispatchTable := table.FivenetCentrumDispatches.AS("dispatch")
+	var archived centrumdispatches.Dispatch
+	require.NoError(
+		t,
+		dispatchTable.SELECT(dispatchTable.ID, dispatchTable.Attributes).FROM(dispatchTable).
+			WHERE(dispatchTable.ID.EQ(mysql.Int64(dispatchID))).QueryContext(ctx, db, &archived),
+	)
+	require.True(
+		t,
+		archived.GetAttributes().
+			Has(centrumdispatches.DispatchAttribute_DISPATCH_ATTRIBUTE_TOO_OLD),
+	)
+	var remaining []struct {
+		UnitID int64 `alias:"unit_id"`
+	}
+	require.NoError(t, assignments.SELECT(assignments.UnitID.AS("unit_id")).FROM(assignments).
+		WHERE(assignments.DispatchID.EQ(mysql.Int64(dispatchID))).QueryContext(ctx, db, &remaining))
+	require.Len(t, remaining, 1)
+	require.Equal(t, acceptedUnit, remaining[0].UnitID)
+
+	// An acceptance that commits while cancellation is waiting on the parent
+	// lock must keep the assignment even if its old deadline is overdue.
+	second := createDispatchForTest(t, srv, ctx, "ambulance")
+	_, err = assignments.INSERT(assignments.DispatchID, assignments.UnitID, assignments.ExpiresAt).
+		VALUES(second.GetId(), acceptedUnit, time.Now().Add(-4*time.Minute)).ExecContext(ctx, db)
+	require.NoError(t, err)
+	tx, err := db.BeginTx(ctx, nil)
+	require.NoError(t, err)
+	defer tx.Rollback()
+	dispatches := table.FivenetCentrumDispatches
+	var locked struct {
+		ID int64 `alias:"id"`
+	}
+	require.NoError(t, dispatches.SELECT(dispatches.ID.AS("id")).FROM(dispatches).
+		WHERE(dispatches.ID.EQ(mysql.Int64(second.GetId()))).
+		FOR(mysql.UPDATE()).QueryContext(ctx, tx, &locked))
+	type result struct {
+		cancelled bool
+		err       error
+	}
+	results := make(chan result, 1)
+	started := make(chan struct{})
+	go func() {
+		close(started)
+		cancelled, err := srv.dispatches.CancelOldDispatch(
+			ctx,
+			second.GetId(),
+			[]string{"ambulance"},
+		)
+		results <- result{cancelled, err}
+	}()
+	<-started
+	select {
+	case r := <-results:
+		t.Fatalf("cancellation returned while the dispatch row was locked: %+v", r)
+	case <-time.After(100 * time.Millisecond):
+	}
+	_, err = assignments.UPDATE().SET(assignments.ExpiresAt.SET(mysql.TimestampExp(mysql.NULL))).
+		WHERE(assignments.DispatchID.EQ(mysql.Int64(second.GetId())).AND(assignments.UnitID.EQ(mysql.Int64(acceptedUnit)))).
+		ExecContext(ctx, tx)
+	require.NoError(t, err)
+	require.NoError(t, tx.Commit())
+	r := <-results
+	require.NoError(t, r.err)
+	require.True(t, r.cancelled)
+	remaining = nil
+	require.NoError(t, assignments.SELECT(assignments.UnitID.AS("unit_id")).FROM(assignments).
+		WHERE(assignments.DispatchID.EQ(mysql.Int64(second.GetId()))).
+		QueryContext(ctx, db, &remaining))
+	require.Len(t, remaining, 1)
+	require.Equal(t, acceptedUnit, remaining[0].UnitID)
+}
+
+func TestConcurrentEmptyUnitCleanupRepairsOnce(t *testing.T) {
+	t.Parallel()
+
+	srv, db, unitID, dispatchID := newDispatchAssignmentFixture(t)
+	ctx := t.Context()
+	require.NoError(
+		t,
+		srv.dispatches.UpdateAssignments(
+			ctx,
+			nil,
+			nil,
+			dispatchID,
+			[]int64{unitID},
+			nil,
+			time.Time{},
+		),
+	)
 	members := table.FivenetCentrumUnitsUsers
 	_, err := members.DELETE().WHERE(members.UnitID.EQ(mysql.Int64(unitID))).ExecContext(ctx, db)
 	require.NoError(t, err)
@@ -288,9 +661,22 @@ func TestConcurrentEmptyUnitCleanupRepairsOnce(t *testing.T) {
 }
 
 func TestEmptyUnitCleanupWaitsForConcurrentCompletion(t *testing.T) {
+	t.Parallel()
+
 	srv, db, unitID, dispatchID := newDispatchAssignmentFixture(t)
 	ctx := t.Context()
-	require.NoError(t, srv.dispatches.UpdateAssignments(ctx, nil, nil, dispatchID, []int64{unitID}, nil, time.Time{}))
+	require.NoError(
+		t,
+		srv.dispatches.UpdateAssignments(
+			ctx,
+			nil,
+			nil,
+			dispatchID,
+			[]int64{unitID},
+			nil,
+			time.Time{},
+		),
+	)
 	members := table.FivenetCentrumUnitsUsers
 	_, err := members.DELETE().WHERE(members.UnitID.EQ(mysql.Int64(unitID))).ExecContext(ctx, db)
 	require.NoError(t, err)
@@ -302,7 +688,8 @@ func TestEmptyUnitCleanupWaitsForConcurrentCompletion(t *testing.T) {
 		ID int64 `alias:"id"`
 	}
 	require.NoError(t, dispatches.SELECT(dispatches.ID.AS("id")).FROM(dispatches).
-		WHERE(dispatches.ID.EQ(mysql.Int64(dispatchID))).FOR(mysql.UPDATE()).QueryContext(ctx, tx, &locked))
+		WHERE(dispatches.ID.EQ(mysql.Int64(dispatchID))).
+		FOR(mysql.UPDATE()).QueryContext(ctx, tx, &locked))
 	type result struct {
 		removed int
 		err     error
@@ -319,7 +706,8 @@ func TestEmptyUnitCleanupWaitsForConcurrentCompletion(t *testing.T) {
 	}
 	statuses := table.FivenetCentrumDispatchesStatus
 	_, err = statuses.INSERT(statuses.DispatchID, statuses.Status).
-		VALUES(dispatchID, int32(centrumdispatches.StatusDispatch_STATUS_DISPATCH_COMPLETED)).ExecContext(ctx, tx)
+		VALUES(dispatchID, int32(centrumdispatches.StatusDispatch_STATUS_DISPATCH_COMPLETED)).
+		ExecContext(ctx, tx)
 	require.NoError(t, err)
 	require.NoError(t, tx.Commit())
 	r := <-results
@@ -330,7 +718,8 @@ func TestEmptyUnitCleanupWaitsForConcurrentCompletion(t *testing.T) {
 		Count int64 `alias:"count"`
 	}
 	require.NoError(t, assignments.SELECT(mysql.COUNT(mysql.STAR).AS("count")).FROM(assignments).
-		WHERE(assignments.DispatchID.EQ(mysql.Int64(dispatchID)).AND(assignments.UnitID.EQ(mysql.Int64(unitID)))).QueryContext(ctx, db, &count))
+		WHERE(assignments.DispatchID.EQ(mysql.Int64(dispatchID)).AND(assignments.UnitID.EQ(mysql.Int64(unitID)))).
+		QueryContext(ctx, db, &count))
 	require.Equal(t, int64(1), count.Count)
 }
 
@@ -1001,7 +1390,12 @@ func TestEmptyUnitCleanupRemovesAssignmentAndTimer(t *testing.T) {
 		t,
 		srv.units.RemoveUnitAssignments(ctx, "ambulance", new(int32(1)), unitID, []int32{1}),
 	)
-	removed, err := srv.dispatches.RemoveEmptyUnitAssignment(ctx, new("ambulance"), dispatchID, unitID)
+	removed, err := srv.dispatches.RemoveEmptyUnitAssignment(
+		ctx,
+		new("ambulance"),
+		dispatchID,
+		unitID,
+	)
 	require.NoError(t, err)
 	require.Equal(t, 1, removed)
 

@@ -16,6 +16,7 @@ import (
 	"github.com/fivenet-app/fivenet/v2026/internal/tests/nats"
 	"github.com/fivenet-app/fivenet/v2026/pkg/coords"
 	"github.com/fivenet-app/fivenet/v2026/pkg/nats/store"
+	centrumutils "github.com/fivenet-app/fivenet/v2026/services/centrum/utils"
 	"github.com/nats-io/nats.go/jetstream"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -24,12 +25,36 @@ import (
 
 type failingJobIndexKV struct {
 	jetstream.KeyValue
+
 	err error
 }
 
 type failingPurgeKV struct {
 	jetstream.KeyValue
+
 	err error
+}
+
+func TestTouchActivityRefreshesLegacyTimerWithCurrentTimeout(t *testing.T) {
+	t.Parallel()
+
+	ctx := t.Context()
+	js := nats.NewServer(t, nats.ServerOptions{InProcess: true}).GetJS()
+	kv, err := js.CreateOrUpdateKeyValue(ctx, jetstream.KeyValueConfig{
+		Bucket: "test_idle_refresh", Storage: jetstream.MemoryStorage, LimitMarkerTTL: time.Second,
+	})
+	require.NoError(t, err)
+	_, err = kv.Create(ctx, "idle.42", nil, jetstream.KeyTTL(time.Hour))
+	require.NoError(t, err)
+	db := &DispatchDB{js: js, idleKV: kv}
+	require.NoError(t, db.TouchActivity(ctx, 42))
+	entry, err := kv.Get(ctx, "idle.42")
+	require.NoError(t, err)
+	stream, err := js.Stream(ctx, "KV_test_idle_refresh")
+	require.NoError(t, err)
+	message, err := stream.GetMsg(ctx, entry.Revision())
+	require.NoError(t, err)
+	require.Equal(t, InactiveTTL.String(), message.Header.Get(jetstream.MsgTTLHeader))
 }
 
 func (s failingPurgeKV) Purge(context.Context, string, ...jetstream.KVDeleteOpt) error {
@@ -37,25 +62,81 @@ func (s failingPurgeKV) Purge(context.Context, string, ...jetstream.KVDeleteOpt)
 }
 
 func TestDeleteRollsBackSQLWhenProjectionRemovalFails(t *testing.T) {
+	t.Parallel()
+
 	ctx := t.Context()
 	js := nats.NewServer(t, nats.ServerOptions{InProcess: true}).GetJS()
-	kv, err := js.CreateOrUpdateKeyValue(ctx, jetstream.KeyValueConfig{Bucket: "test_delete_projection_failure", Storage: jetstream.MemoryStorage, History: 1})
+	kv, err := js.CreateOrUpdateKeyValue(
+		ctx,
+		jetstream.KeyValueConfig{
+			Bucket:  "test_delete_projection_failure",
+			Storage: jetstream.MemoryStorage,
+			History: 1,
+		},
+	)
 	require.NoError(t, err)
 	failure := errors.New("projection unavailable")
-	spec, err := store.New[centrumdispatches.DispatchSpec, *centrumdispatches.DispatchSpec](ctx, zap.NewNop(), js, "test_delete_projection_failure", store.WithJetstreamKV[centrumdispatches.DispatchSpec, *centrumdispatches.DispatchSpec](failingPurgeKV{KeyValue: kv, err: failure}), store.WithKVPrefix[centrumdispatches.DispatchSpec, *centrumdispatches.DispatchSpec]("spec"), store.WithLocks[centrumdispatches.DispatchSpec, *centrumdispatches.DispatchSpec](nil))
+	spec, err := store.New[centrumdispatches.DispatchSpec, *centrumdispatches.DispatchSpec](
+		ctx,
+		zap.NewNop(),
+		js,
+		"test_delete_projection_failure",
+		store.WithJetstreamKV[centrumdispatches.DispatchSpec, *centrumdispatches.DispatchSpec](
+			failingPurgeKV{KeyValue: kv, err: failure},
+		),
+		store.WithKVPrefix[centrumdispatches.DispatchSpec, *centrumdispatches.DispatchSpec]("spec"),
+		store.WithLocks[centrumdispatches.DispatchSpec, *centrumdispatches.DispatchSpec](nil),
+	)
 	require.NoError(t, err)
-	assignments, err := store.New[centrumdispatches.DispatchAssignments, *centrumdispatches.DispatchAssignments](ctx, zap.NewNop(), js, "test_delete_projection_failure", store.WithJetstreamKV[centrumdispatches.DispatchAssignments, *centrumdispatches.DispatchAssignments](kv), store.WithKVPrefix[centrumdispatches.DispatchAssignments, *centrumdispatches.DispatchAssignments]("assignments"), store.WithLocks[centrumdispatches.DispatchAssignments, *centrumdispatches.DispatchAssignments](nil))
+	assignments, err := store.New[centrumdispatches.DispatchAssignments, *centrumdispatches.DispatchAssignments](
+		ctx,
+		zap.NewNop(),
+		js,
+		"test_delete_projection_failure",
+		store.WithJetstreamKV[centrumdispatches.DispatchAssignments, *centrumdispatches.DispatchAssignments](
+			kv,
+		),
+		store.WithKVPrefix[centrumdispatches.DispatchAssignments, *centrumdispatches.DispatchAssignments](
+			"assignments",
+		),
+		store.WithLocks[centrumdispatches.DispatchAssignments, *centrumdispatches.DispatchAssignments](
+			nil,
+		),
+	)
 	require.NoError(t, err)
-	statuses, err := store.New[centrumdispatches.DispatchStatus, *centrumdispatches.DispatchStatus](ctx, zap.NewNop(), js, "test_delete_projection_failure", store.WithJetstreamKV[centrumdispatches.DispatchStatus, *centrumdispatches.DispatchStatus](kv), store.WithKVPrefix[centrumdispatches.DispatchStatus, *centrumdispatches.DispatchStatus]("status"), store.WithLocks[centrumdispatches.DispatchStatus, *centrumdispatches.DispatchStatus](nil))
+	statuses, err := store.New[centrumdispatches.DispatchStatus, *centrumdispatches.DispatchStatus](
+		ctx,
+		zap.NewNop(),
+		js,
+		"test_delete_projection_failure",
+		store.WithJetstreamKV[centrumdispatches.DispatchStatus, *centrumdispatches.DispatchStatus](
+			kv,
+		),
+		store.WithKVPrefix[centrumdispatches.DispatchStatus, *centrumdispatches.DispatchStatus](
+			"status",
+		),
+		store.WithLocks[centrumdispatches.DispatchStatus, *centrumdispatches.DispatchStatus](nil),
+	)
 	require.NoError(t, err)
-	jobs, err := store.New[common.IDMapping, *common.IDMapping](ctx, zap.NewNop(), js, "test_delete_projection_failure", store.WithJetstreamKV[common.IDMapping, *common.IDMapping](kv), store.WithKVPrefix[common.IDMapping, *common.IDMapping]("job"), store.WithLocks[common.IDMapping, *common.IDMapping](nil))
+	jobs, err := store.New[common.IDMapping, *common.IDMapping](
+		ctx,
+		zap.NewNop(),
+		js,
+		"test_delete_projection_failure",
+		store.WithJetstreamKV[common.IDMapping, *common.IDMapping](kv),
+		store.WithKVPrefix[common.IDMapping, *common.IDMapping]("job"),
+		store.WithLocks[common.IDMapping, *common.IDMapping](nil),
+	)
 	require.NoError(t, err)
 	require.NoError(t, spec.Start(ctx, true))
 	require.NoError(t, assignments.Start(ctx, true))
 	require.NoError(t, statuses.Start(ctx, true))
 	require.NoError(t, jobs.Start(ctx, true))
 	require.NoError(t, spec.Put(ctx, "42", &centrumdispatches.DispatchSpec{Id: 42}))
-	require.NoError(t, assignments.Put(ctx, "42", &centrumdispatches.DispatchAssignments{DispatchId: 42}))
+	require.NoError(
+		t,
+		assignments.Put(ctx, "42", &centrumdispatches.DispatchAssignments{DispatchId: 42}),
+	)
 	require.NoError(t, jobs.Put(ctx, "police.42", &common.IDMapping{Id: 42}))
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err)
@@ -64,9 +145,20 @@ func TestDeleteRollsBackSQLWhenProjectionRemovalFails(t *testing.T) {
 	mock.ExpectQuery(`(?s)SELECT .*id.*FROM fivenet_centrum_dispatches WHERE .*FOR UPDATE`).
 		WithArgs(int64(42)).WillReturnRows(sqlmock.NewRows([]string{"id"}).AddRow(42))
 	mock.ExpectRollback()
-	dispatches := &DispatchDB{db: db, specStore: spec, assignmentsStore: assignments, statusStore: statuses, jobMapping: jobs,
-		dispatchLocationsMutex: &sync.Mutex{}, dispatchLocations: make(map[string]*coords.Coords[*centrumdispatches.Dispatch]), dispatchLocationEntries: make(map[int64]map[string]*centrumdispatches.Dispatch)}
-	dsp := &centrumdispatches.Dispatch{Id: 42, Jobs: &centrum.JobList{Jobs: []*centrum.JobListEntry{{Name: "police"}}}}
+	dispatches := &DispatchDB{
+		db:                      db,
+		specStore:               spec,
+		assignmentsStore:        assignments,
+		statusStore:             statuses,
+		jobMapping:              jobs,
+		dispatchLocationsMutex:  &sync.Mutex{},
+		dispatchLocations:       make(map[string]*coords.Coords[*centrumdispatches.Dispatch]),
+		dispatchLocationEntries: make(map[int64]map[string]*centrumdispatches.Dispatch),
+	}
+	dsp := &centrumdispatches.Dispatch{
+		Id:   42,
+		Jobs: &centrum.JobList{Jobs: []*centrum.JobListEntry{{Name: "police"}}},
+	}
 	require.NoError(t, dispatches.UpdateDispatchLocation(dsp))
 	require.ErrorIs(t, dispatches.Delete(ctx, 42, true), failure)
 	_, err = spec.Get("42")
@@ -75,11 +167,19 @@ func TestDeleteRollsBackSQLWhenProjectionRemovalFails(t *testing.T) {
 	require.NoError(t, err)
 	_, err = jobs.Get("police.42")
 	require.NoError(t, err)
-	require.True(t, dispatches.GetLocations("police").Has(dsp, centrumdispatches.DispatchPointMatchFn(42)))
+	require.True(
+		t,
+		dispatches.GetLocations("police").Has(dsp, centrumdispatches.DispatchPointMatchFn(42)),
+	)
 	require.NoError(t, mock.ExpectationsWereMet())
 }
 
-func (s *failingJobIndexKV) Create(ctx context.Context, key string, value []byte, opts ...jetstream.KVCreateOpt) (uint64, error) {
+func (s *failingJobIndexKV) Create(
+	ctx context.Context,
+	key string,
+	value []byte,
+	opts ...jetstream.KVCreateOpt,
+) (uint64, error) {
 	if s.err != nil {
 		return 0, s.err
 	}
@@ -87,27 +187,88 @@ func (s *failingJobIndexKV) Create(ctx context.Context, key string, value []byte
 }
 
 func TestRecoveryPublishesSpecOnlyAfterJobIndex(t *testing.T) {
+	t.Parallel()
+
 	ctx := t.Context()
 	js := nats.NewServer(t, nats.ServerOptions{InProcess: true}).GetJS()
-	kv, err := js.CreateOrUpdateKeyValue(ctx, jetstream.KeyValueConfig{Bucket: "test_recovery_spec_order", Storage: jetstream.MemoryStorage, History: 1})
+	kv, err := js.CreateOrUpdateKeyValue(
+		ctx,
+		jetstream.KeyValueConfig{
+			Bucket:  "test_recovery_spec_order",
+			Storage: jetstream.MemoryStorage,
+			History: 1,
+		},
+	)
 	require.NoError(t, err)
 	failure := errors.New("job index unavailable")
 	jobKV := &failingJobIndexKV{KeyValue: kv, err: failure}
-	spec, err := store.New[centrumdispatches.DispatchSpec, *centrumdispatches.DispatchSpec](ctx, zap.NewNop(), js, "test_recovery_spec_order", store.WithJetstreamKV[centrumdispatches.DispatchSpec, *centrumdispatches.DispatchSpec](kv), store.WithKVPrefix[centrumdispatches.DispatchSpec, *centrumdispatches.DispatchSpec]("spec"), store.WithLocks[centrumdispatches.DispatchSpec, *centrumdispatches.DispatchSpec](nil))
+	spec, err := store.New[centrumdispatches.DispatchSpec, *centrumdispatches.DispatchSpec](
+		ctx,
+		zap.NewNop(),
+		js,
+		"test_recovery_spec_order",
+		store.WithJetstreamKV[centrumdispatches.DispatchSpec, *centrumdispatches.DispatchSpec](kv),
+		store.WithKVPrefix[centrumdispatches.DispatchSpec, *centrumdispatches.DispatchSpec]("spec"),
+		store.WithLocks[centrumdispatches.DispatchSpec, *centrumdispatches.DispatchSpec](nil),
+	)
 	require.NoError(t, err)
-	jobs, err := store.New[common.IDMapping, *common.IDMapping](ctx, zap.NewNop(), js, "test_recovery_spec_order", store.WithJetstreamKV[common.IDMapping, *common.IDMapping](jobKV), store.WithKVPrefix[common.IDMapping, *common.IDMapping]("job"), store.WithLocks[common.IDMapping, *common.IDMapping](nil))
+	jobs, err := store.New[common.IDMapping, *common.IDMapping](
+		ctx,
+		zap.NewNop(),
+		js,
+		"test_recovery_spec_order",
+		store.WithJetstreamKV[common.IDMapping, *common.IDMapping](jobKV),
+		store.WithKVPrefix[common.IDMapping, *common.IDMapping]("job"),
+		store.WithLocks[common.IDMapping, *common.IDMapping](nil),
+	)
 	require.NoError(t, err)
-	assignments, err := store.New[centrumdispatches.DispatchAssignments, *centrumdispatches.DispatchAssignments](ctx, zap.NewNop(), js, "test_recovery_spec_order", store.WithJetstreamKV[centrumdispatches.DispatchAssignments, *centrumdispatches.DispatchAssignments](kv), store.WithKVPrefix[centrumdispatches.DispatchAssignments, *centrumdispatches.DispatchAssignments]("assignments"), store.WithLocks[centrumdispatches.DispatchAssignments, *centrumdispatches.DispatchAssignments](nil))
+	assignments, err := store.New[centrumdispatches.DispatchAssignments, *centrumdispatches.DispatchAssignments](
+		ctx,
+		zap.NewNop(),
+		js,
+		"test_recovery_spec_order",
+		store.WithJetstreamKV[centrumdispatches.DispatchAssignments, *centrumdispatches.DispatchAssignments](
+			kv,
+		),
+		store.WithKVPrefix[centrumdispatches.DispatchAssignments, *centrumdispatches.DispatchAssignments](
+			"assignments",
+		),
+		store.WithLocks[centrumdispatches.DispatchAssignments, *centrumdispatches.DispatchAssignments](
+			nil,
+		),
+	)
 	require.NoError(t, err)
-	statuses, err := store.New[centrumdispatches.DispatchStatus, *centrumdispatches.DispatchStatus](ctx, zap.NewNop(), js, "test_recovery_spec_order", store.WithJetstreamKV[centrumdispatches.DispatchStatus, *centrumdispatches.DispatchStatus](kv), store.WithKVPrefix[centrumdispatches.DispatchStatus, *centrumdispatches.DispatchStatus]("status"), store.WithLocks[centrumdispatches.DispatchStatus, *centrumdispatches.DispatchStatus](nil))
+	statuses, err := store.New[centrumdispatches.DispatchStatus, *centrumdispatches.DispatchStatus](
+		ctx,
+		zap.NewNop(),
+		js,
+		"test_recovery_spec_order",
+		store.WithJetstreamKV[centrumdispatches.DispatchStatus, *centrumdispatches.DispatchStatus](
+			kv,
+		),
+		store.WithKVPrefix[centrumdispatches.DispatchStatus, *centrumdispatches.DispatchStatus](
+			"status",
+		),
+		store.WithLocks[centrumdispatches.DispatchStatus, *centrumdispatches.DispatchStatus](nil),
+	)
 	require.NoError(t, err)
 	require.NoError(t, spec.Start(ctx, true))
 	require.NoError(t, jobs.Start(ctx, true))
 	require.NoError(t, assignments.Start(ctx, true))
 	require.NoError(t, statuses.Start(ctx, true))
-	db := &DispatchDB{specStore: spec, jobMapping: jobs, assignmentsStore: assignments, statusStore: statuses,
-		dispatchLocationsMutex: &sync.Mutex{}, dispatchLocations: make(map[string]*coords.Coords[*centrumdispatches.Dispatch]), dispatchLocationEntries: make(map[int64]map[string]*centrumdispatches.Dispatch)}
-	dsp := &centrumdispatches.Dispatch{Id: 42, Jobs: &centrum.JobList{Jobs: []*centrum.JobListEntry{{Name: "police"}}}}
+	db := &DispatchDB{
+		specStore:               spec,
+		jobMapping:              jobs,
+		assignmentsStore:        assignments,
+		statusStore:             statuses,
+		dispatchLocationsMutex:  &sync.Mutex{},
+		dispatchLocations:       make(map[string]*coords.Coords[*centrumdispatches.Dispatch]),
+		dispatchLocationEntries: make(map[int64]map[string]*centrumdispatches.Dispatch),
+	}
+	dsp := &centrumdispatches.Dispatch{
+		Id:   42,
+		Jobs: &centrum.JobList{Jobs: []*centrum.JobListEntry{{Name: "police"}}},
+	}
 	require.ErrorIs(t, db.publishRecoveredProjection(ctx, dsp), failure)
 	_, err = spec.Get("42")
 	require.ErrorIs(t, err, jetstream.ErrKeyNotFound)
@@ -216,6 +377,43 @@ func TestAssignmentExpirationTimerCanBeScheduledAndCancelled(t *testing.T) {
 	require.NoError(t, dispatches.CancelAssignmentExpiration(t.Context(), 42, 7))
 	_, err = idleKV.Get(t.Context(), assignmentExpirationKey(42, 7))
 	require.ErrorIs(t, err, jetstream.ErrKeyNotFound)
+}
+
+func TestAssignmentExpirationTimerWaitsForAcceptanceGrace(t *testing.T) {
+	t.Parallel()
+	ctx := t.Context()
+	js := nats.NewServer(t, nats.ServerOptions{InProcess: true}).GetJS()
+	idleKV, err := js.CreateOrUpdateKeyValue(ctx, jetstream.KeyValueConfig{
+		Bucket:         "test_dispatch_assignment_timer_grace",
+		Storage:        jetstream.MemoryStorage,
+		LimitMarkerTTL: time.Second,
+	})
+	require.NoError(t, err)
+	watch, err := idleKV.Watch(ctx, assignmentExpirationKey(42, 7))
+	require.NoError(t, err)
+	defer watch.Stop()
+	expiresAt := time.Now().Add(time.Second)
+	dispatches := &DispatchDB{idleKV: idleKV}
+	require.NoError(t, dispatches.ScheduleAssignmentExpiration(ctx, 42, 7, expiresAt))
+	deadline := time.NewTimer(8 * time.Second)
+	defer deadline.Stop()
+	for {
+		select {
+		case event, ok := <-watch.Updates():
+			require.True(t, ok)
+			if event != nil && event.Operation() == jetstream.KeyValuePurge {
+				require.False(
+					t,
+					time.Now().
+						Before(expiresAt.Add(centrumutils.AssignmentExpirationGrace-100*time.Millisecond)),
+					"timer expired before the grace period",
+				)
+				return
+			}
+		case <-deadline.C:
+			t.Fatal("assignment timer did not expire")
+		}
+	}
 }
 
 func TestAssignmentExpirationTimerIsRescheduledWithNewTTL(t *testing.T) {

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	centrumdispatchers "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/centrum/dispatchers"
@@ -39,6 +40,7 @@ const (
 	DeleteUnitDays     = 14
 
 	cancelOldDispatchesSchedule      = "@5minutes"
+	auditDispatchAssignmentsSchedule = "* * * * *"
 	auditEmptyUnitDispatchesSchedule = "@5minutes"
 	deleteOldDispatchesKVSchedule    = "@30minutes"
 	reconcileUserInfoStateSchedule   = "0 4,16 * * *"
@@ -72,9 +74,10 @@ func (s *Housekeeper) deleteStaleDispatchProjection(ctx context.Context, dispatc
 }
 
 type Housekeeper struct {
-	ctx    context.Context //nolint:containedctx // Housekeeper retains lifecycle context for watcher loops across files.
-	logger *zap.Logger
-	wg     sync.WaitGroup
+	ctx               context.Context //nolint:containedctx // Housekeeper retains lifecycle context for watcher loops across files.
+	logger            *zap.Logger
+	wg                sync.WaitGroup
+	oldDispatchCursor atomic.Int64
 
 	tracer                    trace.Tracer
 	metrics                   *centrummetrics.Metrics
@@ -103,7 +106,7 @@ type Housekeeper struct {
 type dispatchAssignmentExpirationSource interface {
 	IdleStore() jetstream.KeyValue
 	Get(context.Context, int64) (*centrumdispatches.Dispatch, error)
-	UpdateAssignments(context.Context, *string, *int32, int64, []int64, []int64, time.Time) error
+	UpdateExpiredAssignments(context.Context, *string, int64, []int64) (int, error)
 }
 
 type dispatchAssignmentExpirationWriter interface {
@@ -147,6 +150,7 @@ type dispatcherUserState interface {
 
 type dispatchLifecycle interface {
 	Get(context.Context, int64) (*centrumdispatches.Dispatch, error)
+	CancelOldDispatch(context.Context, int64, []string) (bool, error)
 	UpdateStatus(
 		context.Context,
 		int64,

@@ -3,15 +3,14 @@ package housekeeper
 import (
 	"context"
 	"errors"
+	"fmt"
 	"slices"
 	"strconv"
 	"strings"
 	"time"
 
 	centrumdispatches "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/centrum/dispatches"
-	"github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/timestamp"
 	"github.com/fivenet-app/fivenet/v2026/services/centrum/dispatches"
-	errorscentrum "github.com/fivenet-app/fivenet/v2026/services/centrum/errors"
 	centrumutils "github.com/fivenet-app/fivenet/v2026/services/centrum/utils"
 	"github.com/nats-io/nats.go/jetstream"
 	"go.uber.org/zap"
@@ -73,18 +72,15 @@ func (s *Housekeeper) dispatchAssignmentExpirationWatcher(ctx context.Context) e
 			if assignment < 0 || dispatch.GetUnits()[assignment].GetExpiresAt() == nil ||
 				dispatch.GetUnits()[assignment].GetExpiresAt().
 					AsTime().
-					After(time.Now().Add(-2*time.Second)) {
+					After(time.Now().Add(-centrumutils.AssignmentExpirationGrace)) {
 				continue
 			}
 
-			if err := s.assignmentExpirationSource.UpdateAssignments(
+			if _, err := s.assignmentExpirationSource.UpdateExpiredAssignments(
 				ctx,
 				nil,
-				nil,
 				dispatchID,
-				nil,
 				[]int64{unitID},
-				time.Time{},
 			); err != nil {
 				s.logger.Error(
 					"failed to remove expired dispatch assignment",
@@ -101,7 +97,11 @@ func (s *Housekeeper) dispatchAssignmentExpirationWatcher(ctx context.Context) e
 }
 
 func (s *Housekeeper) idleWatcher(ctx context.Context) error {
-	watch, err := s.dispatches.IdleStore().Watch(ctx, "idle.*")
+	return s.watchIdle(ctx, s.dispatches.IdleStore())
+}
+
+func (s *Housekeeper) watchIdle(ctx context.Context, idleStore jetstream.KeyValue) error {
+	watch, err := idleStore.Watch(ctx, "idle.*")
 	if err != nil {
 		return err
 	}
@@ -120,25 +120,58 @@ func (s *Housekeeper) idleWatcher(ctx context.Context) error {
 			if e == nil {
 				continue
 			}
-			// We only care about expiry events
-			if e.Operation() != jetstream.KeyValueDelete &&
-				e.Operation() != jetstream.KeyValuePurge {
+			if e.Operation() != jetstream.KeyValuePurge {
 				continue
 			}
-
-			idStr := strings.TrimPrefix(e.Key(), "idle.")
-			id, _ := strconv.ParseInt(idStr, 10, 64)
-
-			// double-check it is still open, then cancel & archive
-			dsp, err := s.dispatchLifecycle.Get(ctx, id)
-			if err != nil || dsp == nil ||
-				centrumutils.IsStatusDispatchComplete(dsp.GetStatus().GetStatus()) {
-				continue // Already handled elsewhere
+			if err := s.handleIdleExpiration(ctx, idleStore, e.Key()); err != nil {
+				s.logger.Error(
+					"failed to handle idle dispatch",
+					zap.String("key", e.Key()),
+					zap.Error(err),
+				)
 			}
-
-			s.cancelDispatch(ctx, dsp)
 		}
 	}
+}
+
+// Retry markers use the existing idle.* watcher but never replace the normal
+// idle timer. A fresh idle timer means activity has resumed since the marker.
+func (s *Housekeeper) handleIdleExpiration(
+	ctx context.Context,
+	idleStore jetstream.KeyValue,
+	key string,
+) error {
+	idStr := strings.TrimPrefix(key, "idle.")
+	idStr = strings.TrimPrefix(idStr, "retry-")
+	id, err := strconv.ParseInt(idStr, 10, 64)
+	if err != nil || id <= 0 {
+		return fmt.Errorf("invalid idle dispatch key %q", key)
+	}
+	if _, err := idleStore.Get(ctx, fmt.Sprintf("idle.%d", id)); err == nil {
+		return nil
+	} else if !errors.Is(err, jetstream.ErrKeyNotFound) {
+		return err
+	}
+	dsp, err := s.dispatchLifecycle.Get(ctx, id)
+	if errors.Is(err, jetstream.ErrKeyNotFound) || (err == nil && dsp == nil) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if centrumutils.IsStatusDispatchComplete(dsp.GetStatus().GetStatus()) {
+		return nil
+	}
+	_, err = s.dispatchLifecycle.CancelOldDispatch(ctx, id, dsp.GetJobs().GetJobStrings())
+	if !errors.Is(err, dispatches.ErrPendingDispatchAssignments) {
+		return err
+	}
+	_, err = idleStore.Create(ctx, fmt.Sprintf("idle.retry-%d", id), nil,
+		jetstream.KeyTTL(time.Duration(dispatches.OldDispatchAssignmentGraceMinutes)*time.Minute))
+	if errors.Is(err, jetstream.ErrKeyExists) {
+		return nil
+	}
+	return err
 }
 
 func (s *Housekeeper) dispatchCleanupWatcher(ctx context.Context) error {
@@ -268,54 +301,5 @@ func (s *Housekeeper) handleProjectionCleanup(ctx context.Context, id int64) {
 		s.metrics.IncHousekeeperEvent("projection_cleanup", "failed")
 	} else {
 		s.metrics.IncHousekeeperEvent("projection_cleanup", "deleted")
-	}
-}
-
-func (s *Housekeeper) cancelDispatch(ctx context.Context, dsp *centrumdispatches.Dispatch) {
-	if _, err := s.dispatchLifecycle.UpdateStatus(
-		ctx,
-		dsp.GetId(),
-		&centrumdispatches.DispatchStatus{
-			CreatedAt:  timestamp.Now(),
-			DispatchId: dsp.GetId(),
-			Status:     centrumdispatches.StatusDispatch_STATUS_DISPATCH_CANCELLED,
-		},
-	); err != nil {
-		if errors.Is(err, errorscentrum.ErrDispatchNotFound) {
-			if deleteErr := s.deleteStaleDispatchProjection(ctx, dsp.GetId()); deleteErr != nil {
-				s.logger.Warn(
-					"failed to delete stale dispatch projection",
-					zap.Int64("dispatch_id", dsp.GetId()),
-					zap.Error(deleteErr),
-				)
-			}
-			return
-		}
-		s.logger.Error(
-			"failed to update dispatch status to cancelled",
-			zap.Int64("dispatch_id", dsp.GetId()),
-			zap.Error(err),
-		)
-		return
-	}
-	if err := s.dispatchLifecycle.AddAttributeToDispatch(
-		ctx,
-		dsp,
-		centrumdispatches.DispatchAttribute_DISPATCH_ATTRIBUTE_TOO_OLD,
-	); err != nil {
-		s.logger.Error(
-			"failed to add too old attribute to cancelled dispatch",
-			zap.Int64("dispatch_id", dsp.GetId()),
-			zap.Error(err),
-		)
-	}
-
-	// Remove from kv so the UI gets the event
-	if err := s.dispatchLifecycle.Delete(ctx, dsp.GetId(), false); err != nil {
-		s.logger.Error(
-			"failed to delete idle dispatch",
-			zap.Int64("dispatch_id", dsp.GetId()),
-			zap.Error(err),
-		)
 	}
 }

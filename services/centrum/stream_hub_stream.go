@@ -92,6 +92,12 @@ func (s *Server) stream(
 				}) {
 					continue
 				}
+				if event.Response.GetDispatchDeleted() > 0 &&
+					slices.ContainsFunc(event.RetainedDispatchJobs, func(job string) bool {
+						return slices.Contains(jobs, job)
+					}) {
+					continue
+				}
 				select {
 				case out <- event.Response:
 				case <-gctx.Done():

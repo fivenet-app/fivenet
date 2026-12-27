@@ -21,6 +21,11 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
+const (
+	dispatchSpecPrefix = "spec"
+	dispatchJobPrefix  = "job"
+)
+
 // WatchSpecs exposes the independently stored dispatch specification updates
 // to maintenance workers. The composed dispatch can be loaded by ID when an
 // update arrives.
@@ -55,7 +60,11 @@ func (s *DispatchDB) syncSpec(
 	return s.syncSpecWithActivity(ctx, dispatch, true)
 }
 
-func (s *DispatchDB) syncSpecWithActivity(ctx context.Context, dispatch *centrumdispatches.Dispatch, touchActivity bool) error {
+func (s *DispatchDB) syncSpecWithActivity(
+	ctx context.Context,
+	dispatch *centrumdispatches.Dispatch,
+	touchActivity bool,
+) error {
 	if dispatch == nil {
 		return nil
 	}
@@ -138,7 +147,11 @@ func (s *DispatchDB) syncComponents(
 	return s.syncComponentsWithActivity(ctx, dispatch, true)
 }
 
-func (s *DispatchDB) syncComponentsWithActivity(ctx context.Context, dispatch *centrumdispatches.Dispatch, touchActivity bool) error {
+func (s *DispatchDB) syncComponentsWithActivity(
+	ctx context.Context,
+	dispatch *centrumdispatches.Dispatch,
+	touchActivity bool,
+) error {
 	key := centrumutils.IdKey(dispatch.GetId())
 	job := ""
 	if jobs := dispatch.GetJobs().GetJobStrings(); len(jobs) > 0 {
@@ -165,20 +178,34 @@ func (s *DispatchDB) syncComponentsWithActivity(ctx context.Context, dispatch *c
 	return nil
 }
 
+type projectionLock struct {
+	mu   sync.Mutex
+	refs int // holders and waiters, protected by projectionLocksMu
+}
+
 func (s *DispatchDB) lockProjection(id int64) func() {
 	s.projectionLocksMu.Lock()
 	if s.projectionLocks == nil {
-		s.projectionLocks = make(map[int64]*sync.Mutex)
+		s.projectionLocks = make(map[int64]*projectionLock)
 	}
 	lock, ok := s.projectionLocks[id]
 	if !ok {
-		lock = &sync.Mutex{}
+		lock = &projectionLock{}
 		s.projectionLocks[id] = lock
 	}
+	lock.refs++
 	s.projectionLocksMu.Unlock()
 
-	lock.Lock()
-	return lock.Unlock
+	lock.mu.Lock()
+	return func() {
+		lock.mu.Unlock()
+		s.projectionLocksMu.Lock()
+		lock.refs--
+		if lock.refs == 0 {
+			delete(s.projectionLocks, id)
+		}
+		s.projectionLocksMu.Unlock()
+	}
 }
 
 func (s *DispatchDB) deleteComponents(ctx context.Context, id int64) error {
@@ -190,7 +217,11 @@ func (s *DispatchDB) deleteComponents(ctx context.Context, id int64) error {
 	// component writes cannot get between these deletes.
 	// Do not remove the other components or index if the spec remains visible.
 	// If it is removed successfully, a partial failure can be repaired from SQL.
-	if err := s.specStore.Delete(ctx, key); err != nil && !errors.Is(err, jetstream.ErrKeyNotFound) {
+	if err := s.specStore.Delete(
+		ctx,
+		key,
+	); err != nil &&
+		!errors.Is(err, jetstream.ErrKeyNotFound) {
 		return err
 	}
 	for _, deleteFn := range []func(context.Context, string) error{s.assignmentsStore.Delete, s.statusStore.Delete} {
@@ -609,7 +640,7 @@ func (s *DispatchDB) updateStatusInKV(
 }
 
 const (
-	InactiveTTL            = 60 * time.Minute // How long a Dispatch may stay idle/quiet
+	InactiveTTL            = 30 * time.Minute // How long a Dispatch may stay idle/quiet
 	InactiveLimitMarkerTTL = 2 * time.Hour    // How long TTL-expiration markers remain replayable
 	CompletedTTL           = 15 * time.Minute // How long completed dispatches remain visible
 	ProjectionTTL          = 4 * time.Hour    // Maximum time a dispatch projection remains in KV
@@ -631,7 +662,7 @@ func assignmentExpirationKey(dispatchID, unitID int64) string {
 }
 
 // ScheduleAssignmentExpiration creates the short-lived timer which wakes the
-// elected housekeeper when a pending unit assignment reaches its deadline.
+// elected housekeeper once the acceptance grace period has elapsed.
 // MySQL remains authoritative; the periodic expiration job recovers from a
 // timer that could not be created or observed.
 func (d *DispatchDB) ScheduleAssignmentExpiration(
@@ -643,9 +674,15 @@ func (d *DispatchDB) ScheduleAssignmentExpiration(
 		return d.CancelAssignmentExpiration(ctx, dispatchID, unitID)
 	}
 
-	ttl := time.Until(expiresAt)
+	ttl := time.Until(expiresAt.Add(centrumutils.AssignmentExpirationGrace))
 	if ttl <= 0 {
 		ttl = time.Second
+	} else {
+		// JetStream's per-message TTL has whole-second precision. Round up so
+		// the purge cannot arrive before the acceptance grace has elapsed.
+		if remainder := ttl % time.Second; remainder != 0 {
+			ttl += time.Second - remainder
+		}
 	}
 
 	key := assignmentExpirationKey(dispatchID, unitID)
@@ -711,8 +748,13 @@ func (d *DispatchDB) TouchActivity(ctx context.Context, id int64) error {
 			return err
 		}
 
-		// Update resets the previously-set TTL back to the full 60 min.
-		if _, err = d.idleKV.Update(ctx, key, nil, entry.Revision()); err != nil {
+		// KV.Update cannot set a per-entry TTL. Publish with the same revision
+		// guard and the current timeout so activity also updates older timers.
+		subject := "$KV." + d.idleKV.Bucket() + "." + key
+		if _, err = d.js.Publish(ctx, subject, nil,
+			jetstream.WithExpectLastSequencePerSubject(entry.Revision()),
+			jetstream.WithMsgTTL(InactiveTTL),
+		); err != nil {
 			return err
 		}
 	}

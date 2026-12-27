@@ -14,7 +14,6 @@ import (
 	colleagueshydrator "github.com/fivenet-app/fivenet/v2026/stores/jobs/colleagues/hydrator"
 	"github.com/go-jet/jet/v2/mysql"
 	"github.com/go-jet/jet/v2/qrm"
-	"github.com/nats-io/nats.go/jetstream"
 	"go.uber.org/zap"
 	"google.golang.org/protobuf/proto"
 )
@@ -113,7 +112,7 @@ func (s *DispatchDB) UpdateStatus(
 ) (*centrumdispatches.DispatchStatus, error) {
 	dsp, err := s.GetForLiveOperation(ctx, dspId)
 	if err != nil {
-		if errors.Is(err, jetstream.ErrKeyNotFound) {
+		if errors.Is(err, ErrLiveDispatchUnavailable) {
 			return nil, fmt.Errorf(
 				"dispatch %d projection not found: %w",
 				dspId,

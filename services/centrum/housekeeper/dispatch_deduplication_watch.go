@@ -57,6 +57,15 @@ func (s *Housekeeper) watchDispatches(ctx context.Context) error {
 		triggeringSpec *centrumdispatches.DispatchSpec,
 		triggeringStatus *centrumdispatches.DispatchStatus,
 	) {
+		if triggeringSpec != nil {
+			if err := s.dispatches.EnsureJobMappings(ctx, dispatchID); err != nil {
+				s.logger.Warn(
+					"failed to repair dispatch job mappings",
+					zap.Int64("dispatch_id", dispatchID),
+					zap.Error(err),
+				)
+			}
+		}
 		dsp, err := s.dispatches.Get(ctx, dispatchID)
 		if err != nil || dsp == nil {
 			s.logger.Warn(

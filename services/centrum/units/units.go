@@ -415,7 +415,8 @@ func (s *UnitDB) nextSortOrder(ctx context.Context, q qrm.Queryable, job string)
 
 	stmt := tUnits.
 		SELECT(
-			mysql.COALESCE(mysql.MAX(tUnits.SortOrder), mysql.Int32(-1)).AS("sort_order_result.sort_order"),
+			mysql.COALESCE(mysql.MAX(tUnits.SortOrder), mysql.Int32(-1)).
+				AS("sort_order_result.sort_order"),
 		).
 		FROM(tUnits).
 		WHERE(mysql.AND(
@@ -446,7 +447,12 @@ func sameUnitStatusContent(current, next *centrumunits.UnitStatus) bool {
 
 // normalizeUnitAccess permits an empty ACL, meaning the unit has no ACL restriction.
 func normalizeUnitAccess(in *unitsaccess.UnitAccess) (*unitsaccess.UnitAccess, error) {
-	return access.NormalizeAccess(access.RemoveUnsupportedAccessSubjects(in, access.AccessSubjectsJobsAndQualifications), nil, nil, 15)
+	return access.NormalizeAccess(
+		access.RemoveUnsupportedAccessSubjects(in, access.AccessSubjectsJobsAndQualifications),
+		nil,
+		nil,
+		15,
+	)
 }
 
 func (s *UnitDB) CreateUnit(
@@ -555,7 +561,6 @@ func (s *UnitDB) Update(
 	_ int32,
 	unit *centrumunits.Unit,
 ) (*centrumunits.Unit, error) {
-
 	tUnits := table.FivenetCentrumUnits
 
 	// Begin transaction
@@ -624,7 +629,6 @@ func (s *UnitDB) Update(
 		); err != nil {
 			return nil, err
 		}
-
 	}
 
 	// Commit the transaction

@@ -572,7 +572,11 @@ func TestJoinUnitMovesUserAfterValidationSucceeds(t *testing.T) {
 	assert.Equal(t, 1, unitAssignmentCountForTest(t, db, targetUnit.GetId(), 1))
 	oldUnit, err := srv.units.Get(ctx, currentUnit.GetId())
 	require.NoError(t, err)
-	assert.Equal(t, centrumunits.StatusUnit_STATUS_UNIT_UNAVAILABLE, oldUnit.GetStatus().GetStatus())
+	assert.Equal(
+		t,
+		centrumunits.StatusUnit_STATUS_UNIT_UNAVAILABLE,
+		oldUnit.GetStatus().GetStatus(),
+	)
 
 	sameResp, err := srv.JoinUnit(ctx, &pbcentrum.JoinUnitRequest{
 		UnitId: &targetUnit.Id,
@@ -613,7 +617,11 @@ func TestJoinUnitLeavePathRemovesCurrentUnit(t *testing.T) {
 	assert.Equal(t, 0, unitAssignmentCountForTest(t, db, currentUnit.GetId(), 1))
 	oldUnit, err := srv.units.Get(ctx, currentUnit.GetId())
 	require.NoError(t, err)
-	assert.Equal(t, centrumunits.StatusUnit_STATUS_UNIT_UNAVAILABLE, oldUnit.GetStatus().GetStatus())
+	assert.Equal(
+		t,
+		centrumunits.StatusUnit_STATUS_UNIT_UNAVAILABLE,
+		oldUnit.GetStatus().GetStatus(),
+	)
 }
 
 func TestJoinUnitOffDutyDeletesStaleMapping(t *testing.T) {

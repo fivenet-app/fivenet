@@ -10,10 +10,8 @@ import (
 
 	centrumdispatches "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/centrum/dispatches"
 	"github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/cron"
-	"github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/timestamp"
 	"github.com/fivenet-app/fivenet/v2026/query/fivenet/table"
 	dispatchstore "github.com/fivenet-app/fivenet/v2026/services/centrum/dispatches"
-	errorscentrum "github.com/fivenet-app/fivenet/v2026/services/centrum/errors"
 	centrumutils "github.com/fivenet-app/fivenet/v2026/services/centrum/utils"
 	"github.com/go-jet/jet/v2/mysql"
 	"github.com/nats-io/nats.go/jetstream"
@@ -32,13 +30,15 @@ const (
 	maxKVDispatchKeysScannedPerRun = 500
 	maxKVDispatchDeletesPerRun     = 100
 
-	dispatchAssignmentExpiredAttr  = "expired_assignments"
-	dispatchAssignmentDeletedAttr  = "assignments_deleted"
-	dispatchAssignmentArchivedAttr = "archived_assignments_deleted"
-	dispatchAssignmentAffectedAttr = "dispatches_affected"
-	dispatchAssignmentJobsAttr     = "jobs_affected"
-	dispatchAssignmentUnitsAttr    = "units_affected"
-	dispatchAssignmentBacklogAttr  = "backlog_remaining"
+	dispatchAssignmentExpiredAttr        = "expired_assignments"
+	dispatchAssignmentDeletedAttr        = "assignments_deleted"
+	dispatchAssignmentArchivedAttr       = "archived_assignments_deleted"
+	dispatchAssignmentAffectedAttr       = "dispatches_affected"
+	dispatchAssignmentJobsAttr           = "jobs_affected"
+	dispatchAssignmentUnitsAttr          = "units_affected"
+	dispatchAssignmentBacklogAttr        = "backlog_remaining"
+	dispatchAssignmentCursorDispatchAttr = "expiration_cursor_dispatch_id"
+	dispatchAssignmentCursorUnitAttr     = "expiration_cursor_unit_id"
 
 	maxExpiredDispatchAssignmentsPerRun = 100
 
@@ -95,6 +95,20 @@ func (s *Housekeeper) runCancelOldDispatches(ctx context.Context, data *cron.Cro
 func (s *Housekeeper) cancelOldDispatches(ctx context.Context) (int, int, bool, error) {
 	tDispatch := table.FivenetCentrumDispatches.AS("dispatch")
 	tDispatchStatus := table.FivenetCentrumDispatchesStatus
+	lastState := table.FivenetCentrumDispatchesStatus.AS("dispatchstatus")
+	lastStateID := lastState.SELECT(mysql.MAX(lastState.ID)).FROM(lastState).WHERE(
+		lastState.DispatchID.EQ(tDispatch.ID).
+			AND(centrumutils.DispatchStateStatus(lastState.Status)),
+	)
+	pending := table.FivenetCentrumDispatchesAsgmts.AS("pending_assignment")
+	waiting := pending.SELECT(pending.UnitID).FROM(pending).WHERE(mysql.AND(
+		pending.DispatchID.EQ(tDispatch.ID),
+		pending.ExpiresAt.IS_NOT_NULL(),
+		pending.ExpiresAt.GT(
+			mysql.CURRENT_TIMESTAMP().
+				SUB(mysql.INTERVAL(dispatchstore.OldDispatchAssignmentGraceMinutes, mysql.MINUTE)),
+		),
+	))
 
 	stmt := tDispatchStatus.
 		SELECT(
@@ -108,21 +122,20 @@ func (s *Housekeeper) cancelOldDispatches(ctx context.Context) (int, int, bool, 
 					tDispatch.ID.EQ(tDispatchStatus.DispatchID),
 				),
 		).
-		// Dispatches that are older than time X and are not in a completed/cancelled/archived state, or have no status at all
+		// Skip terminal dispatches and offers still within their expiration grace period.
 		WHERE(mysql.AND(
-			tDispatchStatus.ID.EQ(
-				mysql.RawInt(
-					"SELECT MAX(`dispatchstatus`.`id`) FROM `fivenet_centrum_dispatches_status` AS `dispatchstatus` WHERE `dispatchstatus`.`dispatch_id` = `dispatch`.`id`",
-				),
-			),
+			tDispatchStatus.ID.EQ(mysql.IntExp(lastStateID)),
 			tDispatchStatus.Status.NOT_IN(
 				mysql.Int32(int32(centrumdispatches.StatusDispatch_STATUS_DISPATCH_COMPLETED)),
 				mysql.Int32(int32(centrumdispatches.StatusDispatch_STATUS_DISPATCH_CANCELLED)),
 				mysql.Int32(int32(centrumdispatches.StatusDispatch_STATUS_DISPATCH_ARCHIVED)),
+				mysql.Int32(int32(centrumdispatches.StatusDispatch_STATUS_DISPATCH_DELETED)),
 			),
 			tDispatch.CreatedAt.LT_EQ(
-				mysql.CURRENT_TIMESTAMP().SUB(mysql.INTERVAL(60, mysql.MINUTE)),
+				mysql.CURRENT_TIMESTAMP().SUB(mysql.INTERVAL(30, mysql.MINUTE)),
 			),
+			mysql.NOT(mysql.EXISTS(waiting)),
+			tDispatchStatus.DispatchID.GT(mysql.Int64(s.oldDispatchCursor.Load())),
 		)).
 		ORDER_BY(
 			tDispatchStatus.DispatchID.ASC(),
@@ -138,6 +151,11 @@ func (s *Housekeeper) cancelOldDispatches(ctx context.Context) (int, int, bool, 
 		return 0, 0, false, err
 	}
 	dest, backlogRemaining := capWorkItems(dest, MaxCancelledDispatchesPerRun)
+	if backlogRemaining {
+		s.oldDispatchCursor.Store(dest[len(dest)-1].DispatchID)
+	} else {
+		s.oldDispatchCursor.Store(0)
+	}
 
 	s.logger.Debug("canceling expired dispatches", zap.Int("dispatch_count", len(dest)))
 	cancelled := 0
@@ -148,77 +166,36 @@ func (s *Housekeeper) cancelOldDispatches(ctx context.Context) (int, int, bool, 
 			continue
 		}
 
-		// Add "too old" attribute when we are able to retrieve the dispatch
-		if dsp, err := s.dispatches.Get(ctx, ds.DispatchID); err == nil && dsp != nil {
-			if err := s.dispatches.AddAttributeToDispatch(
-				ctx,
-				dsp,
-				centrumdispatches.DispatchAttribute_DISPATCH_ATTRIBUTE_TOO_OLD,
-			); err != nil {
-				s.logger.Error(
-					"failed to add too old attribute to cancelled dispatch",
-					zap.Int64("dispatch_id", ds.DispatchID),
-					zap.Error(err),
-				)
-			} else {
-				flaggedTooOld++
-			}
+		// Creation age is only a fallback. A live idle key means NATS has
+		// observed more recent activity, so leave this dispatch to the watcher.
+		_, err := s.assignmentExpirationSource.IdleStore().
+			Get(ctx, fmt.Sprintf("idle.%d", ds.DispatchID))
+		if err == nil {
+			continue
 		}
-
-		status := &centrumdispatches.DispatchStatus{
-			CreatedAt:  timestamp.Now(),
-			DispatchId: ds.DispatchID,
-			Status:     centrumdispatches.StatusDispatch_STATUS_DISPATCH_CANCELLED,
-		}
-		if _, err := s.dispatches.UpdateStatus(ctx, ds.DispatchID, status); err != nil {
-			if errors.Is(err, jetstream.ErrKeyNotFound) {
-				// The live projection has a bounded lifetime and may already be
-				// gone even though SQL still contains an active dispatch. Keep the
-				// authoritative SQL lifecycle state progressing in that case.
-				if _, dbErr := s.dispatches.UpdateStatusInDB(
-					ctx,
-					ds.DispatchID,
-					status,
-				); dbErr != nil {
-					s.logger.Error(
-						"failed to cancel dispatch in db after projection was missing",
-						zap.Int64("dispatch_id", ds.DispatchID),
-						zap.Error(dbErr),
-					)
-					continue
-				}
-			} else if errors.Is(err, errorscentrum.ErrDispatchNotFound) {
-				// The dispatch vanished after it was selected for cancellation.
-				// Remove the stale projection and let the next item proceed.
-				if deleteErr := s.deleteStaleDispatchProjection(
-					ctx,
-					ds.DispatchID,
-				); deleteErr != nil {
-					s.logger.Warn(
-						"failed to delete stale dispatch projection",
-						zap.Int64("dispatch_id", ds.DispatchID),
-						zap.Error(deleteErr),
-					)
-				}
-				continue
-			} else {
-				s.logger.Error(
-					"failed to cancel dispatch",
-					zap.Int64("dispatch_id", ds.DispatchID),
-					zap.Error(err),
-				)
-				continue
-			}
-		}
-		if err := s.dispatches.Delete(ctx, ds.DispatchID, false); err != nil {
-			s.logger.Error(
-				"failed to delete cancelled dispatch",
+		if !errors.Is(err, jetstream.ErrKeyNotFound) {
+			s.logger.Warn(
+				"failed to check dispatch activity",
 				zap.Int64("dispatch_id", ds.DispatchID),
 				zap.Error(err),
 			)
 			continue
 		}
-		cancelled++
+		didCancel, err := s.dispatchLifecycle.CancelOldDispatch(ctx, ds.DispatchID, ds.Jobs)
+		if errors.Is(err, dispatchstore.ErrPendingDispatchAssignments) {
+			continue
+		}
+		if err != nil {
+			s.logger.Error(
+				"failed to cancel old dispatch or update its projection",
+				zap.Int64("dispatch_id", ds.DispatchID),
+				zap.Error(err),
+			)
+		}
+		if didCancel {
+			cancelled++
+			flaggedTooOld++
+		}
 	}
 
 	return cancelled, flaggedTooOld, backlogRemaining, nil
@@ -306,7 +283,7 @@ func (s *Housekeeper) deleteOldDispatches(ctx context.Context) (int, error) {
 	return deleted, errs
 }
 
-func (s *Housekeeper) runHandleDispatchAssignmentExpiration(
+func (s *Housekeeper) runAuditExpiredDispatchAssignments(
 	ctx context.Context,
 	data *cron.CronjobData,
 ) error {
@@ -320,9 +297,11 @@ func (s *Housekeeper) runHandleDispatchAssignmentExpiration(
 			zap.Error(err),
 		)
 	}
+	cursor := readAssignmentExpirationCursor(dest)
 
-	expired, deleted, archivedDeleted, dispatchesAffected, jobsAffected, unitsAffected, backlog, err := s.handleDispatchAssignmentExpiration(
+	expired, deleted, archivedDeleted, dispatchesAffected, jobsAffected, unitsAffected, backlog, err := s.auditExpiredDispatchAssignments(
 		ctx,
+		&cursor,
 	)
 	s.metrics.SetHousekeeperWork("dispatch_assignment_expiration", "expired", expired)
 	s.metrics.SetHousekeeperWork("dispatch_assignment_expiration", "deleted", deleted)
@@ -343,36 +322,72 @@ func (s *Housekeeper) runHandleDispatchAssignmentExpiration(
 		boolToInt(backlog),
 	)
 	setBacklogAttribute(dest, dispatchAssignmentBacklogAttr, backlog)
+	if cursor.dispatchID > 0 {
+		dest.SetAttribute(dispatchAssignmentCursorDispatchAttr, strconv.FormatInt(cursor.dispatchID, 10))
+		dest.SetAttribute(dispatchAssignmentCursorUnitAttr, strconv.FormatInt(cursor.unitID, 10))
+	} else {
+		dest.DeleteAttribute(dispatchAssignmentCursorDispatchAttr)
+		dest.DeleteAttribute(dispatchAssignmentCursorUnitAttr)
+	}
+	// Cron persists completion data on failed runs too; save progress before
+	// returning per-dispatch errors so later rows still get a turn.
+	if marshalErr := data.MarshalFrom(dest); marshalErr != nil {
+		return errors.Join(err, fmt.Errorf(
+			"failed to marshal updated dispatch assignment expiration cron data. %w",
+			marshalErr,
+		))
+	}
 	if err != nil {
 		s.logger.Error("failed to handle expired dispatch assignments", zap.Error(err))
-		return err
 	}
-	if err := data.MarshalFrom(dest); err != nil {
-		return fmt.Errorf(
-			"failed to marshal updated dispatch assignment expiration cron data. %w",
-			err,
-		)
-	}
-	return nil
+	return err
 }
 
-func (s *Housekeeper) handleDispatchAssignmentExpiration(
+type assignmentExpirationCursor struct {
+	dispatchID int64
+	unitID     int64
+}
+
+func readAssignmentExpirationCursor(data *cron.GenericCronData) assignmentExpirationCursor {
+	dispatchID, dispatchErr := strconv.ParseInt(data.GetAttribute(dispatchAssignmentCursorDispatchAttr), 10, 64)
+	unitID, unitErr := strconv.ParseInt(data.GetAttribute(dispatchAssignmentCursorUnitAttr), 10, 64)
+	if dispatchErr != nil || unitErr != nil || dispatchID <= 0 || unitID <= 0 {
+		return assignmentExpirationCursor{}
+	}
+	return assignmentExpirationCursor{dispatchID: dispatchID, unitID: unitID}
+}
+
+// auditExpiredDispatchAssignments recovers expirations missed by the NATS
+// watcher. It scans by assignment primary key and wraps after the last batch,
+// so failed rows are retried without blocking later assignments.
+func (s *Housekeeper) auditExpiredDispatchAssignments(
 	ctx context.Context,
+	cursor *assignmentExpirationCursor,
 ) (int, int, int, int, int, int, bool, error) {
 	assignmentsTable := table.FivenetCentrumDispatchesAsgmts
 	unitsTable := table.FivenetCentrumUnits
+	condition := mysql.AND(
+		assignmentsTable.ExpiresAt.IS_NOT_NULL(),
+		assignmentsTable.ExpiresAt.LT_EQ(
+			mysql.CURRENT_TIMESTAMP().SUB(mysql.INTERVAL(centrumutils.AssignmentExpirationGraceSeconds, mysql.SECOND)),
+		),
+	)
+	if cursor.dispatchID > 0 {
+		condition = condition.AND(mysql.OR(
+			assignmentsTable.DispatchID.GT(mysql.Int64(cursor.dispatchID)),
+			mysql.AND(assignmentsTable.DispatchID.EQ(mysql.Int64(cursor.dispatchID)), assignmentsTable.UnitID.GT(mysql.Int64(cursor.unitID))),
+		))
+	}
 	stmt := assignmentsTable.SELECT(
 		assignmentsTable.DispatchID.AS(
 			"dispatch_id",
 		),
 		assignmentsTable.UnitID.AS("unit_id"),
 		unitsTable.Job.AS("job"),
-	).FROM(assignmentsTable.INNER_JOIN(unitsTable, unitsTable.ID.EQ(assignmentsTable.UnitID))).WHERE(mysql.AND(
-		assignmentsTable.ExpiresAt.IS_NOT_NULL(),
-		assignmentsTable.ExpiresAt.LT_EQ(
-			mysql.CURRENT_TIMESTAMP().SUB(mysql.INTERVAL(2, mysql.SECOND)),
-		),
-	)).ORDER_BY(assignmentsTable.ExpiresAt.ASC(), assignmentsTable.DispatchID.ASC(), assignmentsTable.UnitID.ASC()).LIMIT(maxExpiredDispatchAssignmentsPerRun + 1)
+	).FROM(assignmentsTable.INNER_JOIN(unitsTable, unitsTable.ID.EQ(assignmentsTable.UnitID))).
+		WHERE(condition).
+		ORDER_BY(assignmentsTable.DispatchID.ASC(), assignmentsTable.UnitID.ASC()).
+		LIMIT(maxExpiredDispatchAssignmentsPerRun + 1)
 
 	var rows []*struct {
 		DispatchID int64
@@ -383,64 +398,100 @@ func (s *Housekeeper) handleDispatchAssignmentExpiration(
 		return 0, 0, 0, 0, 0, 0, false, err
 	}
 	rows, backlog := capWorkItems(rows, maxExpiredDispatchAssignmentsPerRun)
-	grouped := map[string]map[int64][]int64{}
-	for _, row := range rows {
-		if grouped[row.Job] == nil {
-			grouped[row.Job] = map[int64][]int64{}
-		}
-		grouped[row.Job][row.DispatchID] = append(grouped[row.Job][row.DispatchID], row.UnitID)
+	type groupKey struct {
+		job        string
+		dispatchID int64
 	}
+	type group struct {
+		key   groupKey
+		units []int64
+	}
+	grouped := make(map[groupKey]*group)
+	var groups []*group
 	dispatchIDs, jobs := map[int64]struct{}{}, map[string]struct{}{}
+	for _, row := range rows {
+		key := groupKey{job: row.Job, dispatchID: row.DispatchID}
+		g := grouped[key]
+		if g == nil {
+			g = &group{key: key}
+			grouped[key] = g
+			groups = append(groups, g)
+		}
+		g.units = append(g.units, row.UnitID)
+		dispatchIDs[row.DispatchID] = struct{}{}
+		jobs[row.Job] = struct{}{}
+	}
 	errs := multierr.Combine()
 	deleted := 0
 	archivedDeleted := 0
-	for job, dispatches := range grouped {
-		jobs[job] = struct{}{}
-		for id := range dispatches {
-			dispatchIDs[id] = struct{}{}
+	attempted := make(map[groupKey]struct{}, len(groups))
+	for _, g := range groups {
+		if err := ctx.Err(); err != nil {
+			errs = multierr.Append(errs, err)
+			break
 		}
-	}
-	for job, dispatches := range grouped {
-		for dispatchID, units := range dispatches {
-			liveDeleted, err := s.assignmentExpirationWriter.UpdateExpiredAssignments(
-				ctx,
-				new(job),
-				dispatchID,
-				units,
-			)
-			if err != nil {
-				if errors.Is(err, dispatchstore.ErrMissingDispatchProjection) {
-					cleanupDeleted, cleanupErr := s.assignmentExpirationWriter.DeleteExpiredAssignments(
-						ctx,
+		job, dispatchID, units := g.key.job, g.key.dispatchID, g.units
+		liveDeleted, err := s.assignmentExpirationWriter.UpdateExpiredAssignments(
+			ctx,
+			new(job),
+			dispatchID,
+			units,
+		)
+		attempted[g.key] = struct{}{}
+		if err != nil {
+			if errors.Is(err, dispatchstore.ErrMissingDispatchProjection) {
+				cleanupDeleted, cleanupErr := s.assignmentExpirationWriter.DeleteExpiredAssignments(
+					ctx,
+					dispatchID,
+					units,
+				)
+				if cleanupErr != nil {
+					errs = multierr.Append(errs, fmt.Errorf(
+						"failed to delete expired assignments for archived dispatch %d. %w",
 						dispatchID,
-						units,
-					)
-					if cleanupErr != nil {
-						errs = multierr.Append(errs, fmt.Errorf(
-							"failed to delete expired assignments for archived dispatch %d. %w",
-							dispatchID,
-							cleanupErr,
-						))
-						continue
-					}
-					deleted += int(cleanupDeleted)
-					archivedDeleted += int(cleanupDeleted)
+						cleanupErr,
+					))
+					continue
+				}
+				deleted += int(cleanupDeleted)
+				archivedDeleted += int(cleanupDeleted)
+				if cleanupDeleted > 0 {
 					s.logger.Debug(
 						"deleted expired assignments for archived dispatch",
 						zap.Int64("dispatch_id", dispatchID),
 						zap.Int("requested_assignments", len(units)),
 						zap.Int64("deleted_assignments", cleanupDeleted),
 					)
-					continue
 				}
-				errs = multierr.Append(errs, fmt.Errorf(
-					"failed to update dispatch %d assignments. %w",
-					dispatchID,
-					err,
-				))
 				continue
 			}
-			deleted += liveDeleted
+			errs = multierr.Append(errs, fmt.Errorf(
+				"failed to update dispatch %d assignments. %w",
+				dispatchID,
+				err,
+			))
+			continue
+		}
+		deleted += liveDeleted
+	}
+	// On timeout, advance only through the contiguous prefix of attempted
+	// groups; interrupted work is retried when the scan wraps around.
+	if ctxErr := ctx.Err(); ctxErr != nil {
+		if !errors.Is(errs, ctxErr) {
+			errs = multierr.Append(errs, ctxErr)
+		}
+		for _, row := range rows {
+			if _, ok := attempted[groupKey{job: row.Job, dispatchID: row.DispatchID}]; !ok {
+				backlog = true
+				break
+			}
+			*cursor = assignmentExpirationCursor{dispatchID: row.DispatchID, unitID: row.UnitID}
+		}
+	} else {
+		*cursor = assignmentExpirationCursor{}
+		if backlog {
+			last := rows[len(rows)-1]
+			*cursor = assignmentExpirationCursor{dispatchID: last.DispatchID, unitID: last.UnitID}
 		}
 	}
 	return len(
@@ -504,6 +555,8 @@ func (s *Housekeeper) runDeleteOldDispatchesFromKV(
 	return nil
 }
 
+// deleteOldDispatchesFromKV starts each bounded scan from the beginning, so
+// keys beyond the scan limit may be skipped repeatedly on busy systems.
 func (s *Housekeeper) deleteOldDispatchesFromKV(ctx context.Context) (int, int, int, bool, error) {
 	errs := multierr.Combine()
 	keysScanned, deleted, invalid := 0, 0, 0
@@ -540,12 +593,19 @@ func (s *Housekeeper) deleteOldDispatchesFromKV(ctx context.Context) (int, int, 
 		dispatch, err := s.dispatches.Get(ctx, dispatchID)
 		if err != nil {
 			s.logger.Error("failed to get dispatch from KV", zap.String("key", key), zap.Error(err))
-			if err := s.deleteStaleDispatchProjection(ctx, dispatchID); err != nil {
-				s.logger.Error(
-					"failed to delete unavailable dispatch from KV",
-					zap.String("key", key),
-					zap.Error(err),
+			if !errors.Is(err, jetstream.ErrKeyNotFound) {
+				errs = multierr.Append(
+					errs,
+					fmt.Errorf("failed to load dispatch %d from KV: %w", dispatchID, err),
 				)
+				continue
+			}
+			if err := s.deleteStaleDispatchProjection(ctx, dispatchID); err != nil {
+				errs = multierr.Append(
+					errs,
+					fmt.Errorf("failed to delete unavailable dispatch %d: %w", dispatchID, err),
+				)
+				continue
 			}
 			deleted++
 			if deleted >= maxKVDispatchDeletesPerRun {
@@ -557,12 +617,7 @@ func (s *Housekeeper) deleteOldDispatchesFromKV(ctx context.Context) (int, int, 
 			continue
 		}
 
-		old := dispatch.GetCreatedAt() != nil &&
-			time.Since(dispatch.GetCreatedAt().AsTime()) > 3*time.Hour
-		completed := dispatch.GetStatus() != nil &&
-			centrumutils.IsStatusDispatchComplete(dispatch.GetStatus().GetStatus()) &&
-			time.Since(dispatch.GetStatus().GetCreatedAt().AsTime()) > 15*time.Minute
-		if old || completed {
+		if dispatchProjectionExpired(dispatch, time.Now()) {
 			s.logger.Debug(
 				"old dispatch deleted from kv",
 				zap.Int64("dispatch_id", dispatch.GetId()),
@@ -581,8 +636,27 @@ func (s *Housekeeper) deleteOldDispatchesFromKV(ctx context.Context) (int, int, 
 				}
 				break
 			}
+		} else if err := s.dispatches.AuditJobMappings(ctx, dispatchID); err != nil {
+			errs = multierr.Append(
+				errs,
+				fmt.Errorf("failed to repair dispatch %d job mappings: %w", dispatchID, err),
+			)
 		}
 	}
 
 	return keysScanned, deleted, invalid, scanLimitReached, errs
+}
+
+func dispatchProjectionExpired(dispatch *centrumdispatches.Dispatch, now time.Time) bool {
+	if dispatch == nil {
+		return false
+	}
+	if dispatch.GetCreatedAt() != nil &&
+		now.Sub(dispatch.GetCreatedAt().AsTime()) >= dispatchstore.ProjectionTTL {
+		return true
+	}
+	status := dispatch.GetStatus()
+	return status != nil && status.GetCreatedAt() != nil &&
+		centrumutils.IsStatusDispatchComplete(status.GetStatus()) &&
+		now.Sub(status.GetCreatedAt().AsTime()) >= dispatchstore.CompletedTTL
 }

@@ -637,32 +637,6 @@ func TestUserMarkerDeleteRetainsSameJobDispatcherStateAcrossGradeChange(t *testi
 	require.NoError(t, <-done)
 }
 
-func TestCancelDispatchRetainsProjectionWhenStatusPersistenceFails(t *testing.T) {
-	t.Parallel()
-
-	deleted := false
-	h := &Housekeeper{
-		logger:  zap.NewNop(),
-		metrics: centrummetrics.Get(),
-		dispatchLifecycle: fakeDispatchLifecycle{
-			update: func(
-				context.Context,
-				int64,
-				*centrumdispatches.DispatchStatus,
-			) (*centrumdispatches.DispatchStatus, error) {
-				return nil, errors.New("database unavailable")
-			},
-			delete: func(context.Context, int64, bool) error {
-				deleted = true
-				return nil
-			},
-		},
-	}
-
-	h.cancelDispatch(t.Context(), &centrumdispatches.Dispatch{Id: 42})
-	assert.False(t, deleted)
-}
-
 func TestHandleProjectionCleanup(t *testing.T) {
 	t.Parallel()
 

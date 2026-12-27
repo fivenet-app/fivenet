@@ -10,6 +10,7 @@ import (
 	centrumunits "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/centrum/units"
 	"github.com/fivenet-app/fivenet/v2026/query/fivenet/table"
 	errorscentrum "github.com/fivenet-app/fivenet/v2026/services/centrum/errors"
+	centrumutils "github.com/fivenet-app/fivenet/v2026/services/centrum/utils"
 	"github.com/go-jet/jet/v2/mysql"
 	"github.com/go-jet/jet/v2/qrm"
 	"github.com/nats-io/nats.go/jetstream"
@@ -91,7 +92,7 @@ func (s *Housekeeper) removeDispatchesFromEmptyUnit(
 	statuses := table.FivenetCentrumDispatchesStatus.AS("dispatch_status")
 	lastStatus := table.FivenetCentrumDispatchesStatus.AS("last_status")
 	lastStatusID := lastStatus.SELECT(mysql.MAX(lastStatus.ID)).FROM(lastStatus).
-		WHERE(lastStatus.DispatchID.EQ(assignments.DispatchID))
+		WHERE(lastStatus.DispatchID.EQ(assignments.DispatchID).AND(centrumutils.DispatchStateStatus(lastStatus.Status)))
 	stmt := assignments.
 		SELECT(assignments.DispatchID.AS("dispatch_id")).
 		FROM(assignments.LEFT_JOIN(statuses, statuses.ID.EQ(mysql.IntExp(lastStatusID)))).
@@ -143,7 +144,12 @@ func (s *Housekeeper) removeUnitFromDispatch(
 	dispatchID, unitID int64,
 	creatorJob *string,
 ) (bool, error) {
-	removed, err := s.unitDispatchAssignments.RemoveEmptyUnitAssignment(ctx, creatorJob, dispatchID, unitID)
+	removed, err := s.unitDispatchAssignments.RemoveEmptyUnitAssignment(
+		ctx,
+		creatorJob,
+		dispatchID,
+		unitID,
+	)
 	if !errors.Is(err, errorscentrum.ErrDispatchNotFound) {
 		return removed > 0, err
 	}
@@ -153,7 +159,11 @@ func (s *Housekeeper) removeUnitFromDispatch(
 	// expected NotFound result.
 	if err := s.unitDispatchAssignments.Delete(ctx, dispatchID, false); err != nil &&
 		!errors.Is(err, jetstream.ErrKeyNotFound) {
-		return false, fmt.Errorf("failed to delete stale dispatch %d projection. %w", dispatchID, err)
+		return false, fmt.Errorf(
+			"failed to delete stale dispatch %d projection. %w",
+			dispatchID,
+			err,
+		)
 	}
 
 	return false, nil
