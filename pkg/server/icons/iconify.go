@@ -215,6 +215,7 @@ func buildTargetURL(apiURL string, path string, query url.Values) (string, error
 	}
 
 	// Safely construct the target URL
+	//nolint:gosec // G125: iconSet is restricted to the fixed loadedIconSetLookup allowlist above.
 	targetURL, err := url.JoinPath(apiURL, iconSet+".json")
 	if err != nil {
 		return "", err

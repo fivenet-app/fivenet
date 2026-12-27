@@ -58,6 +58,7 @@ func SanitizeFileName(name string) string {
 	ext := filepath.Ext(name)
 	base := name[:len(name)-len(ext)]
 	base = sanitizeRegex.ReplaceAllString(base, "_")
+	ext = sanitizeRegex.ReplaceAllString(ext, "_")
 	if len(base) > 240 {
 		base = base[:240]
 	}

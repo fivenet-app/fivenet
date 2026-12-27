@@ -15,6 +15,7 @@ func TestSanitizeFileName(t *testing.T) {
 
 	assert.Equal(t, "my_file.txt", SanitizeFileName("../my file.txt"))
 	assert.Equal(t, "report.tar.gz", SanitizeFileName("report.tar.gz"))
+	assert.Equal(t, "report._zz", SanitizeFileName("report.%zz"))
 	assert.Empty(t, SanitizeFileName(""))
 
 	name := strings.Repeat("a", 250) + ".pdf"
