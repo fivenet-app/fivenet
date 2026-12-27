@@ -72,7 +72,9 @@ func (s *Server) normalizeQualificationAccess(
 		highestGrade = userInfo.GetJobGrade()
 	}
 
-	return access.NormalizeManagedAccessWithJobs(s.enricher, access.AccessSubjectsJobsOnly,
+	return access.NormalizeManagedAccessWithJobs(
+		s.enricher,
+		access.AccessSubjectsJobsOnly,
 		current,
 		nil,
 		&resourcesaccess.Access{
@@ -82,7 +84,9 @@ func (s *Server) normalizeQualificationAccess(
 				Access:       int32(qualificationsaccess.AccessLevel_ACCESS_LEVEL_EDIT),
 			}},
 		},
-		15, int32(qualificationsaccess.AccessLevel_ACCESS_LEVEL_EDIT), qualificationSubjectAccessOptions.AllowedAccessLevels()...,
+		15,
+		int32(qualificationsaccess.AccessLevel_ACCESS_LEVEL_EDIT),
+		qualificationSubjectAccessOptions.AllowedAccessLevels()...,
 	)
 }
 

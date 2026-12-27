@@ -13,10 +13,16 @@ import (
 )
 
 func TestLogStoreFailureIdentifiesEntryWithoutMetadataValues(t *testing.T) {
+	t.Parallel()
+
 	core, observed := observer.New(zap.ErrorLevel)
 	store := &AuditStorer{logger: zap.New(core)}
 	meta := &auditpb.AuditEntryMeta{Meta: map[string]string{"path": "private/雪\".png"}}
-	entry := &auditpb.AuditEntry{Service: "documents.DocumentsService", Method: "UploadFile", Meta: meta}
+	entry := &auditpb.AuditEntry{
+		Service: "documents.DocumentsService",
+		Method:  "UploadFile",
+		Meta:    meta,
+	}
 	store.logStoreFailure(entry, errors.New("database failure"))
 
 	logs := observed.All()
@@ -28,7 +34,12 @@ func TestLogStoreFailureIdentifiesEntryWithoutMetadataValues(t *testing.T) {
 	serialized, err := meta.Value()
 	require.NoError(t, err)
 	// Protobuf JSON may vary whitespace between serializations.
-	require.InDelta(t, utf8.RuneCountInString(serialized.(string)), fields["meta_json_chars_approx"], 4)
+	require.InDelta(
+		t,
+		utf8.RuneCountInString(serialized.(string)),
+		fields["meta_json_chars_approx"],
+		4,
+	)
 	require.NotContains(t, strings.TrimSpace(logs[0].Message), "private")
 	for _, value := range fields {
 		if text, ok := value.(string); ok {

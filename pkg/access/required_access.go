@@ -108,19 +108,22 @@ const (
 // dropping them or letting them satisfy the highest-access requirement.
 func ValidateAccessSubjectTypes(acl *resourcesaccess.Access, allowed AccessSubjectTypes) error {
 	if allowed&AccessSubjectJobs == 0 && len(acl.GetJobs()) > 0 {
-		return fmt.Errorf("job access subjects are not supported")
+		return errors.New("job access subjects are not supported")
 	}
 	if allowed&AccessSubjectUsers == 0 && len(acl.GetUsers()) > 0 {
-		return fmt.Errorf("user access subjects are not supported")
+		return errors.New("user access subjects are not supported")
 	}
 	if allowed&AccessSubjectQualifications == 0 && len(acl.GetQualifications()) > 0 {
-		return fmt.Errorf("qualification access subjects are not supported")
+		return errors.New("qualification access subjects are not supported")
 	}
 	return nil
 }
 
 // RemoveUnsupportedAccessSubjects drops legacy subject kinds not supported by the resource.
-func RemoveUnsupportedAccessSubjects(in *resourcesaccess.Access, allowed AccessSubjectTypes) *resourcesaccess.Access {
+func RemoveUnsupportedAccessSubjects(
+	in *resourcesaccess.Access,
+	allowed AccessSubjectTypes,
+) *resourcesaccess.Access {
 	if in == nil {
 		return nil
 	}
@@ -141,14 +144,21 @@ func RemoveUnsupportedAccessSubjects(in *resourcesaccess.Access, allowed AccessS
 // grades before enforcing the managed ACL policy. Store failures are returned;
 // unsupported subject kinds are removed. The fallback is cleaned only when
 // needed, so an unrelated fallback cannot invalidate an existing manager.
-func NormalizeManagedAccessWithJobs(js interface {
-	LookupJob(string) (*jobs.Job, error)
-}, subjects AccessSubjectTypes, current, required, fallback *resourcesaccess.Access, maxEntries int, highest int32, allowed ...int32) (*resourcesaccess.Access, error) {
+func NormalizeManagedAccessWithJobs(
+	js interface {
+		LookupJob(string) (*jobs.Job, error)
+	},
+	subjects AccessSubjectTypes,
+	current, required, fallback *resourcesaccess.Access,
+	maxEntries int,
+	highest int32,
+	allowed ...int32,
+) (*resourcesaccess.Access, error) {
 	current = RemoveUnsupportedAccessSubjects(current, subjects)
 	required = RemoveUnsupportedAccessSubjects(required, subjects)
 	fallback = RemoveUnsupportedAccessSubjects(fallback, subjects)
 	if js == nil && (len(current.GetJobs()) > 0 || len(required.GetJobs()) > 0) {
-		return nil, fmt.Errorf("job data unavailable")
+		return nil, errors.New("job data unavailable")
 	}
 	getter := managedJobGetter{source: js}
 	cleanCurrent, currentOrigins, err := sanitizeAccessJobsWithOrigins(getter, current)
@@ -159,7 +169,12 @@ func NormalizeManagedAccessWithJobs(js interface {
 	if err != nil {
 		return nil, err
 	}
-	if err := checkRepairedOverlayConflicts(cleanCurrent, cleanRequired, currentOrigins, requiredOrigins); err != nil {
+	if err := checkRepairedOverlayConflicts(
+		cleanCurrent,
+		cleanRequired,
+		currentOrigins,
+		requiredOrigins,
+	); err != nil {
 		return nil, err
 	}
 	out, err := ApplyRequiredAccessOverlay(cleanCurrent, cleanRequired, 0)
@@ -178,7 +193,7 @@ func NormalizeManagedAccessWithJobs(js interface {
 	}
 	if !hasHighest && len(fallback.GetJobs()) > 0 {
 		if js == nil {
-			return nil, fmt.Errorf("job data unavailable")
+			return nil, errors.New("job data unavailable")
 		}
 		fallback, err = SanitizeAccessJobs(getter, fallback)
 		if err != nil {
@@ -202,7 +217,12 @@ func (g managedJobGetter) Get(job string) (*jobs.Job, error) { return g.source.L
 // otherwise the fallback is merged or upgraded. Callers must skip this function
 // for omitted ACL updates and for optional ACLs such as dispatch units. Required
 // grants are independent of this minimum and are always preserved.
-func NormalizeManagedAccess(current, required, fallback *resourcesaccess.Access, maxEntries int, highest int32, allowed ...int32) (*resourcesaccess.Access, error) {
+func NormalizeManagedAccess(
+	current, required, fallback *resourcesaccess.Access,
+	maxEntries int,
+	highest int32,
+	allowed ...int32,
+) (*resourcesaccess.Access, error) {
 	valid := func(level int32) bool {
 		for _, v := range allowed {
 			if v == level {
@@ -217,32 +237,35 @@ func NormalizeManagedAccess(current, required, fallback *resourcesaccess.Access,
 		users := map[int32]bool{}
 		qualifications := map[int64]bool{}
 		for _, e := range a.GetJobs() {
-			if e == nil || e.GetJob() == "" || e.GetMinimumGrade() < 0 || !valid(e.GetAccess()) || (e.HasRequiredAccess() && !valid(e.GetRequiredAccess())) {
-				return false, fmt.Errorf("invalid job access entry")
+			if e == nil || e.GetJob() == "" || e.GetMinimumGrade() < 0 || !valid(e.GetAccess()) ||
+				(e.HasRequiredAccess() && !valid(e.GetRequiredAccess())) {
+				return false, errors.New("invalid job access entry")
 			}
 			key := subjectJobAccessKey(e.GetJob(), e.GetMinimumGrade())
 			if jobs[key] {
-				return false, fmt.Errorf("duplicate job access entry")
+				return false, errors.New("duplicate job access entry")
 			}
 			jobs[key] = true
 			found = found || e.GetAccess() == highest
 		}
 		for _, e := range a.GetUsers() {
-			if e == nil || e.GetUserId() <= 0 || !valid(e.GetAccess()) || (e.HasRequiredAccess() && !valid(e.GetRequiredAccess())) {
-				return false, fmt.Errorf("invalid user access entry")
+			if e == nil || e.GetUserId() <= 0 || !valid(e.GetAccess()) ||
+				(e.HasRequiredAccess() && !valid(e.GetRequiredAccess())) {
+				return false, errors.New("invalid user access entry")
 			}
 			if users[e.GetUserId()] {
-				return false, fmt.Errorf("duplicate user access entry")
+				return false, errors.New("duplicate user access entry")
 			}
 			users[e.GetUserId()] = true
 			found = found || e.GetAccess() == highest
 		}
 		for _, e := range a.GetQualifications() {
-			if e == nil || e.GetQualificationId() <= 0 || !valid(e.GetAccess()) || (e.HasRequiredAccess() && !valid(e.GetRequiredAccess())) {
-				return false, fmt.Errorf("invalid qualification access entry")
+			if e == nil || e.GetQualificationId() <= 0 || !valid(e.GetAccess()) ||
+				(e.HasRequiredAccess() && !valid(e.GetRequiredAccess())) {
+				return false, errors.New("invalid qualification access entry")
 			}
 			if qualifications[e.GetQualificationId()] {
-				return false, fmt.Errorf("duplicate qualification access entry")
+				return false, errors.New("duplicate qualification access entry")
 			}
 			qualifications[e.GetQualificationId()] = true
 			found = found || e.GetAccess() == highest
@@ -262,19 +285,19 @@ func NormalizeManagedAccess(current, required, fallback *resourcesaccess.Access,
 	}
 	if !hasHighest {
 		if fallback == nil {
-			return nil, fmt.Errorf("no highest-level access grant or fallback")
+			return nil, errors.New("no highest-level access grant or fallback")
 		}
 		// Merge a fallback without marking it required or duplicating a subject.
 		if len(fallback.GetJobs()) > 0 {
 			e := fallback.GetJobs()[0]
 			if e == nil || e.GetJob() == "" || e.GetMinimumGrade() < 0 || e.GetAccess() != highest {
-				return nil, fmt.Errorf("invalid highest-level fallback")
+				return nil, errors.New("invalid highest-level fallback")
 			}
 			out = EnsureJobAccessEntries(out, e)
 		} else if len(fallback.GetUsers()) > 0 {
 			e := fallback.GetUsers()[0]
 			if e == nil || e.GetUserId() <= 0 || e.GetAccess() != highest {
-				return nil, fmt.Errorf("invalid highest-level fallback")
+				return nil, errors.New("invalid highest-level fallback")
 			}
 			found := false
 			for _, existing := range out.Users {
@@ -288,7 +311,7 @@ func NormalizeManagedAccess(current, required, fallback *resourcesaccess.Access,
 				out.Users = append(out.Users, cloneUserAccessEntry(e))
 			}
 		} else {
-			return nil, fmt.Errorf("no highest-level access fallback")
+			return nil, errors.New("no highest-level access fallback")
 		}
 	}
 	if err := validateAccessLimit(out, maxEntries); err != nil {
@@ -300,7 +323,10 @@ func NormalizeManagedAccess(current, required, fallback *resourcesaccess.Access,
 // SanitizeJobAccessEntriesForDisplay preserves the original entries when grade
 // repair finds a deny/allow conflict, so a user can load and resolve it. Save
 // paths must use SanitizeJobAccessEntries and return the conflict instead.
-func SanitizeJobAccessEntriesForDisplay(js jobGetter, entries []*resourcesaccess.JobAccess) ([]*resourcesaccess.JobAccess, error) {
+func SanitizeJobAccessEntriesForDisplay(
+	js jobGetter,
+	entries []*resourcesaccess.JobAccess,
+) ([]*resourcesaccess.JobAccess, error) {
 	out, err := SanitizeJobAccessEntries(js, entries)
 	var conflict *JobAccessConflictError
 	if errors.As(err, &conflict) {
@@ -310,7 +336,10 @@ func SanitizeJobAccessEntriesForDisplay(js jobGetter, entries []*resourcesaccess
 }
 
 // SanitizeAccessJobsForDisplay is the access-object counterpart of the display helper.
-func SanitizeAccessJobsForDisplay(js jobGetter, in *resourcesaccess.Access) (*resourcesaccess.Access, error) {
+func SanitizeAccessJobsForDisplay(
+	js jobGetter,
+	in *resourcesaccess.Access,
+) (*resourcesaccess.Access, error) {
 	out := CloneAccess(in)
 	jobs, err := SanitizeJobAccessEntriesForDisplay(js, out.GetJobs())
 	if err != nil {
@@ -322,7 +351,10 @@ func SanitizeAccessJobsForDisplay(js jobGetter, in *resourcesaccess.Access) (*re
 
 // SanitizeAccessPairForDisplay preserves original grades on either kind of
 // repair conflict, including conflicts between current and required entries.
-func SanitizeAccessPairForDisplay(js jobGetter, current, required *resourcesaccess.Access) (*resourcesaccess.Access, *resourcesaccess.Access, error) {
+func SanitizeAccessPairForDisplay(
+	js jobGetter,
+	current, required *resourcesaccess.Access,
+) (*resourcesaccess.Access, *resourcesaccess.Access, error) {
 	cleanCurrent, currentOrigins, err := sanitizeAccessJobsWithOrigins(js, current)
 	var conflict *JobAccessConflictError
 	if errors.As(err, &conflict) {
@@ -338,7 +370,12 @@ func SanitizeAccessPairForDisplay(js jobGetter, current, required *resourcesacce
 	if err != nil {
 		return nil, nil, err
 	}
-	if err := checkRepairedOverlayConflicts(cleanCurrent, cleanRequired, currentOrigins, requiredOrigins); err != nil {
+	if err := checkRepairedOverlayConflicts(
+		cleanCurrent,
+		cleanRequired,
+		currentOrigins,
+		requiredOrigins,
+	); err != nil {
 		if errors.As(err, &conflict) {
 			return CloneAccess(current), CloneAccess(required), nil
 		}
@@ -349,12 +386,18 @@ func SanitizeAccessPairForDisplay(js jobGetter, current, required *resourcesacce
 
 type jobAccessOrigins map[string]map[string]bool
 
-func SanitizeJobAccessEntries(js jobGetter, entries []*resourcesaccess.JobAccess) ([]*resourcesaccess.JobAccess, error) {
+func SanitizeJobAccessEntries(
+	js jobGetter,
+	entries []*resourcesaccess.JobAccess,
+) ([]*resourcesaccess.JobAccess, error) {
 	out, _, err := sanitizeJobAccessEntriesWithOrigins(js, entries)
 	return out, err
 }
 
-func sanitizeJobAccessEntriesWithOrigins(js jobGetter, entries []*resourcesaccess.JobAccess) ([]*resourcesaccess.JobAccess, jobAccessOrigins, error) {
+func sanitizeJobAccessEntriesWithOrigins(
+	js jobGetter,
+	entries []*resourcesaccess.JobAccess,
+) ([]*resourcesaccess.JobAccess, jobAccessOrigins, error) {
 	sanitized := cloneJobAccessEntries(entries)
 	originalKeys := make(map[*resourcesaccess.JobAccess]string, len(sanitized))
 	for _, entry := range sanitized {
@@ -375,7 +418,10 @@ func sanitizeJobAccessEntriesWithOrigins(js jobGetter, entries []*resourcesacces
 	return out, origins, err
 }
 
-func sanitizeAccessJobsWithOrigins(js jobGetter, in *resourcesaccess.Access) (*resourcesaccess.Access, jobAccessOrigins, error) {
+func sanitizeAccessJobsWithOrigins(
+	js jobGetter,
+	in *resourcesaccess.Access,
+) (*resourcesaccess.Access, jobAccessOrigins, error) {
 	out := CloneAccess(in)
 	jobs, origins, err := sanitizeJobAccessEntriesWithOrigins(js, out.GetJobs())
 	if err != nil {
@@ -387,7 +433,10 @@ func sanitizeAccessJobsWithOrigins(js jobGetter, in *resourcesaccess.Access) (*r
 
 // A required overlay normally resolves entries at the same original grade. If
 // repair makes different grades collide, a deny/allow conflict needs review.
-func checkRepairedOverlayConflicts(current, required *resourcesaccess.Access, currentOrigins, requiredOrigins jobAccessOrigins) error {
+func checkRepairedOverlayConflicts(
+	current, required *resourcesaccess.Access,
+	currentOrigins, requiredOrigins jobAccessOrigins,
+) error {
 	const blockedAccess = int32(1)
 	byKey := make(map[string]*resourcesaccess.JobAccess, len(current.GetJobs()))
 	for _, e := range current.GetJobs() {
@@ -399,7 +448,8 @@ func checkRepairedOverlayConflicts(current, required *resourcesaccess.Access, cu
 		}
 		key := subjectJobAccessKey(e.GetJob(), e.GetMinimumGrade())
 		other := byKey[key]
-		if other == nil || (other.GetAccess() == blockedAccess) == (e.GetAccess() == blockedAccess) {
+		if other == nil ||
+			(other.GetAccess() == blockedAccess) == (e.GetAccess() == blockedAccess) {
 			continue
 		}
 		for currentKey := range currentOrigins[key] {
@@ -415,7 +465,10 @@ func checkRepairedOverlayConflicts(current, required *resourcesaccess.Access, cu
 
 // mergeRepairedJobAccess combines entries only when grade repair made distinct
 // subjects identical. Existing duplicates remain invalid to the caller.
-func mergeRepairedJobAccess(entries []*resourcesaccess.JobAccess, original map[*resourcesaccess.JobAccess]string) ([]*resourcesaccess.JobAccess, error) {
+func mergeRepairedJobAccess(
+	entries []*resourcesaccess.JobAccess,
+	original map[*resourcesaccess.JobAccess]string,
+) ([]*resourcesaccess.JobAccess, error) {
 	const blockedAccess = int32(1) // All supported ACL enums use 1 for BLOCKED.
 	out := make([]*resourcesaccess.JobAccess, 0, len(entries))
 	index := make(map[string]int, len(entries))
@@ -431,7 +484,10 @@ func mergeRepairedJobAccess(entries []*resourcesaccess.JobAccess, original map[*
 			seenOriginal[key][oldKey] = true
 			existing := out[i]
 			if (existing.GetAccess() == blockedAccess) != (entry.GetAccess() == blockedAccess) {
-				return nil, &JobAccessConflictError{Job: entry.GetJob(), Grade: entry.GetMinimumGrade()}
+				return nil, &JobAccessConflictError{
+					Job:   entry.GetJob(),
+					Grade: entry.GetMinimumGrade(),
+				}
 			}
 			floor, hasFloor := int32(0), false
 			for _, candidate := range []*resourcesaccess.JobAccess{existing, entry} {

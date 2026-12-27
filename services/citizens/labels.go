@@ -182,11 +182,15 @@ func (s *Server) CreateOrUpdateLabel(
 				},
 			},
 		}
-		normalizedAccess, err := access.NormalizeManagedAccessWithJobs(s.enricher, access.AccessSubjectsJobsOnly,
+		normalizedAccess, err := access.NormalizeManagedAccessWithJobs(
+			s.enricher,
+			access.AccessSubjectsJobsOnly,
 			label.GetAccess(),
 			nil,
 			fallbackAccess,
-			15, int32(citizenslabels.AccessLevel_ACCESS_LEVEL_REMOVE), labelSubjectAccessOptions.AllowedAccessLevels()...,
+			15,
+			int32(citizenslabels.AccessLevel_ACCESS_LEVEL_REMOVE),
+			labelSubjectAccessOptions.AllowedAccessLevels()...,
 		)
 		if err != nil {
 			return nil, errswrap.NewError(err, errorscitizens.ErrFailedQuery)

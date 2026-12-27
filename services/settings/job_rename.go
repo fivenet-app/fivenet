@@ -526,8 +526,12 @@ func rewriteRoleJobAttributes(ctx context.Context, tx *sql.Tx, source, target st
 	}
 	var attrs []roleAttribute
 	if err := tRoleAttrs.SELECT(
-		tRoleAttrs.RoleID.AS("role_attribute.role_id"), tRoleAttrs.AttrID.AS("role_attribute.attr_id"),
-		tAttrs.Type.AS("role_attribute.type"), tRoleAttrs.Value.AS("role_attribute.value"),
+		tRoleAttrs.RoleID.AS(
+			"role_attribute.role_id",
+		),
+		tRoleAttrs.AttrID.AS("role_attribute.attr_id"),
+		tAttrs.Type.AS("role_attribute.type"),
+		tRoleAttrs.Value.AS("role_attribute.value"),
 	).
 		FROM(tRoleAttrs.INNER_JOIN(tAttrs, tAttrs.ID.EQ(tRoleAttrs.AttrID))).
 		WHERE(tAttrs.Type.IN(mysql.String("JobList"), mysql.String("JobGradeList"))).

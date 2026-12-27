@@ -454,7 +454,15 @@ func (s *Server) applyJobEmailAccess(
 	if currentAccess == nil {
 		currentAccess = &maileraccess.Access{}
 	}
-	normalizedAccess, err := access.NormalizeManagedAccessWithJobs(s.enricher, access.AccessSubjectsAll, currentAccess, nil, fallbackAccess, 15, int32(maileraccess.AccessLevel_ACCESS_LEVEL_MANAGE), mailerSubjectAccessOptions.AllowedAccessLevels()...)
+	normalizedAccess, err := access.NormalizeManagedAccessWithJobs(
+		s.enricher,
+		access.AccessSubjectsAll,
+		currentAccess,
+		nil,
+		fallbackAccess,
+		15,
+		int32(maileraccess.AccessLevel_ACCESS_LEVEL_MANAGE),
+		mailerSubjectAccessOptions.AllowedAccessLevels()...)
 	if err != nil {
 		return errswrap.NewError(err, errorsmailer.ErrFailedQuery)
 	}

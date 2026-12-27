@@ -43,18 +43,29 @@ func (s *Server) ensureHighestJobGradeAccess(
 	if s.enricher != nil {
 		if jobData := s.enricher.GetJobByName(job); jobData != nil {
 			if highestGrade, ok := access.HighestJobGrade(jobData); ok {
-				fallback = &resourcesaccess.Access{Jobs: []*resourcesaccess.JobAccess{{
-					Job: job, MinimumGrade: highestGrade, Access: int32(groupsaccess.AccessLevel_ACCESS_LEVEL_MANAGE),
-				}}}
+				fallback = &resourcesaccess.Access{Jobs: []*resourcesaccess.JobAccess{
+					{
+						Job:          job,
+						MinimumGrade: highestGrade,
+						Access:       int32(groupsaccess.AccessLevel_ACCESS_LEVEL_MANAGE),
+					},
+				}}
 			}
 		}
 	}
-	return access.NormalizeManagedAccessWithJobs(s.enricher, access.AccessSubjectsJobsAndQualifications, in, nil, fallback, 15,
+	return access.NormalizeManagedAccessWithJobs(
+		s.enricher,
+		access.AccessSubjectsJobsAndQualifications,
+		in,
+		nil,
+		fallback,
+		15,
 		int32(groupsaccess.AccessLevel_ACCESS_LEVEL_MANAGE),
 		int32(groupsaccess.AccessLevel_ACCESS_LEVEL_BLOCKED),
 		int32(groupsaccess.AccessLevel_ACCESS_LEVEL_VIEW),
 		int32(groupsaccess.AccessLevel_ACCESS_LEVEL_EDIT),
-		int32(groupsaccess.AccessLevel_ACCESS_LEVEL_MANAGE))
+		int32(groupsaccess.AccessLevel_ACCESS_LEVEL_MANAGE),
+	)
 }
 
 func (s *Server) ListGroups(

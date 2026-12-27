@@ -249,10 +249,15 @@ func (s *Housekeeper) clearExpiredWanted(
 		ActiveAt  *time.Time `alias:"active_at"`
 		ExpiresAt *time.Time `alias:"expires_at"`
 	}{}
-	err = tState.SELECT(tState.ActiveAt.AS("active_at"), tState.ExpiresAt.AS("expires_at")).FROM(tState).WHERE(mysql.AND(
-		tState.Plate.EQ(mysql.String(plate)),
-		tState.PropertyKey.EQ(mysql.String("vehicle.wanted")),
-	)).LIMIT(1).FOR(mysql.UPDATE()).QueryContext(ctx, tx, &state)
+	err = tState.SELECT(tState.ActiveAt.AS("active_at"), tState.ExpiresAt.AS("expires_at")).
+		FROM(tState).
+		WHERE(mysql.AND(
+			tState.Plate.EQ(mysql.String(plate)),
+			tState.PropertyKey.EQ(mysql.String("vehicle.wanted")),
+		)).
+		LIMIT(1).
+		FOR(mysql.UPDATE()).
+		QueryContext(ctx, tx, &state)
 	if errors.Is(err, qrm.ErrNoRows) {
 		return false, tx.Commit()
 	}

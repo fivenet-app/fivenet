@@ -290,6 +290,8 @@ func TestValidateTemplateRequirementsAfterResolution(t *testing.T) {
 }
 
 func TestNormalizeTemplateJobAccessEmptyUsesFallback(t *testing.T) {
+	t.Parallel()
+
 	server := &Server{enricher: mstlystcdata.NewDummyUserAwareEnricher()}
 	user := &userinfo.UserInfo{Job: "police", JobGrade: 1}
 	for _, entries := range [][]*documentstemplates.TemplateJobAccess{nil, {}} {

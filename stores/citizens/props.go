@@ -112,7 +112,12 @@ func (s *Store) GetUserProps(
 	// Jet replaces the destination struct when a row is found. Scan separately
 	// so loading a mugshot cannot discard the citizen ID and scalar properties.
 	mugshotProps := &usersprops.UserProps{}
-	if err := fileStmt.QueryContext(ctx, tx, mugshotProps); err != nil && !errors.Is(err, qrm.ErrNoRows) {
+	if err := fileStmt.QueryContext(
+		ctx,
+		tx,
+		mugshotProps,
+	); err != nil &&
+		!errors.Is(err, qrm.ErrNoRows) {
 		return nil, err
 	}
 	dest.MugshotFileId = mugshotProps.MugshotFileId

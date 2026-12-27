@@ -213,7 +213,15 @@ func (s *Server) CreateCalendar(
 			Access:       int32(calendaraccess.AccessLevel_ACCESS_LEVEL_MANAGE),
 		}},
 	}
-	normalizedAccess, err := access.NormalizeManagedAccessWithJobs(s.enricher, access.AccessSubjectsJobsAndUsers, calendarAccess, nil, fallbackAccess, 15, int32(calendaraccess.AccessLevel_ACCESS_LEVEL_MANAGE), CalendarSubjectAccessOptions.AllowedAccessLevels()...)
+	normalizedAccess, err := access.NormalizeManagedAccessWithJobs(
+		s.enricher,
+		access.AccessSubjectsJobsAndUsers,
+		calendarAccess,
+		nil,
+		fallbackAccess,
+		15,
+		int32(calendaraccess.AccessLevel_ACCESS_LEVEL_MANAGE),
+		CalendarSubjectAccessOptions.AllowedAccessLevels()...)
 	if err != nil {
 		return nil, errswrap.NewError(err, errorscalendar.ErrFailedQuery)
 	}
@@ -354,7 +362,15 @@ func (s *Server) UpdateCalendar(
 				Access:       int32(calendaraccess.AccessLevel_ACCESS_LEVEL_MANAGE),
 			}},
 		}
-		normalizedAccess, err := access.NormalizeManagedAccessWithJobs(s.enricher, access.AccessSubjectsJobsAndUsers, calendarAccess, nil, fallbackAccess, 15, int32(calendaraccess.AccessLevel_ACCESS_LEVEL_MANAGE), CalendarSubjectAccessOptions.AllowedAccessLevels()...)
+		normalizedAccess, err := access.NormalizeManagedAccessWithJobs(
+			s.enricher,
+			access.AccessSubjectsJobsAndUsers,
+			calendarAccess,
+			nil,
+			fallbackAccess,
+			15,
+			int32(calendaraccess.AccessLevel_ACCESS_LEVEL_MANAGE),
+			CalendarSubjectAccessOptions.AllowedAccessLevels()...)
 		if err != nil {
 			return nil, errswrap.NewError(err, errorscalendar.ErrFailedQuery)
 		}

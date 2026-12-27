@@ -50,8 +50,13 @@ func (actionableTestError) PublicGRPCStatus() *status.Status {
 }
 
 func TestNewErrorPreservesActionableValidationStatus(t *testing.T) {
+	t.Parallel()
+
 	err := NewError(actionableTestError{}, status.Error(codes.Internal, "query failed"))
-	if got := status.Convert(err); got.Code() != codes.InvalidArgument || got.Message() != "specific conflict" {
+	if got := status.Convert(
+		err,
+	); got.Code() != codes.InvalidArgument ||
+		got.Message() != "specific conflict" {
 		t.Fatalf("got status %v", got)
 	}
 }

@@ -10,6 +10,8 @@ import (
 )
 
 func TestMergeRolesMapsSourceAndTargetIDs(t *testing.T) {
+	t.Parallel()
+
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = db.Close() })
@@ -31,6 +33,8 @@ func TestMergeRolesMapsSourceAndTargetIDs(t *testing.T) {
 }
 
 func TestMergeACLSubjectsMapsSourceIDs(t *testing.T) {
+	t.Parallel()
+
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = db.Close() })
@@ -52,6 +56,8 @@ func TestMergeACLSubjectsMapsSourceIDs(t *testing.T) {
 }
 
 func TestRewriteRoleJobAttributesMapsColumns(t *testing.T) {
+	t.Parallel()
+
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = db.Close() })
@@ -59,7 +65,8 @@ func TestRewriteRoleJobAttributesMapsColumns(t *testing.T) {
 	mock.ExpectQuery(`SELECT .*role_id AS "role_attribute\.role_id".*attr_id AS "role_attribute\.attr_id".*type AS "role_attribute\.type".*value AS "role_attribute\.value"`).
 		WillReturnRows(sqlmock.NewRows([]string{"role_attribute.role_id", "role_attribute.attr_id", "role_attribute.type", "role_attribute.value"}).
 			AddRow(15, 22, "JobList", `{"jobList":{"strings":["source"]}}`))
-	mock.ExpectExec(`UPDATE fivenet_rbac_roles_attrs`).WithArgs(sqlmock.AnyArg(), int64(15), int64(22)).
+	mock.ExpectExec(`UPDATE fivenet_rbac_roles_attrs`).
+		WithArgs(sqlmock.AnyArg(), int64(15), int64(22)).
 		WillReturnResult(sqlmock.NewResult(0, 1))
 	mock.ExpectRollback()
 	tx, err := db.Begin()

@@ -14,7 +14,11 @@ type JobAccessConflictError struct {
 }
 
 func (e *JobAccessConflictError) Error() string {
-	return fmt.Sprintf("job %q grade %d has both blocked and allowed access after grade cleanup; remove or change one entry", e.Job, e.Grade)
+	return fmt.Sprintf(
+		"job %q grade %d has both blocked and allowed access after grade cleanup; remove or change one entry",
+		e.Job,
+		e.Grade,
+	)
 }
 
 // PublicGRPCStatus exposes this actionable validation error to API clients.

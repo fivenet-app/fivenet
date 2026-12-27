@@ -10,6 +10,8 @@ import (
 )
 
 func TestLawSortOrderQueryMapping(t *testing.T) {
+	t.Parallel()
+
 	for _, tc := range []struct {
 		name string
 		run  func(context.Context, *Store) (int32, error)
@@ -22,6 +24,8 @@ func TestLawSortOrderQueryMapping(t *testing.T) {
 		}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
 			db, mock, err := sqlmock.New()
 			require.NoError(t, err)
 			t.Cleanup(func() { _ = db.Close() })

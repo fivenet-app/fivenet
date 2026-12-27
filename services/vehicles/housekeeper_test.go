@@ -39,7 +39,11 @@ func expectClearVehicleWanted(mock sqlmock.Sqlmock, plate string) {
 	expectClearVehicleWantedWithState(mock, plate, time.Now().Add(-7*24*time.Hour), nil)
 }
 
-func expectClearVehicleWantedWithState(mock sqlmock.Sqlmock, plate string, activeAt, expiresAt any) {
+func expectClearVehicleWantedWithState(
+	mock sqlmock.Sqlmock,
+	plate string,
+	activeAt, expiresAt any,
+) {
 	mock.ExpectBegin()
 	mock.ExpectQuery(`(?s)SELECT .*FROM fivenet_vehicle_property_values.*WHERE .*plate = \?.*property_key = \?.*FOR UPDATE`).
 		WithArgs(plate, "vehicle.wanted", sqlmock.AnyArg()).
@@ -69,7 +73,11 @@ func TestHousekeeperClearExpiredWanted_UsesExpiryColumn(t *testing.T) {
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = db.Close() })
 
-	s := &Housekeeper{logger: zap.NewNop(), db: db, store: vehiclesstore.New(db, &config.CustomDB{}, nil)}
+	s := &Housekeeper{
+		logger: zap.NewNop(),
+		db:     db,
+		store:  vehiclesstore.New(db, &config.CustomDB{}, nil),
+	}
 	expectClearVehicleWantedWithState(mock, "ABC DEF1", nil, time.Now().Add(-time.Hour))
 
 	cleared, err := s.clearExpiredWanted(t.Context(), "ABC DEF1", 24*time.Hour)

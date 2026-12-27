@@ -337,8 +337,16 @@ func TestCreateGroupWithoutAccessStillWorks(t *testing.T) {
 	require.Equal(t, int64(42), resp.GetGroup().GetId())
 	require.Equal(t, 1, accessStub.replaceCallCount)
 	require.Equal(t, int64(42), accessStub.replacedTargetID)
-	require.Equal(t, int32(groupsaccess.AccessLevel_ACCESS_LEVEL_BLOCKED), accessStub.replacedOptions.BlockedAccess)
-	require.Contains(t, accessStub.replacedOptions.DeniedAccessLevels, int32(groupsaccess.AccessLevel_ACCESS_LEVEL_MANAGE))
+	require.Equal(
+		t,
+		int32(groupsaccess.AccessLevel_ACCESS_LEVEL_BLOCKED),
+		accessStub.replacedOptions.BlockedAccess,
+	)
+	require.Contains(
+		t,
+		accessStub.replacedOptions.DeniedAccessLevels,
+		int32(groupsaccess.AccessLevel_ACCESS_LEVEL_MANAGE),
+	)
 	require.Len(t, accessStub.replacedAccess.GetJobs(), 1)
 	require.Equal(t, "police", accessStub.replacedAccess.GetJobs()[0].GetJob())
 	require.Equal(t, int32(3), accessStub.replacedAccess.GetJobs()[0].GetMinimumGrade())
@@ -816,14 +824,24 @@ func TestEnsureHighestJobGradeAccessKeepsExistingHighestEntry(t *testing.T) {
 }
 
 func TestEnsureHighestJobGradeAccessSubjectTypes(t *testing.T) {
+	t.Parallel()
+
 	srv := &Server{enricher: mstlystcdata.NewDummyUserAwareEnricher()}
-	qualification := &resourcesaccess.Access{Qualifications: []*resourcesaccess.QualificationAccess{{QualificationId: 9, Access: int32(groupsaccess.AccessLevel_ACCESS_LEVEL_MANAGE)}}}
+	qualification := &resourcesaccess.Access{
+		Qualifications: []*resourcesaccess.QualificationAccess{
+			{QualificationId: 9, Access: int32(groupsaccess.AccessLevel_ACCESS_LEVEL_MANAGE)},
+		},
+	}
 	out, err := srv.ensureHighestJobGradeAccess("police", qualification)
 	require.NoError(t, err)
 	require.Empty(t, out.GetJobs())
 	require.Len(t, out.GetQualifications(), 1)
 
-	user := &resourcesaccess.Access{Users: []*resourcesaccess.UserAccess{{UserId: 7, Access: int32(groupsaccess.AccessLevel_ACCESS_LEVEL_MANAGE)}}}
+	user := &resourcesaccess.Access{
+		Users: []*resourcesaccess.UserAccess{
+			{UserId: 7, Access: int32(groupsaccess.AccessLevel_ACCESS_LEVEL_MANAGE)},
+		},
+	}
 	out, err = srv.ensureHighestJobGradeAccess("police", user)
 	require.NoError(t, err)
 	require.Empty(t, out.GetUsers())

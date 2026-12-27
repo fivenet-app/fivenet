@@ -447,6 +447,7 @@ func buildCustomReminderEmbed(
 		Icon: discordembeds.EmbedFooterFiveNet.Icon,
 	}
 	if jps != nil {
+		//nolint:gosec // URL joining with db path is safe here
 		iconURL, err := url.JoinPath(publicURL, filestore.Path, jps.GetLogoFile().GetFilePath())
 		if err == nil {
 			footer.Icon = iconURL

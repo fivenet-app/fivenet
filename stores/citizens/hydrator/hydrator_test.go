@@ -18,6 +18,8 @@ import (
 )
 
 func TestLoadUserPropsMapsMugshot(t *testing.T) {
+	t.Parallel()
+
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = db.Close() })
@@ -27,7 +29,12 @@ func TestLoadUserPropsMapsMugshot(t *testing.T) {
 		WillReturnRows(sqlmock.NewRows([]string{"user_props.user_id", "user_props.mugshot_file_id", "mugshot.id", "mugshot.file_path"}).
 			AddRow(int32(42), int64(100), int64(100), "/mugshot.jpg"))
 
-	props, err := (&Hydrator{}).loadUserProps(t.Context(), db, []int32{42}, resolvedFields{mugshot: true})
+	props, err := (&Hydrator{}).loadUserProps(
+		t.Context(),
+		db,
+		[]int32{42},
+		resolvedFields{mugshot: true},
+	)
 	require.NoError(t, err)
 	require.Contains(t, props, int32(42))
 	require.Equal(t, int64(100), props[42].GetMugshotFileId())
@@ -38,6 +45,8 @@ func TestLoadUserPropsMapsMugshot(t *testing.T) {
 }
 
 func TestLoadLicensesMapsColumns(t *testing.T) {
+	t.Parallel()
+
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = db.Close() })

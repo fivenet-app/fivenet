@@ -3,6 +3,7 @@ package errswrap
 
 import (
 	"errors"
+
 	"github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/common"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"

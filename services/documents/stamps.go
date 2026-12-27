@@ -152,7 +152,15 @@ func (s *Server) UpsertStamp(
 			}},
 		}
 
-		normalizedAccess, err = access.NormalizeManagedAccessWithJobs(s.enricher, access.AccessSubjectsJobsOnly, st.GetAccess(), nil, fallbackAccess, 15, int32(documentsstamps.AccessLevel_ACCESS_LEVEL_MANAGE), stampSubjectAccessOptions.AllowedAccessLevels()...)
+		normalizedAccess, err = access.NormalizeManagedAccessWithJobs(
+			s.enricher,
+			access.AccessSubjectsJobsOnly,
+			st.GetAccess(),
+			nil,
+			fallbackAccess,
+			15,
+			int32(documentsstamps.AccessLevel_ACCESS_LEVEL_MANAGE),
+			stampSubjectAccessOptions.AllowedAccessLevels()...)
 		if err != nil {
 			return nil, errswrap.NewError(err, errorsdocuments.ErrFailedQuery)
 		}

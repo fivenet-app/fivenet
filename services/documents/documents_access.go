@@ -143,13 +143,30 @@ func (s *Server) normalizeDocumentAccess(
 
 	var normalizedAccess *resourcesaccess.Access
 	if fallback == nil {
-		sanitizedDocAccess, sanitizedRequiredAccess, sanitizeErr := access.SanitizeAccessPairForDisplay(s.jobs, docAccess, requiredAccess)
+		sanitizedDocAccess, sanitizedRequiredAccess, sanitizeErr := access.SanitizeAccessPairForDisplay(
+			s.jobs,
+			docAccess,
+			requiredAccess,
+		)
 		if sanitizeErr != nil {
 			return nil, errswrap.NewError(sanitizeErr, errorsdocuments.ErrFailedQuery)
 		}
-		normalizedAccess, err = access.NormalizeAccess(sanitizedDocAccess, sanitizedRequiredAccess, nil, documentAccessEntryLimit)
+		normalizedAccess, err = access.NormalizeAccess(
+			sanitizedDocAccess,
+			sanitizedRequiredAccess,
+			nil,
+			documentAccessEntryLimit,
+		)
 	} else {
-		normalizedAccess, err = access.NormalizeManagedAccessWithJobs(s.enricher, access.AccessSubjectsJobsAndUsers, docAccess, requiredAccess, fallback, documentAccessEntryLimit, int32(documentsaccess.AccessLevel_ACCESS_LEVEL_EDIT), templateSubjectAccessOptions.AllowedAccessLevels()...)
+		normalizedAccess, err = access.NormalizeManagedAccessWithJobs(
+			s.enricher,
+			access.AccessSubjectsJobsAndUsers,
+			docAccess,
+			requiredAccess,
+			fallback,
+			documentAccessEntryLimit,
+			int32(documentsaccess.AccessLevel_ACCESS_LEVEL_EDIT),
+			templateSubjectAccessOptions.AllowedAccessLevels()...)
 	}
 	if err != nil {
 		if _, ok := errors.AsType[*access.AccessEntryLimitError](err); ok {

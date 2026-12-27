@@ -266,7 +266,9 @@ func (s *Server) normalizeTemplateJobAccess(
 		highestGrade = grade
 	}
 
-	return access.NormalizeManagedAccessWithJobs(s.enricher, access.AccessSubjectsJobsOnly,
+	return access.NormalizeManagedAccessWithJobs(
+		s.enricher,
+		access.AccessSubjectsJobsOnly,
 		templateJobAccess(jobs),
 		nil,
 		&resourcesaccess.Access{
@@ -276,7 +278,9 @@ func (s *Server) normalizeTemplateJobAccess(
 				Access:       int32(documentsaccess.AccessLevel_ACCESS_LEVEL_EDIT),
 			}},
 		},
-		15, int32(documentsaccess.AccessLevel_ACCESS_LEVEL_EDIT), templateSubjectAccessOptions.AllowedAccessLevels()...,
+		15,
+		int32(documentsaccess.AccessLevel_ACCESS_LEVEL_EDIT),
+		templateSubjectAccessOptions.AllowedAccessLevels()...,
 	)
 }
 
@@ -677,7 +681,10 @@ func (s *Server) CreateTemplate(
 	userInfo := auth.MustGetUserInfoFromContext(ctx)
 
 	if req.GetTemplate().GetContentAccess() != nil {
-		req.Template.ContentAccess = access.RemoveUnsupportedAccessSubjects(req.GetTemplate().GetContentAccess(), access.AccessSubjectsJobsAndUsers)
+		req.Template.ContentAccess = access.RemoveUnsupportedAccessSubjects(
+			req.GetTemplate().GetContentAccess(),
+			access.AccessSubjectsJobsAndUsers,
+		)
 	}
 
 	if err := s.sanitizeTemplateAccess(req.GetTemplate(), true, true); err != nil {
@@ -784,10 +791,17 @@ func (s *Server) UpdateTemplate(
 	}
 
 	if req.GetTemplate().GetContentAccess() != nil {
-		req.Template.ContentAccess = access.RemoveUnsupportedAccessSubjects(req.GetTemplate().GetContentAccess(), access.AccessSubjectsJobsAndUsers)
+		req.Template.ContentAccess = access.RemoveUnsupportedAccessSubjects(
+			req.GetTemplate().GetContentAccess(),
+			access.AccessSubjectsJobsAndUsers,
+		)
 	}
 
-	if err := s.sanitizeTemplateAccess(req.GetTemplate(), true, req.GetTemplate().GetContentAccess() != nil); err != nil {
+	if err := s.sanitizeTemplateAccess(
+		req.GetTemplate(),
+		true,
+		req.GetTemplate().GetContentAccess() != nil,
+	); err != nil {
 		return nil, errswrap.NewError(err, errorsdocuments.ErrFailedQuery)
 	}
 

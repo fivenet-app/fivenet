@@ -214,6 +214,8 @@ func TestHousekeeperClearExpiredWanted_SkipsRenewedCandidate(t *testing.T) {
 }
 
 func TestExpireLabelHandlingMapsUserAndLabelIDs(t *testing.T) {
+	t.Parallel()
+
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = db.Close() })

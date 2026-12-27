@@ -347,6 +347,7 @@ func (h *Handler[P]) uploadFile(
 		}
 	}
 
+	//nolint:gosec // Both parts of the URL are controlled and safe for joining here
 	full, err := url.JoinPath(FilestoreURLPrefix, urlKey)
 	if err != nil {
 		return nil, 0, err
@@ -478,6 +479,7 @@ func (h *Handler[P]) ReplaceFile(
 		}
 	}
 
+	//nolint:gosec // Both parts of the URL are controlled and safe for joining here
 	full, err := url.JoinPath(FilestoreURLPrefix, key)
 	if err != nil {
 		return nil, err

@@ -10,6 +10,8 @@ import (
 )
 
 func TestNormalizeQualificationAccessRemovesUnsupportedSubjects(t *testing.T) {
+	t.Parallel()
+
 	s := &Server{enricher: mstlystcdata.NewDummyUserAwareEnricher()}
 	user := &userinfo.UserInfo{Job: "police", JobGrade: 1}
 	for _, in := range []*resourcesaccess.Access{

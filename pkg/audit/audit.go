@@ -187,7 +187,10 @@ func (a *AuditStorer) logStoreFailure(in *audit.AuditEntry, err error) {
 			fields = append(fields, zap.NamedError("meta_marshal_error", marshalErr))
 		} else if serialized, ok := encoded.(string); ok {
 			// Serialization may vary slightly between calls, so this is an estimate.
-			fields = append(fields, zap.Int("meta_json_chars_approx", utf8.RuneCountInString(serialized)))
+			fields = append(
+				fields,
+				zap.Int("meta_json_chars_approx", utf8.RuneCountInString(serialized)),
+			)
 		}
 	}
 	a.logger.Error("failed to store audit log", fields...)
