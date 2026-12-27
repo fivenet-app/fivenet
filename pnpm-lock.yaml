@@ -218,8 +218,8 @@ importers:
   .:
     dependencies:
       '@fontsource/public-sans':
-        specifier: 5.3.1
-        version: 5.3.1
+        specifier: 6.0.0
+        version: 6.0.0
       '@galexrt/nuxt-update':
         specifier: 2.3.0
         version: 2.3.0(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.0)(mlly@1.8.2)(oxc-parser@0.154.0)(rolldown@1.6.0)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.71.1)(vite@8.4.6))
@@ -1658,8 +1658,8 @@ packages:
     peerDependencies:
       vue: 3.5.48
 
-  '@fontsource/public-sans@5.3.1':
-    resolution: {integrity: sha512-6aLgm0nsA6Te51Ej7WEa0GSKavf2o60g6pL+xCgywbbIu8uGCkCfC2VKeekFcBJQ8EWl2KGYdciQmYzKAHiJ7Q==}
+  '@fontsource/public-sans@6.0.0':
+    resolution: {integrity: sha512-NR9/90uH8b2qFjYUXjWnGdywZpRsWIT0smYRJjqsDSOhdpgpLzXuv/91Lvw1UXnB1eHrzRtsPEOvjqsP3sRb1A==}
 
   '@galexrt/nuxt-update@2.3.0':
     resolution: {integrity: sha512-q0rrYKeCey0i6fgnSeeqMQnLfP1VAoyOjZXPQ1ptOlTJn6SaJOabTRpR8/aNGGDc3zHoM7gRZhUc7cYvDwhXUg==}
@@ -10738,7 +10738,7 @@ snapshots:
       '@floating-ui/utils': 0.2.12
       vue: 3.5.48(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.2)
 
-  '@fontsource/public-sans@5.3.1': {}
+  '@fontsource/public-sans@6.0.0': {}
 
   '@galexrt/nuxt-update@2.3.0(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.0)(mlly@1.8.2)(oxc-parser@0.154.0)(rolldown@1.6.0)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.71.1)(vite@8.4.6))':
     dependencies:

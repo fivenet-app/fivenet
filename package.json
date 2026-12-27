@@ -24,7 +24,7 @@
         "test-watch": "vitest"
     },
     "dependencies": {
-        "@fontsource/public-sans": "5.3.1",
+        "@fontsource/public-sans": "6.0.0",
         "@galexrt/nuxt-update": "2.3.0",
         "@iconify-json/flagpack": "1.2.10",
         "@iconify-json/mdi": "1.2.3",
