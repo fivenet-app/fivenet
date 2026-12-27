@@ -486,7 +486,8 @@ func (s *Store) validateSyncManagedProperties(
 
 func wantedStateReason(mutations []*properties.PropertyMutation) *string {
 	for _, mutation := range mutations {
-		if mutation.GetKey() == "vehicle.wanted" && mutation.Reason != nil {
+		if mutation.GetKey() == propertyregistry.VehiclePropertyKeyWanted &&
+			mutation.Reason != nil {
 			return mutation.Reason
 		}
 	}
@@ -495,7 +496,8 @@ func wantedStateReason(mutations []*properties.PropertyMutation) *string {
 
 func wantedStateClearReason(mutations []*properties.PropertyMutation) bool {
 	for _, mutation := range mutations {
-		if mutation.GetKey() == "vehicle.wanted" && mutation.GetClearReason() {
+		if mutation.GetKey() == propertyregistry.VehiclePropertyKeyWanted &&
+			mutation.GetClearReason() {
 			return true
 		}
 	}

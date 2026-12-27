@@ -182,7 +182,7 @@ func userActivityPropertyKey(activityType usersactivity.UserActivityType) string
 	case usersactivity.UserActivityType_USER_ACTIVITY_TYPE_LICENSES:
 		return "user.licenses"
 	case usersactivity.UserActivityType_USER_ACTIVITY_TYPE_WANTED:
-		return "user.wanted"
+		return propertyregistry.UserPropertyKeyWanted
 	case usersactivity.UserActivityType_USER_ACTIVITY_TYPE_TRAFFIC_INFRACTION_POINTS:
 		return "user.traffic_infraction_points"
 	case usersactivity.UserActivityType_USER_ACTIVITY_TYPE_MUGSHOT:

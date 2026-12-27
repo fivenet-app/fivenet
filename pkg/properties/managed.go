@@ -19,17 +19,17 @@ type ManagedProperty struct {
 
 var managedProperties = map[propertypb.PropertyScope]map[string]ManagedProperty{
 	propertypb.PropertyScope_PROPERTY_SCOPE_USER: {
-		"user.wanted": {
+		UserPropertyKeyWanted: {
 			Scope:       propertypb.PropertyScope_PROPERTY_SCOPE_USER,
-			Key:         "user.wanted",
+			Key:         UserPropertyKeyWanted,
 			HandlerName: "wanted",
 			Apply:       ApplyWantedMutation,
 		},
 	},
 	propertypb.PropertyScope_PROPERTY_SCOPE_VEHICLE: {
-		"vehicle.wanted": {
+		VehiclePropertyKeyWanted: {
 			Scope:       propertypb.PropertyScope_PROPERTY_SCOPE_VEHICLE,
-			Key:         "vehicle.wanted",
+			Key:         VehiclePropertyKeyWanted,
 			HandlerName: "wanted",
 			Apply:       ApplyWantedMutation,
 		},

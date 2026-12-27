@@ -145,7 +145,7 @@ func effectiveVehicleActivityTypes(
 	allowed := make([]vehiclesactivity.VehicleActivityType, 0, len(activityTypes))
 	for _, activityType := range activityTypes {
 		if activityType == vehiclesactivity.VehicleActivityType_VEHICLE_ACTIVITY_TYPE_WANTED &&
-			!slices.Contains(visiblePropertyKeys, "vehicle.wanted") {
+			!slices.Contains(visiblePropertyKeys, propertyregistry.VehiclePropertyKeyWanted) {
 			continue
 		}
 		if activityType == vehiclesactivity.VehicleActivityType_VEHICLE_ACTIVITY_TYPE_FILE &&
@@ -175,7 +175,7 @@ func vehicleActivityTypesForPropertyKeys(
 		var propertyKey string
 		switch activityType {
 		case vehiclesactivity.VehicleActivityType_VEHICLE_ACTIVITY_TYPE_WANTED:
-			propertyKey = "vehicle.wanted"
+			propertyKey = propertyregistry.VehiclePropertyKeyWanted
 		case vehiclesactivity.VehicleActivityType_VEHICLE_ACTIVITY_TYPE_FILE:
 			propertyKey = vehicleFilesPropertyKey
 		default:

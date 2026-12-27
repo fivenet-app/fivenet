@@ -167,9 +167,14 @@ func TestHandleDispatchAssignmentExpirationDoesNotTreatMissingDependencyAsMissin
 	t.Cleanup(func() { _ = db.Close() })
 	mock.ExpectQuery("SELECT .*dispatch_id AS.*unit_id AS.*job AS.*FROM.*expires_at.*LIMIT").
 		WillReturnRows(sqlmock.NewRows([]string{"dispatch_id", "unit_id", "job"}).AddRow(42, 7, "ambulance"))
-	writer := &assignmentExpirationWriterStub{updateErr: errors.Join(dispatches.ErrProjectionRecoveryFailed, jetstream.ErrKeyNotFound)}
+	writer := &assignmentExpirationWriterStub{
+		updateErr: errors.Join(dispatches.ErrProjectionRecoveryFailed, jetstream.ErrKeyNotFound),
+	}
 	h := &Housekeeper{db: db, logger: zap.NewNop(), assignmentExpirationWriter: writer}
-	_, _, _, _, _, _, _, err = h.auditExpiredDispatchAssignments(t.Context(), &assignmentExpirationCursor{})
+	_, _, _, _, _, _, _, err = h.auditExpiredDispatchAssignments(
+		t.Context(),
+		&assignmentExpirationCursor{},
+	)
 	require.ErrorIs(t, err, jetstream.ErrKeyNotFound)
 	require.ErrorIs(t, err, dispatches.ErrProjectionRecoveryFailed)
 	require.Zero(t, writer.deleteCalls)
@@ -180,7 +185,12 @@ type rotatingExpirationWriter struct {
 	calls [][]int64
 }
 
-func (s *rotatingExpirationWriter) UpdateExpiredAssignments(_ context.Context, _ *string, _ int64, unitIDs []int64) (int, error) {
+func (s *rotatingExpirationWriter) UpdateExpiredAssignments(
+	_ context.Context,
+	_ *string,
+	_ int64,
+	unitIDs []int64,
+) (int, error) {
 	s.calls = append(s.calls, append([]int64(nil), unitIDs...))
 	if len(s.calls) == 1 {
 		return 0, errors.New("temporary recovery failure")
@@ -188,7 +198,11 @@ func (s *rotatingExpirationWriter) UpdateExpiredAssignments(_ context.Context, _
 	return len(unitIDs), nil
 }
 
-func (s *rotatingExpirationWriter) DeleteExpiredAssignments(context.Context, int64, []int64) (int64, error) {
+func (s *rotatingExpirationWriter) DeleteExpiredAssignments(
+	context.Context,
+	int64,
+	[]int64,
+) (int64, error) {
 	return 0, nil
 }
 
@@ -201,24 +215,48 @@ func TestExpirationAuditPersistsCursorOnFailureAndWraps(t *testing.T) {
 	for unitID := int64(1); unitID <= 101; unitID++ {
 		first.AddRow(1, unitID, "ambulance")
 	}
-	mock.ExpectQuery(`(?s)SELECT .*FROM.*expires_at.*ORDER BY.*dispatch_id.*unit_id.*LIMIT`).WillReturnRows(first)
+	mock.ExpectQuery(`(?s)SELECT .*FROM.*expires_at.*ORDER BY.*dispatch_id.*unit_id.*LIMIT`).
+		WillReturnRows(first)
 	mock.ExpectQuery(`(?s)SELECT .*FROM.*expires_at.*dispatch_id.*>.*dispatch_id.*=.*unit_id.*>.*ORDER BY.*LIMIT`).
-		WithArgs(int64(1), int64(1), int64(100), int64(101)).WillReturnError(errors.New("database unavailable"))
+		WithArgs(int64(1), int64(1), int64(100), int64(101)).
+		WillReturnError(errors.New("database unavailable"))
 	mock.ExpectQuery(`(?s)SELECT .*FROM.*expires_at.*dispatch_id.*>.*dispatch_id.*=.*unit_id.*>.*ORDER BY.*LIMIT`).
 		WithArgs(int64(1), int64(1), int64(100), int64(101)).
 		WillReturnRows(sqlmock.NewRows([]string{"dispatch_id", "unit_id", "job"}).AddRow(1, 101, "ambulance"))
 	mock.ExpectQuery(`(?s)SELECT .*FROM.*expires_at.*ORDER BY.*LIMIT`).
 		WillReturnRows(sqlmock.NewRows([]string{"dispatch_id", "unit_id", "job"}).AddRow(1, 1, "ambulance"))
 	writer := &rotatingExpirationWriter{}
-	h := &Housekeeper{db: db, logger: zap.NewNop(), metrics: centrummetrics.Get(), tracer: noop.NewTracerProvider().Tracer("test"), assignmentExpirationWriter: writer}
+	h := &Housekeeper{
+		db:                         db,
+		logger:                     zap.NewNop(),
+		metrics:                    centrummetrics.Get(),
+		tracer:                     noop.NewTracerProvider().Tracer("test"),
+		assignmentExpirationWriter: writer,
+	}
 	data := &cron.CronjobData{}
-	require.ErrorContains(t, h.runAuditExpiredDispatchAssignments(t.Context(), data), "temporary recovery failure")
+	require.ErrorContains(
+		t,
+		h.runAuditExpiredDispatchAssignments(t.Context(), data),
+		"temporary recovery failure",
+	)
 	saved := &cron.GenericCronData{}
 	require.NoError(t, data.Unmarshal(saved))
-	require.Equal(t, assignmentExpirationCursor{dispatchID: 1, unitID: 100}, readAssignmentExpirationCursor(saved))
-	require.ErrorContains(t, h.runAuditExpiredDispatchAssignments(t.Context(), data), "database unavailable")
+	require.Equal(
+		t,
+		assignmentExpirationCursor{dispatchID: 1, unitID: 100},
+		readAssignmentExpirationCursor(saved),
+	)
+	require.ErrorContains(
+		t,
+		h.runAuditExpiredDispatchAssignments(t.Context(), data),
+		"database unavailable",
+	)
 	require.NoError(t, data.Unmarshal(saved))
-	require.Equal(t, assignmentExpirationCursor{dispatchID: 1, unitID: 100}, readAssignmentExpirationCursor(saved))
+	require.Equal(
+		t,
+		assignmentExpirationCursor{dispatchID: 1, unitID: 100},
+		readAssignmentExpirationCursor(saved),
+	)
 	require.NoError(t, h.runAuditExpiredDispatchAssignments(t.Context(), data))
 	require.NoError(t, data.Unmarshal(saved))
 	require.Equal(t, assignmentExpirationCursor{}, readAssignmentExpirationCursor(saved))
@@ -234,12 +272,21 @@ type cancellingExpirationWriter struct {
 	cancel context.CancelFunc
 }
 
-func (s cancellingExpirationWriter) UpdateExpiredAssignments(context.Context, *string, int64, []int64) (int, error) {
+func (s cancellingExpirationWriter) UpdateExpiredAssignments(
+	context.Context,
+	*string,
+	int64,
+	[]int64,
+) (int, error) {
 	s.cancel()
 	return 0, nil
 }
 
-func (s cancellingExpirationWriter) DeleteExpiredAssignments(context.Context, int64, []int64) (int64, error) {
+func (s cancellingExpirationWriter) DeleteExpiredAssignments(
+	context.Context,
+	int64,
+	[]int64,
+) (int64, error) {
 	return 0, nil
 }
 
@@ -255,7 +302,10 @@ func TestExpirationAuditAdvancesOnlyPastAttemptedRowsWhenCancelled(t *testing.T)
 	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
 	cursor := assignmentExpirationCursor{dispatchID: 5, unitID: 10}
-	h := &Housekeeper{db: db, assignmentExpirationWriter: cancellingExpirationWriter{cancel: cancel}}
+	h := &Housekeeper{
+		db:                         db,
+		assignmentExpirationWriter: cancellingExpirationWriter{cancel: cancel},
+	}
 	_, _, _, _, _, _, backlog, err := h.auditExpiredDispatchAssignments(ctx, &cursor)
 	require.ErrorIs(t, err, context.Canceled)
 	require.True(t, backlog)

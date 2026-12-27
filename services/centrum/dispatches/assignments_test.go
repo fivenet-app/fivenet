@@ -199,7 +199,12 @@ func TestExpiredAssignmentRecoveryDependencyFailureIsNotArchived(t *testing.T) {
 		WithArgs(int32(4), int32(5), int32(6), int32(7), int32(13), int32(12), int32(11), int32(14), int64(42), int64(1)).
 		WillReturnError(jetstream.ErrKeyNotFound)
 	mock.ExpectRollback()
-	_, err = (&DispatchDB{db: db, logger: zap.NewNop()}).UpdateExpiredAssignments(t.Context(), nil, 42, []int64{7})
+	_, err = (&DispatchDB{db: db, logger: zap.NewNop()}).UpdateExpiredAssignments(
+		t.Context(),
+		nil,
+		42,
+		[]int64{7},
+	)
 	require.ErrorIs(t, err, ErrProjectionRecoveryFailed)
 	require.NotErrorIs(t, err, ErrMissingDispatchProjection)
 	require.NotErrorIs(t, err, ErrLiveDispatchUnavailable)

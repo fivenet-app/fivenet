@@ -323,7 +323,10 @@ func (s *Housekeeper) runAuditExpiredDispatchAssignments(
 	)
 	setBacklogAttribute(dest, dispatchAssignmentBacklogAttr, backlog)
 	if cursor.dispatchID > 0 {
-		dest.SetAttribute(dispatchAssignmentCursorDispatchAttr, strconv.FormatInt(cursor.dispatchID, 10))
+		dest.SetAttribute(
+			dispatchAssignmentCursorDispatchAttr,
+			strconv.FormatInt(cursor.dispatchID, 10),
+		)
 		dest.SetAttribute(dispatchAssignmentCursorUnitAttr, strconv.FormatInt(cursor.unitID, 10))
 	} else {
 		dest.DeleteAttribute(dispatchAssignmentCursorDispatchAttr)
@@ -349,7 +352,11 @@ type assignmentExpirationCursor struct {
 }
 
 func readAssignmentExpirationCursor(data *cron.GenericCronData) assignmentExpirationCursor {
-	dispatchID, dispatchErr := strconv.ParseInt(data.GetAttribute(dispatchAssignmentCursorDispatchAttr), 10, 64)
+	dispatchID, dispatchErr := strconv.ParseInt(
+		data.GetAttribute(dispatchAssignmentCursorDispatchAttr),
+		10,
+		64,
+	)
 	unitID, unitErr := strconv.ParseInt(data.GetAttribute(dispatchAssignmentCursorUnitAttr), 10, 64)
 	if dispatchErr != nil || unitErr != nil || dispatchID <= 0 || unitID <= 0 {
 		return assignmentExpirationCursor{}
@@ -369,13 +376,17 @@ func (s *Housekeeper) auditExpiredDispatchAssignments(
 	condition := mysql.AND(
 		assignmentsTable.ExpiresAt.IS_NOT_NULL(),
 		assignmentsTable.ExpiresAt.LT_EQ(
-			mysql.CURRENT_TIMESTAMP().SUB(mysql.INTERVAL(centrumutils.AssignmentExpirationGraceSeconds, mysql.SECOND)),
+			mysql.CURRENT_TIMESTAMP().
+				SUB(mysql.INTERVAL(centrumutils.AssignmentExpirationGraceSeconds, mysql.SECOND)),
 		),
 	)
 	if cursor.dispatchID > 0 {
 		condition = condition.AND(mysql.OR(
 			assignmentsTable.DispatchID.GT(mysql.Int64(cursor.dispatchID)),
-			mysql.AND(assignmentsTable.DispatchID.EQ(mysql.Int64(cursor.dispatchID)), assignmentsTable.UnitID.GT(mysql.Int64(cursor.unitID))),
+			mysql.AND(
+				assignmentsTable.DispatchID.EQ(mysql.Int64(cursor.dispatchID)),
+				assignmentsTable.UnitID.GT(mysql.Int64(cursor.unitID)),
+			),
 		))
 	}
 	stmt := assignmentsTable.SELECT(

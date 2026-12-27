@@ -13,6 +13,7 @@ import (
 	usersactivity "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/users/activity"
 	usersprops "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/users/props"
 	"github.com/fivenet-app/fivenet/v2026/pkg/dbutils"
+	propertyregistry "github.com/fivenet-app/fivenet/v2026/pkg/properties"
 	"github.com/fivenet-app/fivenet/v2026/pkg/utils"
 	"github.com/fivenet-app/fivenet/v2026/query/fivenet/model"
 	"github.com/fivenet-app/fivenet/v2026/query/fivenet/table"
@@ -42,7 +43,7 @@ func (s *Store) GetUserProps(
 	}
 	for _, value := range values {
 		switch value.PropertyKey {
-		case "user.wanted":
+		case propertyregistry.UserPropertyKeyWanted:
 			dest.Wanted = value.ValueBool
 		case "user.job":
 			dest.JobName = value.ValueString
@@ -87,7 +88,7 @@ func (s *Store) GetUserProps(
 	}
 	for _, state := range states {
 		switch state.PropertyKey {
-		case "user.wanted":
+		case propertyregistry.UserPropertyKeyWanted:
 			if state.ActiveAt != nil {
 				dest.WantedAt = timestamp.New(*state.ActiveAt)
 			}
@@ -280,13 +281,13 @@ func (s *Store) HandleUserPropsChanges(
 			tValues := table.FivenetUserPropertyValues
 			if _, err := tValues.DELETE().WHERE(mysql.AND(
 				tValues.UserID.EQ(mysql.Int32(in.GetUserId())),
-				tValues.PropertyKey.EQ(mysql.String("user.wanted")),
+				tValues.PropertyKey.EQ(mysql.String(propertyregistry.UserPropertyKeyWanted)),
 			)).ExecContext(ctx, tx); err != nil {
 				return nil, err
 			}
 			if _, err := tState.DELETE().WHERE(mysql.AND(
 				tState.UserID.EQ(mysql.Int32(in.GetUserId())),
-				tState.PropertyKey.EQ(mysql.String("user.wanted")),
+				tState.PropertyKey.EQ(mysql.String(propertyregistry.UserPropertyKeyWanted)),
 			)).ExecContext(ctx, tx); err != nil {
 				return nil, err
 			}
@@ -295,7 +296,7 @@ func (s *Store) HandleUserPropsChanges(
 				ctx,
 				tx,
 				in.GetUserId(),
-				"user.wanted",
+				propertyregistry.UserPropertyKeyWanted,
 				userPropertyValueTypeBool,
 				nil,
 				nil,
@@ -308,7 +309,7 @@ func (s *Store) HandleUserPropsChanges(
 			}
 			if _, err := tState.
 				INSERT(tState.UserID, tState.PropertyKey, tState.ActiveAt, tState.ExpiresAt).
-				VALUES(in.GetUserId(), "user.wanted", propertyStateTime(in.GetWantedAt()), propertyStateTime(in.GetWantedTill())).
+				VALUES(in.GetUserId(), propertyregistry.UserPropertyKeyWanted, propertyStateTime(in.GetWantedAt()), propertyStateTime(in.GetWantedTill())).
 				ON_DUPLICATE_KEY_UPDATE(
 					tState.ActiveAt.SET(mysql.TimestampExp(mysql.RawString("VALUES(`active_at`)"))),
 					tState.ExpiresAt.SET(mysql.TimestampExp(mysql.RawString("VALUES(`expires_at`)"))),

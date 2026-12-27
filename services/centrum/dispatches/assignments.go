@@ -123,7 +123,17 @@ func (s *DispatchDB) UpdateExpiredAssignments(
 	dspId int64,
 	toRemove []int64,
 ) (int, error) {
-	removed, err := s.updateAssignments(ctx, creatorJob, nil, dspId, nil, toRemove, time.Time{}, true, false)
+	removed, err := s.updateAssignments(
+		ctx,
+		creatorJob,
+		nil,
+		dspId,
+		nil,
+		toRemove,
+		time.Time{},
+		true,
+		false,
+	)
 	if !errors.Is(err, ErrMissingDispatchProjection) {
 		return removed, err
 	}
@@ -745,7 +755,8 @@ func (s *DispatchDB) DeleteExpiredAssignments(
 		ID int64 `alias:"id"`
 	}
 	if err := dispatches.SELECT(dispatches.ID.AS("id")).FROM(dispatches).
-		WHERE(dispatches.ID.EQ(mysql.Int64(dspID))).FOR(mysql.UPDATE()).QueryContext(ctx, tx, &existing); err != nil {
+		WHERE(dispatches.ID.EQ(mysql.Int64(dspID))).
+		FOR(mysql.UPDATE()).QueryContext(ctx, tx, &existing); err != nil {
 		if errors.Is(err, qrm.ErrNoRows) {
 			return 0, nil
 		}

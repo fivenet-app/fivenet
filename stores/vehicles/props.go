@@ -6,12 +6,13 @@ import (
 
 	"github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/timestamp"
 	vehiclesprops "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/vehicles/props"
+	propertyregistry "github.com/fivenet-app/fivenet/v2026/pkg/properties"
 	"github.com/fivenet-app/fivenet/v2026/query/fivenet/table"
 	"github.com/go-jet/jet/v2/mysql"
 	"github.com/go-jet/jet/v2/qrm"
 )
 
-const vehicleWantedPropertyKey = "vehicle.wanted"
+const vehicleWantedPropertyKey = propertyregistry.VehiclePropertyKeyWanted
 
 func handlePropsChanges(
 	ctx context.Context,

@@ -520,7 +520,7 @@ func (s *Server) resolveTemplateData(
 		return nil, errswrap.NewError(err, errorsdocuments.ErrTemplateRenderFailed)
 	}
 	vehicleDefinitionKeys := append([]string(nil), vehicleProperties.GetKeys()...)
-	vehicleDefinitionKeys = append(vehicleDefinitionKeys, "vehicle.wanted")
+	vehicleDefinitionKeys = append(vehicleDefinitionKeys, propertyregistry.VehiclePropertyKeyWanted)
 	vehicleDefinitions, err := s.vehiclesStore.ResolvePropertyDefinitions(
 		ctx,
 		vehicleDefinitionKeys,
@@ -539,8 +539,10 @@ func (s *Server) resolveTemplateData(
 			UserInfo: userInfo,
 			Plates:   selection.GetPlates(),
 			Limit:    int64(len(selection.GetPlates())),
-			IncludeWantedFields: vehiclePropertyAccess.IsEnabled("vehicle.wanted") &&
-				(vehiclePropertyAccess.CanView("vehicle.wanted") || userInfo.GetJobAdmin()),
+			IncludeWantedFields: vehiclePropertyAccess.IsEnabled(
+				propertyregistry.VehiclePropertyKeyWanted,
+			) &&
+				(vehiclePropertyAccess.CanView(propertyregistry.VehiclePropertyKeyWanted) || userInfo.GetJobAdmin()),
 		})
 		if err != nil {
 			return nil, errswrap.NewError(err, errorsdocuments.ErrTemplateRenderFailed)

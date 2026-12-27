@@ -943,7 +943,7 @@ func (s *Store) ApplyWantedMutationState(
 	mutations []*properties.PropertyMutation,
 ) error {
 	for _, mutation := range mutations {
-		if mutation.GetKey() != "user.wanted" ||
+		if mutation.GetKey() != propertyregistry.UserPropertyKeyWanted ||
 			(mutation.Reason == nil && !mutation.GetClearReason()) {
 			continue
 		}
@@ -954,7 +954,7 @@ func (s *Store) ApplyWantedMutationState(
 		}
 		if _, err := tState.UPDATE(tState.Reason).SET(reason).WHERE(mysql.AND(
 			tState.UserID.EQ(mysql.Int32(userID)),
-			tState.PropertyKey.EQ(mysql.String("user.wanted")),
+			tState.PropertyKey.EQ(mysql.String(propertyregistry.UserPropertyKeyWanted)),
 		)).ExecContext(ctx, tx); err != nil {
 			return fmt.Errorf("failed to update user.wanted state reason: %w", err)
 		}
@@ -974,7 +974,7 @@ func UserWantedMutationActivities(
 		return nil
 	}
 	for _, mutation := range mutations {
-		if mutation.GetKey() != "user.wanted" ||
+		if mutation.GetKey() != propertyregistry.UserPropertyKeyWanted ||
 			(mutation.GetState() == nil && mutation.Reason == nil && mutation.ClearReason == nil) ||
 			mutation.GetSetValue() != nil ||
 			mutation.GetClearValue() != nil {
@@ -1113,8 +1113,11 @@ func userPropertyValueColumns(
 }
 
 func isUserPropertyKey(key string) bool {
-	return strings.HasPrefix(key, "user.") && key != "user.wanted" && len(key) > len("user.") &&
-		!strings.HasSuffix(key, ".") && !strings.HasSuffix(key, "-") && !strings.HasSuffix(key, "_")
+	return strings.HasPrefix(key, "user.") && key != propertyregistry.UserPropertyKeyWanted &&
+		len(key) > len("user.") &&
+		!strings.HasSuffix(key, ".") &&
+		!strings.HasSuffix(key, "-") &&
+		!strings.HasSuffix(key, "_")
 }
 
 func userPropertyFilterCondition(

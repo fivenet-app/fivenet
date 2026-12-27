@@ -23,6 +23,16 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
+const (
+	feedCentrumUnits         = "centrum_units"
+	feedCentrumDispatches    = "centrum_dispatches"
+	feedComponentSpec        = "spec"
+	feedComponentMembers     = "members"
+	feedComponentStatus      = "status"
+	feedComponentAssignments = "assignments"
+	feedComponentFull        = "full"
+)
+
 // feedCfg describes one source projection and its wire representation.
 type feedCfg struct {
 	StreamName string
@@ -97,7 +107,7 @@ var feeds = []feedCfg{
 		},
 	},
 	{
-		StreamName: "centrum_units", Bucket: "centrum_units", KeyPrefix: "job",
+		StreamName: feedCentrumUnits, Bucket: feedCentrumUnits, KeyPrefix: "job",
 		Unmarshal: func(ctx context.Context, s *Server, b []byte) (proto.Message, error) {
 			var mapping common.IDMapping
 			if err := proto.Unmarshal(b, &mapping); err != nil {
@@ -119,9 +129,9 @@ var feeds = []feedCfg{
 		},
 	},
 	{
-		StreamName: "centrum_units",
-		Bucket:     "centrum_units",
-		KeyPrefix:  "spec",
+		StreamName: feedCentrumUnits,
+		Bucket:     feedCentrumUnits,
+		KeyPrefix:  feedComponentSpec,
 		NoWildcard: true,
 		Unmarshal: func(ctx context.Context, _ *Server, b []byte) (proto.Message, error) {
 			var value centrumunits.UnitSpec
@@ -139,9 +149,9 @@ var feeds = []feedCfg{
 		},
 	},
 	{
-		StreamName: "centrum_units",
-		Bucket:     "centrum_units",
-		KeyPrefix:  "members",
+		StreamName: feedCentrumUnits,
+		Bucket:     feedCentrumUnits,
+		KeyPrefix:  feedComponentMembers,
 		NoWildcard: true,
 		Unmarshal: func(ctx context.Context, _ *Server, b []byte) (proto.Message, error) {
 			var value centrumunits.UnitAssignments
@@ -159,9 +169,9 @@ var feeds = []feedCfg{
 		},
 	},
 	{
-		StreamName: "centrum_units",
-		Bucket:     "centrum_units",
-		KeyPrefix:  "status",
+		StreamName: feedCentrumUnits,
+		Bucket:     feedCentrumUnits,
+		KeyPrefix:  feedComponentStatus,
 		NoWildcard: true,
 		Unmarshal: func(ctx context.Context, _ *Server, b []byte) (proto.Message, error) {
 			var value centrumunits.UnitStatus
@@ -183,7 +193,7 @@ var feeds = []feedCfg{
 		},
 	},
 	{
-		StreamName: "centrum_dispatches", Bucket: "centrum_dispatches", KeyPrefix: "job",
+		StreamName: feedCentrumDispatches, Bucket: feedCentrumDispatches, KeyPrefix: "job",
 		Unmarshal: func(ctx context.Context, s *Server, b []byte) (proto.Message, error) {
 			var mapping common.IDMapping
 			if err := proto.Unmarshal(b, &mapping); err != nil {
@@ -203,9 +213,9 @@ var feeds = []feedCfg{
 		},
 	},
 	{
-		StreamName: "centrum_dispatches",
-		Bucket:     "centrum_dispatches",
-		KeyPrefix:  "spec",
+		StreamName: feedCentrumDispatches,
+		Bucket:     feedCentrumDispatches,
+		KeyPrefix:  feedComponentSpec,
 		NoWildcard: true,
 		Unmarshal: func(ctx context.Context, _ *Server, b []byte) (proto.Message, error) {
 			var value centrumdispatches.DispatchSpec
@@ -225,9 +235,9 @@ var feeds = []feedCfg{
 		},
 	},
 	{
-		StreamName: "centrum_dispatches",
-		Bucket:     "centrum_dispatches",
-		KeyPrefix:  "assignments",
+		StreamName: feedCentrumDispatches,
+		Bucket:     feedCentrumDispatches,
+		KeyPrefix:  feedComponentAssignments,
 		NoWildcard: true,
 		Unmarshal: func(ctx context.Context, _ *Server, b []byte) (proto.Message, error) {
 			var value centrumdispatches.DispatchAssignments
@@ -249,9 +259,9 @@ var feeds = []feedCfg{
 		},
 	},
 	{
-		StreamName: "centrum_dispatches",
-		Bucket:     "centrum_dispatches",
-		KeyPrefix:  "status",
+		StreamName: feedCentrumDispatches,
+		Bucket:     feedCentrumDispatches,
+		KeyPrefix:  feedComponentStatus,
 		NoWildcard: true,
 		Unmarshal: func(ctx context.Context, _ *Server, b []byte) (proto.Message, error) {
 			var value centrumdispatches.DispatchStatus
@@ -354,35 +364,35 @@ func (s *Server) publishFeedEventLocked(
 func dispatchFeedKey(response *pbcentrum.StreamResponse) (projectionFeedEventKey, bool) {
 	if dispatch := response.GetDispatchUpdated(); dispatch != nil && dispatch.GetId() > 0 {
 		return projectionFeedEventKey{
-			feed:      "centrum_dispatches",
+			feed:      feedCentrumDispatches,
 			id:        dispatch.GetId(),
-			component: "full",
+			component: feedComponentFull,
 		}, true
 	}
 	if spec := response.GetDispatchSpecUpdated(); spec != nil && spec.GetId() > 0 {
 		return projectionFeedEventKey{
-			feed:      "centrum_dispatches",
+			feed:      feedCentrumDispatches,
 			id:        spec.GetId(),
-			component: "spec",
+			component: feedComponentSpec,
 		}, true
 	}
 	if assignments := response.GetDispatchAssignmentsUpdated(); assignments != nil &&
 		assignments.GetDispatchId() > 0 {
 		return projectionFeedEventKey{
-			feed:      "centrum_dispatches",
+			feed:      feedCentrumDispatches,
 			id:        assignments.GetDispatchId(),
-			component: "assignments",
+			component: feedComponentAssignments,
 		}, true
 	}
 	if status := response.GetDispatchStatus(); status != nil && status.GetDispatchId() > 0 {
 		return projectionFeedEventKey{
-			feed:      "centrum_dispatches",
+			feed:      feedCentrumDispatches,
 			id:        status.GetDispatchId(),
-			component: "status",
+			component: feedComponentStatus,
 		}, true
 	}
 	if id := response.GetDispatchDeleted(); id > 0 {
-		return projectionFeedEventKey{feed: "centrum_dispatches", id: id, deleted: true}, true
+		return projectionFeedEventKey{feed: feedCentrumDispatches, id: id, deleted: true}, true
 	}
 
 	return projectionFeedEventKey{}, false
@@ -411,7 +421,7 @@ func (s *Server) queueDispatchFeedEventContext(
 					Units:      dispatch.GetUnits(),
 				},
 			}},
-			componentRevision(ctx, s.dispatches, dispatch.GetId(), "assignments"),
+			componentRevision(ctx, s.dispatches, dispatch.GetId(), feedComponentAssignments),
 		)
 		if dispatch.GetStatus() != nil {
 			s.queueDispatchComponentFeedEvent(
@@ -421,7 +431,7 @@ func (s *Server) queueDispatchFeedEventContext(
 						DispatchStatus: dispatch.GetStatus(),
 					},
 				},
-				componentRevision(ctx, s.dispatches, dispatch.GetId(), "status"),
+				componentRevision(ctx, s.dispatches, dispatch.GetId(), feedComponentStatus),
 			)
 		}
 		return
@@ -437,20 +447,20 @@ func (s *Server) queueDispatchFeedEventContext(
 							Units:      dispatch.GetUnits(),
 						},
 					},
-				}, componentRevision(ctx, s.dispatches, dispatch.GetId(), "assignments"))
+				}, componentRevision(ctx, s.dispatches, dispatch.GetId(), feedComponentAssignments))
 				if dispatch.GetStatus() != nil {
 					s.queueDispatchComponentFeedEvent(authorizedJob, &pbcentrum.StreamResponse{
 						Change: &pbcentrum.StreamResponse_DispatchStatus{
 							DispatchStatus: dispatch.GetStatus(),
 						},
-					}, componentRevision(ctx, s.dispatches, dispatch.GetId(), "status"))
+					}, componentRevision(ctx, s.dispatches, dispatch.GetId(), feedComponentStatus))
 				}
 			}
 		}
 	}
 	key, ok := dispatchFeedKey(response)
 	if !ok {
-		s.publishFeedEvent("centrum_dispatches", []string{job}, response, kvRevision)
+		s.publishFeedEvent(feedCentrumDispatches, []string{job}, response, kvRevision)
 		return
 	}
 	s.queueProjectionFeedEvent(job, response, kvRevision, key, nil)
@@ -505,7 +515,7 @@ func (s *Server) queueDispatchComponentFeedEvent(
 ) {
 	key, ok := dispatchFeedKey(response)
 	if !ok {
-		s.publishFeedEvent("centrum_dispatches", []string{job}, response, kvRevision)
+		s.publishFeedEvent(feedCentrumDispatches, []string{job}, response, kvRevision)
 		return
 	}
 	s.queueProjectionFeedEvent(job, response, kvRevision, key, nil)
@@ -514,34 +524,34 @@ func (s *Server) queueDispatchComponentFeedEvent(
 func unitFeedKey(response *pbcentrum.StreamResponse) (projectionFeedEventKey, bool) {
 	if unit := response.GetUnitUpdated(); unit != nil && unit.GetId() > 0 {
 		return projectionFeedEventKey{
-			feed:      "centrum_units",
+			feed:      feedCentrumUnits,
 			id:        unit.GetId(),
-			component: "full",
+			component: feedComponentFull,
 		}, true
 	}
 	if spec := response.GetUnitSpecUpdated(); spec != nil && spec.GetId() > 0 {
 		return projectionFeedEventKey{
-			feed:      "centrum_units",
+			feed:      feedCentrumUnits,
 			id:        spec.GetId(),
-			component: "spec",
+			component: feedComponentSpec,
 		}, true
 	}
 	if members := response.GetUnitMembersUpdated(); members != nil && members.GetUnitId() > 0 {
 		return projectionFeedEventKey{
-			feed:      "centrum_units",
+			feed:      feedCentrumUnits,
 			id:        members.GetUnitId(),
-			component: "members",
+			component: feedComponentMembers,
 		}, true
 	}
 	if status := response.GetUnitStatus(); status != nil && status.GetUnitId() > 0 {
 		return projectionFeedEventKey{
-			feed:      "centrum_units",
+			feed:      feedCentrumUnits,
 			id:        status.GetUnitId(),
-			component: "status",
+			component: feedComponentStatus,
 		}, true
 	}
 	if id := response.GetUnitDeleted(); id > 0 {
-		return projectionFeedEventKey{feed: "centrum_units", id: id, deleted: true}, true
+		return projectionFeedEventKey{feed: feedCentrumUnits, id: id, deleted: true}, true
 	}
 
 	return projectionFeedEventKey{}, false
@@ -578,7 +588,7 @@ func (s *Server) queueUnitFeedEvent(
 
 	key, ok := unitFeedKey(response)
 	if !ok {
-		s.publishFeedEvent("centrum_units", []string{job}, response, kvRevision)
+		s.publishFeedEvent(feedCentrumUnits, []string{job}, response, kvRevision)
 		return
 	}
 	s.queueProjectionFeedEvent(job, response, kvRevision, key, nil)
@@ -610,7 +620,7 @@ func (s *Server) queueUnitComponentFeedEvent(
 ) {
 	key, ok := unitFeedKey(response)
 	if !ok {
-		s.publishFeedEvent("centrum_units", []string{job}, response, kvRevision)
+		s.publishFeedEvent(feedCentrumUnits, []string{job}, response, kvRevision)
 		return
 	}
 	s.queueProjectionFeedEvent(job, response, kvRevision, key, nil)
@@ -637,7 +647,7 @@ func (s *Server) queueProjectionFeedEvent(
 
 	if key.deleted {
 		// A delete supersedes every component update queued for the resource.
-		for _, component := range []string{"", "full", "spec", "members", "assignments", "status"} {
+		for _, component := range []string{"", feedComponentFull, feedComponentSpec, feedComponentMembers, feedComponentAssignments, feedComponentStatus} {
 			s.flushProjectionFeedEventLocked(
 				projectionFeedEventKey{feed: key.feed, id: key.id, component: component},
 			)
@@ -844,7 +854,7 @@ func (s *Server) consumeKVFeed(ctx context.Context, feed feedCfg) (bool, error) 
 			}
 			response := feed.WrapDelete(key)
 			switch feed.StreamName {
-			case "centrum_dispatches":
+			case feedCentrumDispatches:
 				if response == nil {
 					continue
 				}
@@ -861,7 +871,7 @@ func (s *Server) consumeKVFeed(ctx context.Context, feed feedCfg) (bool, error) 
 				if ok {
 					s.queueProjectionFeedEvent(job, response, kvRevision, feedKey, currentJobs)
 				}
-			case "centrum_units":
+			case feedCentrumUnits:
 				s.queueUnitFeedEvent(job, response, kvRevision)
 			default:
 				s.publishFeedEvent(feed.StreamName, []string{job}, response, kvRevision)
@@ -920,11 +930,11 @@ func (s *Server) consumeKVFeed(ctx context.Context, feed feedCfg) (bool, error) 
 			}
 		}
 		switch feed.StreamName {
-		case "centrum_dispatches":
+		case feedCentrumDispatches:
 			for _, job := range jobs {
 				s.queueDispatchFeedEventContext(ctx, job, response, kvRevision)
 			}
-		case "centrum_units":
+		case feedCentrumUnits:
 			for _, job := range jobs {
 				s.queueUnitFeedEvent(job, response, kvRevision)
 			}

@@ -59,7 +59,7 @@ func (s *Server) ListVehicles(
 		definitions,
 		userInfo.GetJobAdmin(),
 	)
-	canAccessWanted := propertyAccess.CanView("vehicle.wanted")
+	canAccessWanted := propertyAccess.CanView(propertyregistry.VehiclePropertyKeyWanted)
 	if req.Wanted != nil && req.GetWanted() && !canAccessWanted {
 		return nil, errorsvehicles.ErrPropsPropertiesDenied
 	}
@@ -174,7 +174,7 @@ func normalizeVehiclePropertyFilters(
 		value := &properties.PropertyValue{}
 		value.SetBoolValue(true)
 		filters = append(filters, &properties.PropertyFilter{
-			Key:       "vehicle.wanted",
+			Key:       propertyregistry.VehiclePropertyKeyWanted,
 			Operation: properties.PropertyFilterOperation_PROPERTY_FILTER_OPERATION_EQUALS,
 			Value:     value,
 		})
@@ -333,7 +333,8 @@ func (s *Server) SetVehicleProps(
 
 func vehicleWantedStateReason(mutations []*properties.PropertyMutation) *string {
 	for _, mutation := range mutations {
-		if mutation.GetKey() == "vehicle.wanted" && mutation.Reason != nil {
+		if mutation.GetKey() == propertyregistry.VehiclePropertyKeyWanted &&
+			mutation.Reason != nil {
 			return mutation.Reason
 		}
 	}
@@ -342,7 +343,8 @@ func vehicleWantedStateReason(mutations []*properties.PropertyMutation) *string 
 
 func vehicleWantedStateClearReason(mutations []*properties.PropertyMutation) bool {
 	for _, mutation := range mutations {
-		if mutation.GetKey() == "vehicle.wanted" && mutation.GetClearReason() {
+		if mutation.GetKey() == propertyregistry.VehiclePropertyKeyWanted &&
+			mutation.GetClearReason() {
 			return true
 		}
 	}
@@ -534,7 +536,7 @@ func requestedVehicleFilterPropertyKeys(req *pbvehicles.ListVehiclesRequest) []s
 		keys = append(keys, filter.GetKey())
 	}
 	if req.GetWanted() {
-		keys = append(keys, "vehicle.wanted")
+		keys = append(keys, propertyregistry.VehiclePropertyKeyWanted)
 	}
 	return keys
 }

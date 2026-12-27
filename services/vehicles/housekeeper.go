@@ -180,7 +180,10 @@ func (s *Housekeeper) maxWantedDurationHandling(ctx context.Context) (int, error
 	if !game.GetMaxWantedDurationVehicleEnabled() || game.GetMaxWantedDurationVehicle() == nil {
 		return 0, nil
 	}
-	wantedEnabled, err := s.store.IsSystemPropertyEnabled(ctx, "vehicle.wanted")
+	wantedEnabled, err := s.store.IsSystemPropertyEnabled(
+		ctx,
+		propertyregistry.VehiclePropertyKeyWanted,
+	)
 	if err != nil {
 		return 0, err
 	}
@@ -235,7 +238,7 @@ func (s *Housekeeper) clearExpiredWanted(
 	}{}
 	err = tValues.SELECT(tValues.ValueBool.AS("wanted")).FROM(tValues).WHERE(mysql.AND(
 		tValues.Plate.EQ(mysql.String(plate)),
-		tValues.PropertyKey.EQ(mysql.String("vehicle.wanted")),
+		tValues.PropertyKey.EQ(mysql.String(propertyregistry.VehiclePropertyKeyWanted)),
 	)).LIMIT(1).FOR(mysql.UPDATE()).QueryContext(ctx, tx, &value)
 	if errors.Is(err, qrm.ErrNoRows) {
 		return false, tx.Commit()
@@ -253,7 +256,7 @@ func (s *Housekeeper) clearExpiredWanted(
 		FROM(tState).
 		WHERE(mysql.AND(
 			tState.Plate.EQ(mysql.String(plate)),
-			tState.PropertyKey.EQ(mysql.String("vehicle.wanted")),
+			tState.PropertyKey.EQ(mysql.String(propertyregistry.VehiclePropertyKeyWanted)),
 		)).
 		LIMIT(1).
 		FOR(mysql.UPDATE()).

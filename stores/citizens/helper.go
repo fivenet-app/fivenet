@@ -5,6 +5,7 @@ import (
 	"errors"
 
 	users "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/users"
+	propertyregistry "github.com/fivenet-app/fivenet/v2026/pkg/properties"
 	"github.com/fivenet-app/fivenet/v2026/query/fivenet/table"
 	"github.com/go-jet/jet/v2/mysql"
 	"github.com/go-jet/jet/v2/qrm"
@@ -54,7 +55,7 @@ func (s *Store) ListExpiredWantedUserProps(
 			tState.PropertyKey.EQ(tValues.PropertyKey),
 		))).
 		WHERE(mysql.AND(
-			tValues.PropertyKey.EQ(mysql.String("user.wanted")),
+			tValues.PropertyKey.EQ(mysql.String(propertyregistry.UserPropertyKeyWanted)),
 			tValues.ValueType.EQ(mysql.Uint8(uint8(userPropertyValueTypeBool))),
 			tValues.ValueBool.IS_TRUE(),
 			mysql.OR(

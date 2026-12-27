@@ -135,7 +135,7 @@ func normalizeCitizenPropertyFilters(
 		value := &properties.PropertyValue{}
 		value.SetBoolValue(true)
 		filters = append(filters, &properties.PropertyFilter{
-			Key:       "user.wanted",
+			Key:       propertyregistry.UserPropertyKeyWanted,
 			Operation: properties.PropertyFilterOperation_PROPERTY_FILTER_OPERATION_EQUALS,
 			Value:     value,
 		})
@@ -236,7 +236,7 @@ func requestedCitizenFilterPropertyKeys(req *pbcitizens.ListCitizensRequest) []s
 		keys = append(keys, filter.GetKey())
 	}
 	if req.GetWanted() {
-		keys = append(keys, "user.wanted")
+		keys = append(keys, propertyregistry.UserPropertyKeyWanted)
 	}
 	if req.GetTrafficInfractionPoints() > 0 {
 		keys = append(keys, "user.traffic_infraction_points")

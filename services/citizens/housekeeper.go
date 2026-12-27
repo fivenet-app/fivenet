@@ -213,7 +213,10 @@ func (s *Housekeeper) maxWantedDurationHandling(ctx context.Context) (int, error
 	if !game.GetMaxWantedDurationUserEnabled() || game.GetMaxWantedDurationUser() == nil {
 		return 0, nil
 	}
-	wantedEnabled, err := s.store.IsSystemPropertyEnabled(ctx, "user.wanted")
+	wantedEnabled, err := s.store.IsSystemPropertyEnabled(
+		ctx,
+		propertyregistry.UserPropertyKeyWanted,
+	)
 	if err != nil {
 		return 0, err
 	}
@@ -267,7 +270,7 @@ func (s *Housekeeper) clearExpiredWanted(
 	}{}
 	err = tValues.SELECT(tValues.ValueBool.AS("wanted")).FROM(tValues).WHERE(mysql.AND(
 		tValues.UserID.EQ(mysql.Int32(userID)),
-		tValues.PropertyKey.EQ(mysql.String("user.wanted")),
+		tValues.PropertyKey.EQ(mysql.String(propertyregistry.UserPropertyKeyWanted)),
 	)).LIMIT(1).FOR(mysql.UPDATE()).QueryContext(ctx, tx, &value)
 	if errors.Is(err, qrm.ErrNoRows) {
 		return false, tx.Commit()
@@ -285,7 +288,7 @@ func (s *Housekeeper) clearExpiredWanted(
 		FROM(tState).
 		WHERE(mysql.AND(
 			tState.UserID.EQ(mysql.Int32(userID)),
-			tState.PropertyKey.EQ(mysql.String("user.wanted")),
+			tState.PropertyKey.EQ(mysql.String(propertyregistry.UserPropertyKeyWanted)),
 		)).
 		LIMIT(1).
 		FOR(mysql.UPDATE()).

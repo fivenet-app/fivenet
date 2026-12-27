@@ -19,3 +19,8 @@ const (
 	UserPropertyKeyLabels                  = "user.labels"
 	UserPropertyKeyEmail                   = "user.email"
 )
+
+// System vehicle-property keys.
+const (
+	VehiclePropertyKeyWanted = "vehicle.wanted"
+)

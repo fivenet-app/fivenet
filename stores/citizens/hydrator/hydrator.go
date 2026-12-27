@@ -19,6 +19,7 @@ import (
 	"github.com/fivenet-app/fivenet/v2026/pkg/config/appconfig"
 	"github.com/fivenet-app/fivenet/v2026/pkg/mstlystcdata"
 	"github.com/fivenet-app/fivenet/v2026/pkg/perms"
+	propertyregistry "github.com/fivenet-app/fivenet/v2026/pkg/properties"
 	"github.com/fivenet-app/fivenet/v2026/pkg/utils"
 	"github.com/fivenet-app/fivenet/v2026/query/fivenet/model"
 	"github.com/fivenet-app/fivenet/v2026/query/fivenet/table"
@@ -168,7 +169,7 @@ func resolvedFieldsForProperties(
 		phoneNumber:             canUse("user.phone_number"),
 		visum:                   canUse("user.visum"),
 		licenses:                canUse("user.licenses"),
-		wanted:                  canUse("user.wanted"),
+		wanted:                  canUse(propertyregistry.UserPropertyKeyWanted),
 		job:                     canUse("user.job"),
 		trafficInfractionPoints: canUse("user.traffic_infraction_points"),
 		openFines:               canUse("user.open_fines"),
@@ -659,7 +660,7 @@ func (h *Hydrator) loadUserProps(
 
 	keys := make([]mysql.Expression, 0, 7)
 	if fields.wanted {
-		keys = append(keys, mysql.String("user.wanted"))
+		keys = append(keys, mysql.String(propertyregistry.UserPropertyKeyWanted))
 	}
 	if fields.job {
 		keys = append(keys, mysql.String("user.job"), mysql.String("user.job_grade"))
@@ -696,7 +697,7 @@ func (h *Hydrator) loadUserProps(
 		for _, row := range rows {
 			props := ensure(row.UserID)
 			switch row.PropertyKey {
-			case "user.wanted":
+			case propertyregistry.UserPropertyKeyWanted:
 				props.Wanted = row.ValueBool
 			case "user.job":
 				props.JobName = row.ValueString
@@ -739,7 +740,7 @@ func (h *Hydrator) loadUserProps(
 		}
 		for _, state := range states {
 			props := ensure(state.UserID)
-			if state.PropertyKey == "user.wanted" && fields.wanted {
+			if state.PropertyKey == propertyregistry.UserPropertyKeyWanted && fields.wanted {
 				if state.ActiveAt != nil {
 					props.WantedAt = timestamp.New(*state.ActiveAt)
 				}

@@ -75,7 +75,7 @@ func ListCitizensOptionsForProperties(
 		IncludeHeight:                  canUse("user.height"),
 		IncludePhoneNumber:             canUse("user.phone_number"),
 		IncludeVisum:                   canUse("user.visum"),
-		IncludeWanted:                  canUse("user.wanted"),
+		IncludeWanted:                  canUse(propertyregistry.UserPropertyKeyWanted),
 		IncludeJob:                     canUse("user.job"),
 		IncludeTrafficInfractionPoints: canUse("user.traffic_infraction_points"),
 		IncludeOpenFines:               canUse("user.open_fines"),
@@ -192,7 +192,8 @@ func (s *Store) ListCitizens(
 				return nil, err
 			}
 			condition = condition.AND(propertyCondition)
-			if filter.GetKey() == "user.wanted" && filter.GetValue().GetBoolValue() {
+			if filter.GetKey() == propertyregistry.UserPropertyKeyWanted &&
+				filter.GetValue().GetBoolValue() {
 				orderBys = append(orderBys, tWanted.UpdatedAt.DESC())
 			}
 		}
@@ -274,7 +275,7 @@ func (s *Store) ListCitizens(
 		FROM(tUser.
 			LEFT_JOIN(tWanted, mysql.AND(
 				tWanted.UserID.EQ(tUser.ID),
-				tWanted.PropertyKey.EQ(mysql.String("user.wanted")),
+				tWanted.PropertyKey.EQ(mysql.String(propertyregistry.UserPropertyKeyWanted)),
 				tWanted.ValueType.EQ(mysql.Uint8(uint8(userPropertyValueTypeBool))),
 			)).
 			LEFT_JOIN(tTrafficPoints, mysql.AND(
