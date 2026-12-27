@@ -1,13 +1,26 @@
 import type { BadgeProps, ButtonProps } from '@nuxt/ui';
 import type { Access } from '~~/gen/ts/resources/access/access';
 import type { CentrumAccessLevel } from '~~/gen/ts/resources/centrum/access/access';
-import { StatusDispatch } from '~~/gen/ts/resources/centrum/dispatches/dispatches';
+import { StatusDispatch, type Dispatch } from '~~/gen/ts/resources/centrum/dispatches/dispatches';
 import type { JobList } from '~~/gen/ts/resources/centrum/joblist';
 import type { UnitAccessLevel } from '~~/gen/ts/resources/centrum/units/access/access';
-import { type Unit, StatusUnit } from '~~/gen/ts/resources/centrum/units/units';
+import { StatusUnit, type Unit } from '~~/gen/ts/resources/centrum/units/units';
 import type { Timestamp } from '~~/gen/ts/resources/timestamp/timestamp';
 
 export const defaultUnitIcon = 'MapMarkerIcon';
+
+export function getSelectableDispatchIds(
+    selected: number[],
+    dispatches: ReadonlyMap<number, Dispatch>,
+    pending: number[],
+    simplified: boolean,
+): number[] {
+    return selected.filter((id) => {
+        const dispatch = dispatches.get(id);
+        if (!dispatch || (!simplified && !pending.includes(id))) return false;
+        return dispatch.status === undefined || !isStatusDispatchCompleted(dispatch.status.status);
+    });
+}
 
 export type GroupedUnits = { status: StatusUnit; key: string; units: Unit[] }[];
 
@@ -231,7 +244,12 @@ export const dispatchStatuses: {
 ];
 
 export function isStatusDispatchCompleted(status: StatusDispatch): boolean {
-    return status === StatusDispatch.ARCHIVED || status === StatusDispatch.CANCELLED || status === StatusDispatch.COMPLETED;
+    return (
+        status === StatusDispatch.ARCHIVED ||
+        status === StatusDispatch.CANCELLED ||
+        status === StatusDispatch.COMPLETED ||
+        status === StatusDispatch.DELETED
+    );
 }
 
 // "Color stops" with optional ping

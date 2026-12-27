@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { isStatusDispatchCompleted } from '~/components/dispatch/helpers';
+import { getSelectableDispatchIds } from '~/components/dispatch/helpers';
 import TakeDispatchEntry from '~/components/dispatch/livemap/TakeDispatchEntry.vue';
 import DataNoDataBlock from '~/components/partials/data/DataNoDataBlock.vue';
 import { useCentrumStore } from '~/stores/centrum';
@@ -25,15 +25,7 @@ async function takeDispatches(resp: TakeDispatchResp): Promise<void> {
     try {
         if (!canTakeDispatch.value) return;
 
-        const dispatchIds = selectedDispatches.value.filter((sd) => {
-            const dsp = dispatches.value.get(sd);
-            if (dsp === undefined) {
-                return false;
-            }
-
-            // Dispatch has no status or is not completed?
-            return dsp.status === undefined ? true : !isStatusDispatchCompleted(dsp.status.status);
-        });
+        const dispatchIds = selectableDispatches.value;
 
         if (dispatchIds.length === 0) return;
 
@@ -69,11 +61,15 @@ function selectDispatch(id: number, state: boolean): void {
     }
 }
 
-const canTakeDispatch = computed(
-    () =>
-        selectedDispatches.value.length > 0 &&
-        (pendingDispatches.value.length > 0 || (getCurrentMode.value === CentrumMode.SIMPLIFIED && dispatches.value.size > 0)),
+const selectableDispatches = computed(() =>
+    getSelectableDispatchIds(
+        selectedDispatches.value,
+        dispatches.value,
+        pendingDispatches.value,
+        getCurrentMode.value === CentrumMode.SIMPLIFIED,
+    ),
 );
+const canTakeDispatch = computed(() => selectableDispatches.value.length > 0);
 
 const filteredDispatches = computed(() => {
     const filtered: Dispatch[] = [];
