@@ -15,10 +15,10 @@ require (
 	github.com/DeRuina/timberjack v1.4.11
 	github.com/HugoSmits86/nativewebp v1.3.0
 	github.com/XSAM/otelsql v0.44.0
-	github.com/adhocore/gronx v1.20.17
+	github.com/adhocore/gronx v1.20.18
 	github.com/alecthomas/kong v1.17.0
 	github.com/blevesearch/bleve/v2 v2.6.4
-	github.com/brianvoe/gofakeit/v7 v7.20.2
+	github.com/brianvoe/gofakeit/v7 v7.20.3
 	github.com/cespare/xxhash/v2 v2.3.0
 	github.com/coder/websocket v1.8.17
 	github.com/creasty/defaults v1.11.1
@@ -32,7 +32,7 @@ require (
 	github.com/gin-contrib/sessions v1.1.6
 	github.com/gin-contrib/static v1.1.11
 	github.com/gin-contrib/zap v1.1.12
-	github.com/gin-gonic/gin v1.12.0
+	github.com/gin-gonic/gin v1.13.0
 	github.com/go-jet/jet/v2 v2.16.1
 	github.com/go-playground/validator/v10 v10.30.6
 	github.com/go-sprout/sprout v1.1.2
