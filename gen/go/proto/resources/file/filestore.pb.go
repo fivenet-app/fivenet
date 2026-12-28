@@ -9,6 +9,7 @@
 package file
 
 import (
+	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	_ "github.com/fivenet-app/fivenet/v2026/gen/go/proto/codegen/audit"
 	_ "github.com/fivenet-app/fivenet/v2026/gen/go/proto/codegen/sanitizer"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -566,28 +567,30 @@ var File_resources_file_filestore_proto protoreflect.FileDescriptor
 
 const file_resources_file_filestore_proto_rawDesc = "" +
 	"\n" +
-	"\x1eresources/file/filestore.proto\x12\x0eresources.file\x1a\x1ccodegen/audit/redacted.proto\x1a!codegen/sanitizer/sanitizer.proto\x1a\x19resources/file/file.proto\"l\n" +
+	"\x1eresources/file/filestore.proto\x12\x0eresources.file\x1a\x1bbuf/validate/validate.proto\x1a\x1ccodegen/audit/redacted.proto\x1a!codegen/sanitizer/sanitizer.proto\x1a\x19resources/file/file.proto\"|\n" +
 	"\x11UploadFileRequest\x120\n" +
-	"\x04meta\x18\x01 \x01(\v2\x1a.resources.file.UploadMetaH\x00R\x04meta\x12\x1a\n" +
-	"\x04data\x18\x02 \x01(\fB\x04\xf0\xf3\x18\x01H\x00R\x04dataB\t\n" +
-	"\apayload\"\xe2\x01\n" +
+	"\x04meta\x18\x01 \x01(\v2\x1a.resources.file.UploadMetaH\x00R\x04meta\x12#\n" +
+	"\x04data\x18\x02 \x01(\fB\r\xbaH\x06z\x04\x18\x80\x80\b\xf0\xf3\x18\x01H\x00R\x04dataB\x10\n" +
+	"\apayload\x12\x05\xbaH\x02\b\x01\"\xb8\x02\n" +
 	"\n" +
 	"UploadMeta\x12\x1b\n" +
-	"\tparent_id\x18\x01 \x01(\x03R\bparentId\x12\x1c\n" +
-	"\tnamespace\x18\x02 \x01(\tR\tnamespace\x12#\n" +
-	"\roriginal_name\x18\x03 \x01(\tR\foriginalName\x12!\n" +
-	"\fcontent_type\x18\x04 \x01(\tR\vcontentType\x12\x12\n" +
-	"\x04size\x18\x05 \x01(\x03R\x04size\x12\x1e\n" +
-	"\x06reason\x18\x06 \x01(\tB\x06\xda\xf3\x18\x02\b\x01R\x06reason\x12\x1d\n" +
+	"\tparent_id\x18\x01 \x01(\x03R\bparentId\x129\n" +
+	"\tnamespace\x18\x02 \x01(\tB\x1b\xbaH\x18r\x16\x10\x01\x18@2\x10^[a-zA-Z0-9_-]+$R\tnamespace\x12/\n" +
+	"\roriginal_name\x18\x03 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\xff\x01R\foriginalName\x12*\n" +
+	"\fcontent_type\x18\x04 \x01(\tB\a\xbaH\x04r\x02\x18\x7fR\vcontentType\x12 \n" +
+	"\x04size\x18\x05 \x01(\x03B\f\xbaH\t\"\a\x18\x80\x80\xc0\x02 \x00R\x04size\x12+\n" +
+	"\x06reason\x18\x06 \x01(\tB\x13\xbaH\n" +
+	"\xd8\x01\x01r\x05\x10\x03\x18\xff\x01\xda\xf3\x18\x02\b\x01R\x06reason\x12&\n" +
 	"\n" +
-	"parent_key\x18\a \x01(\tR\tparentKey\"`\n" +
-	"\x12UploadFileResponse\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x10\n" +
-	"\x03url\x18\x02 \x01(\tR\x03url\x12(\n" +
-	"\x04file\x18\x03 \x01(\v2\x14.resources.file.FileR\x04file\"I\n" +
-	"\x11DeleteFileRequest\x12\x1b\n" +
-	"\tparent_id\x18\x01 \x01(\x03R\bparentId\x12\x17\n" +
-	"\afile_id\x18\x02 \x01(\x03R\x06fileId\"\x14\n" +
+	"parent_key\x18\a \x01(\tB\a\xbaH\x04r\x02\x18@R\tparentKey\"{\n" +
+	"\x12UploadFileResponse\x12\x17\n" +
+	"\x02id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x02id\x12\x1a\n" +
+	"\x03url\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x04R\x03url\x120\n" +
+	"\x04file\x18\x03 \x01(\v2\x14.resources.file.FileB\x06\xbaH\x03\xc8\x01\x01R\x04file\"[\n" +
+	"\x11DeleteFileRequest\x12$\n" +
+	"\tparent_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\bparentId\x12 \n" +
+	"\afile_id\x18\x02 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x06fileId\"\x14\n" +
 	"\x12DeleteFileResponseBGZEgithub.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/file;fileb\x06proto3"
 
 var file_resources_file_filestore_proto_msgTypes = make([]protoimpl.MessageInfo, 5)

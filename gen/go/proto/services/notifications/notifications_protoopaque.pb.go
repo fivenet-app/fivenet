@@ -9,6 +9,7 @@
 package notifications
 
 import (
+	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	_ "github.com/fivenet-app/fivenet/v2026/gen/go/proto/codegen/itemslen"
 	_ "github.com/fivenet-app/fivenet/v2026/gen/go/proto/codegen/perms"
 	database "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/common/database"
@@ -1557,38 +1558,40 @@ var File_services_notifications_notifications_proto protoreflect.FileDescriptor
 
 const file_services_notifications_notifications_proto_rawDesc = "" +
 	"\n" +
-	"*services/notifications/notifications.proto\x12\x16services.notifications\x1a\x1fcodegen/itemslen/itemslen.proto\x1a\x19codegen/perms/perms.proto\x1a(resources/common/database/database.proto\x1a$resources/mailer/events/events.proto\x1a3resources/notifications/clientview/clientview.proto\x1a+resources/notifications/events/events.proto\x1a+resources/notifications/notifications.proto\"\xea\x03\n" +
-	"\x17GetNotificationsRequest\x12L\n" +
+	"*services/notifications/notifications.proto\x12\x16services.notifications\x1a\x1bbuf/validate/validate.proto\x1a\x1fcodegen/itemslen/itemslen.proto\x1a\x19codegen/perms/perms.proto\x1a(resources/common/database/database.proto\x1a$resources/mailer/events/events.proto\x1a3resources/notifications/clientview/clientview.proto\x1a+resources/notifications/events/events.proto\x1a+resources/notifications/notifications.proto\"\x94\x04\n" +
+	"\x17GetNotificationsRequest\x12T\n" +
 	"\n" +
-	"pagination\x18\x01 \x01(\v2,.resources.common.database.PaginationRequestR\n" +
+	"pagination\x18\x01 \x01(\v2,.resources.common.database.PaginationRequestB\x06\xbaH\x03\xc8\x01\x01R\n" +
 	"pagination\x12&\n" +
-	"\finclude_read\x18\x02 \x01(\bH\x00R\vincludeRead\x88\x01\x01\x12M\n" +
+	"\finclude_read\x18\x02 \x01(\bH\x00R\vincludeRead\x88\x01\x01\x12^\n" +
 	"\n" +
-	"categories\x18\x03 \x03(\x0e2-.resources.notifications.NotificationCategoryR\n" +
-	"categories\x12?\n" +
-	"\x05kinds\x18\x04 \x03(\x0e2).resources.notifications.NotificationKindR\x05kinds\x12.\n" +
+	"categories\x18\x03 \x03(\x0e2-.resources.notifications.NotificationCategoryB\x0f\xbaH\f\x92\x01\t\x10\b\"\x05\x82\x01\x02\x10\x01R\n" +
+	"categories\x12P\n" +
+	"\x05kinds\x18\x04 \x03(\x0e2).resources.notifications.NotificationKindB\x0f\xbaH\f\x92\x01\t\x10 \"\x05\x82\x01\x02\x10\x01R\x05kinds\x12.\n" +
 	"\x10include_archived\x18\x05 \x01(\bH\x01R\x0fincludeArchived\x88\x01\x01\x12&\n" +
 	"\fstarred_only\x18\x06 \x01(\bH\x02R\vstarredOnly\x88\x01\x01\x12(\n" +
 	"\rarchived_only\x18\a \x01(\bH\x03R\farchivedOnly\x88\x01\x01B\x0f\n" +
 	"\r_include_readB\x13\n" +
 	"\x11_include_archivedB\x0f\n" +
 	"\r_starred_onlyB\x10\n" +
-	"\x0e_archived_only\"\xbc\x01\n" +
-	"\x18GetNotificationsResponse\x12M\n" +
+	"\x0e_archived_only\"\xc4\x01\n" +
+	"\x18GetNotificationsResponse\x12U\n" +
 	"\n" +
-	"pagination\x18\x01 \x01(\v2-.resources.common.database.PaginationResponseR\n" +
+	"pagination\x18\x01 \x01(\v2-.resources.common.database.PaginationResponseB\x06\xbaH\x03\xc8\x01\x01R\n" +
 	"pagination\x12Q\n" +
-	"\rnotifications\x18\x02 \x03(\v2%.resources.notifications.NotificationB\x04\xc8\xf3\x18\x01R\rnotifications\"c\n" +
+	"\rnotifications\x18\x02 \x03(\v2%.resources.notifications.NotificationB\x04\xc8\xf3\x18\x01R\rnotifications\"r\n" +
 	"\x18MarkNotificationsRequest\x12\x16\n" +
-	"\x06unread\x18\x01 \x01(\bR\x06unread\x12\x10\n" +
-	"\x03ids\x18\x02 \x03(\x03R\x03ids\x12\x15\n" +
+	"\x06unread\x18\x01 \x01(\bR\x06unread\x12\x1f\n" +
+	"\x03ids\x18\x02 \x03(\x03B\r\xbaH\n" +
+	"\xd8\x01\x01\x92\x01\x04\b\x01\x10\x14R\x03ids\x12\x15\n" +
 	"\x03all\x18\x03 \x01(\bH\x00R\x03all\x88\x01\x01B\x06\n" +
 	"\x04_all\"X\n" +
 	"\x19MarkNotificationsResponse\x12\x18\n" +
 	"\aupdated\x18\x01 \x01(\x03R\aupdated\x12!\n" +
-	"\funread_count\x18\x02 \x01(\x03R\vunreadCount\"\xb3\x01\n" +
-	"\x1eUpdateNotificationStateRequest\x12\x10\n" +
-	"\x03ids\x18\x01 \x03(\x03R\x03ids\x12\x1b\n" +
+	"\funread_count\x18\x02 \x01(\x03R\vunreadCount\"\xbf\x01\n" +
+	"\x1eUpdateNotificationStateRequest\x12\x1c\n" +
+	"\x03ids\x18\x01 \x03(\x03B\n" +
+	"\xbaH\a\x92\x01\x04\b\x01\x10\x14R\x03ids\x12\x1b\n" +
 	"\x06unread\x18\x02 \x01(\bH\x00R\x06unread\x88\x01\x01\x12\x1d\n" +
 	"\astarred\x18\x03 \x01(\bH\x01R\astarred\x88\x01\x01\x12\x1f\n" +
 	"\barchived\x18\x04 \x01(\bH\x02R\barchived\x88\x01\x01B\t\n" +
@@ -1601,20 +1604,20 @@ const file_services_notifications_notifications_proto_rawDesc = "" +
 	"\funread_count\x18\x02 \x01(\x03R\vunreadCount\"#\n" +
 	"!GetNotificationPreferencesRequest\"}\n" +
 	"\"GetNotificationPreferencesResponse\x12W\n" +
-	"\vpreferences\x18\x01 \x03(\v2/.resources.notifications.NotificationPreferenceB\x04\xc8\xf3\x18\x01R\vpreferences\"\x9b\x01\n" +
-	"#UpdateNotificationPreferenceRequest\x12O\n" +
+	"\vpreferences\x18\x01 \x03(\v2/.resources.notifications.NotificationPreferenceB\x04\xc8\xf3\x18\x01R\vpreferences\"\xa3\x01\n" +
+	"#UpdateNotificationPreferenceRequest\x12W\n" +
 	"\n" +
-	"preference\x18\x01 \x01(\v2/.resources.notifications.NotificationPreferenceR\n" +
+	"preference\x18\x01 \x01(\v2/.resources.notifications.NotificationPreferenceB\x06\xbaH\x03\xc8\x01\x01R\n" +
 	"preference\x12\x19\n" +
 	"\x05reset\x18\x02 \x01(\bH\x00R\x05reset\x88\x01\x01B\b\n" +
 	"\x06_reset\"\x7f\n" +
 	"$UpdateNotificationPreferenceResponse\x12W\n" +
-	"\vpreferences\x18\x01 \x03(\v2/.resources.notifications.NotificationPreferenceB\x04\xc8\xf3\x18\x01R\vpreferences\"i\n" +
+	"\vpreferences\x18\x01 \x03(\v2/.resources.notifications.NotificationPreferenceB\x04\xc8\xf3\x18\x01R\vpreferences\"p\n" +
 	"\rStreamRequest\x12P\n" +
 	"\n" +
 	"clientview\x18\x01 \x01(\v2..resources.notifications.clientview.ClientViewH\x00R\n" +
-	"clientviewB\x06\n" +
-	"\x04data\"\x84\x05\n" +
+	"clientviewB\r\n" +
+	"\x04data\x12\x05\xbaH\x02\b\x01\"\x8b\x05\n" +
 	"\x0eStreamResponse\x12-\n" +
 	"\x12notification_count\x18\x01 \x01(\x03R\x11notificationCount\x12\x1d\n" +
 	"\arestart\x18\x02 \x01(\bH\x01R\arestart\x88\x01\x01\x12J\n" +
@@ -1625,8 +1628,8 @@ const file_services_notifications_notifications_proto_rawDesc = "" +
 	"\fsystem_event\x18\x06 \x01(\v2+.resources.notifications.events.SystemEventH\x00R\vsystemEvent\x12I\n" +
 	"\fmailer_event\x18\a \x01(\v2$.resources.mailer.events.MailerEventH\x00R\vmailerEvent\x12T\n" +
 	"\fobject_event\x18\b \x01(\v2/.resources.notifications.clientview.ObjectEventH\x00R\vobjectEvent\x12/\n" +
-	"\x12notification_state\x18\t \x01(\bH\x00R\x11notificationStateB\x06\n" +
-	"\x04dataB\n" +
+	"\x12notification_state\x18\t \x01(\bH\x00R\x11notificationStateB\r\n" +
+	"\x04data\x12\x05\xbaH\x02\b\x01B\n" +
 	"\n" +
 	"\b_restart2\xf3\x06\n" +
 	"\x14NotificationsService\x12\x82\x01\n" +

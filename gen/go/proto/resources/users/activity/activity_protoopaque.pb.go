@@ -9,6 +9,7 @@
 package usersactivity
 
 import (
+	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	_ "github.com/fivenet-app/fivenet/v2026/gen/go/proto/codegen/dbscanner"
 	_ "github.com/fivenet-app/fivenet/v2026/gen/go/proto/codegen/sanitizer"
 	labels "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/citizens/labels"
@@ -2459,10 +2460,10 @@ var File_resources_users_activity_activity_proto protoreflect.FileDescriptor
 
 const file_resources_users_activity_activity_proto_rawDesc = "" +
 	"\n" +
-	"'resources/users/activity/activity.proto\x12\x18resources.users.activity\x1a!codegen/dbscanner/dbscanner.proto\x1a!codegen/sanitizer/sanitizer.proto\x1a&resources/citizens/labels/labels.proto\x1a*resources/citizens/licenses/licenses.proto\x1a-resources/documents/relations/relations.proto\x1a\x19resources/file/file.proto\x1a%resources/properties/properties.proto\x1a#resources/timestamp/timestamp.proto\x1a resources/users/short/user.proto\x1a\x13tagger/tagger.proto\"\xdf\a\n" +
+	"'resources/users/activity/activity.proto\x12\x18resources.users.activity\x1a\x1bbuf/validate/validate.proto\x1a!codegen/dbscanner/dbscanner.proto\x1a!codegen/sanitizer/sanitizer.proto\x1a&resources/citizens/labels/labels.proto\x1a*resources/citizens/licenses/licenses.proto\x1a-resources/documents/relations/relations.proto\x1a\x19resources/file/file.proto\x1a%resources/properties/properties.proto\x1a#resources/timestamp/timestamp.proto\x1a resources/users/short/user.proto\x1a\x13tagger/tagger.proto\"\x86\b\n" +
 	"\fUserActivity\x12-\n" +
-	"\x02id\x18\x01 \x01(\x03B\x1d\x9a\x84\x9e\x03\x18alias:\"user_activity.id\"R\x02id\x12_\n" +
-	"\x04type\x18\x02 \x01(\x0e2*.resources.users.activity.UserActivityTypeB\x1f\x9a\x84\x9e\x03\x1aalias:\"user_activity.type\"R\x04type\x12d\n" +
+	"\x02id\x18\x01 \x01(\x03B\x1d\x9a\x84\x9e\x03\x18alias:\"user_activity.id\"R\x02id\x12g\n" +
+	"\x04type\x18\x02 \x01(\x0e2*.resources.users.activity.UserActivityTypeB'\xbaH\x05\x82\x01\x02\x10\x01\x9a\x84\x9e\x03\x1aalias:\"user_activity.type\"R\x04type\x12d\n" +
 	"\n" +
 	"created_at\x18\x03 \x01(\v2\x1e.resources.timestamp.TimestampB%\x9a\x84\x9e\x03 alias:\"user_activity.created_at\"R\tcreatedAt\x12F\n" +
 	"\x0esource_user_id\x18\x04 \x01(\x05B\x1b\x9a\x84\x9e\x03\x16alias:\"source_user_id\"H\x00R\fsourceUserId\x88\x01\x01\x12`\n" +
@@ -2470,16 +2471,16 @@ const file_resources_users_activity_activity_proto_rawDesc = "" +
 	"sourceUser\x88\x01\x01\x12A\n" +
 	"\x0etarget_user_id\x18\x06 \x01(\x05B\x1b\x9a\x84\x9e\x03\x16alias:\"target_user_id\"R\ftargetUserId\x12[\n" +
 	"\vtarget_user\x18\a \x01(\v2 .resources.users.short.UserShortB\x18\x9a\x84\x9e\x03\x13alias:\"target_user\"R\n" +
-	"targetUser\x126\n" +
-	"\x03key\x18\b \x01(\tB$\xda\xf3\x18\x02\b\x01\x9a\x84\x9e\x03\x19alias:\"user_activity.key\"R\x03key\x12?\n" +
-	"\x06reason\x18\t \x01(\tB'\xda\xf3\x18\x02\b\x01\x9a\x84\x9e\x03\x1calias:\"user_activity.reason\"R\x06reason\x12d\n" +
+	"targetUser\x12=\n" +
+	"\x03key\x18\b \x01(\tB+\xbaH\x04r\x02\x18@\xda\xf3\x18\x02\b\x01\x9a\x84\x9e\x03\x19alias:\"user_activity.key\"R\x03key\x12G\n" +
+	"\x06reason\x18\t \x01(\tB/\xbaH\x05r\x03\x18\xff\x01\xda\xf3\x18\x02\b\x01\x9a\x84\x9e\x03\x1calias:\"user_activity.reason\"R\x06reason\x12d\n" +
 	"\x04data\x18\n" +
-	" \x01(\v2*.resources.users.activity.UserActivityDataB\x1f\x9a\x84\x9e\x03\x1aalias:\"user_activity.data\"H\x02R\x04data\x88\x01\x01\x12A\n" +
-	"\told_value\x18\v \x01(\tB$\x9a\x84\x9e\x03\x1falias:\"user_activity.old_value\"R\boldValue\x12A\n" +
-	"\tnew_value\x18\f \x01(\tB$\x9a\x84\x9e\x03\x1falias:\"user_activity.new_value\"R\bnewValueB\x11\n" +
+	" \x01(\v2*.resources.users.activity.UserActivityDataB\x1f\x9a\x84\x9e\x03\x1aalias:\"user_activity.data\"H\x02R\x04data\x88\x01\x01\x12I\n" +
+	"\told_value\x18\v \x01(\tB,\xbaH\x05r\x03\x18\xff\x01\x9a\x84\x9e\x03\x1falias:\"user_activity.old_value\"R\boldValue\x12I\n" +
+	"\tnew_value\x18\f \x01(\tB,\xbaH\x05r\x03\x18\xff\x01\x9a\x84\x9e\x03\x1falias:\"user_activity.new_value\"R\bnewValueB\x11\n" +
 	"\x0f_source_user_idB\x0e\n" +
 	"\f_source_userB\a\n" +
-	"\x05_data\"\x8c\b\n" +
+	"\x05_data\"\x93\b\n" +
 	"\x10UserActivityData\x12G\n" +
 	"\vname_change\x18\x01 \x01(\v2$.resources.users.activity.NameChangeH\x00R\n" +
 	"nameChange\x12R\n" +
@@ -2498,8 +2499,8 @@ const file_resources_users_activity_activity_proto_rawDesc = "" +
 	"fineChange\x12S\n" +
 	"\x0fproperty_change\x18\v \x01(\v2(.resources.users.activity.PropertyChangeH\x00R\x0epropertyChange\x12G\n" +
 	"\vfile_change\x18\f \x01(\v2$.resources.users.activity.FileChangeH\x00R\n" +
-	"fileChange:\x06\xe2\xf3\x18\x02\b\x01B\x06\n" +
-	"\x04data\"0\n" +
+	"fileChange:\x06\xe2\xf3\x18\x02\b\x01B\r\n" +
+	"\x04data\x12\x05\xbaH\x02\b\x01\"0\n" +
 	"\n" +
 	"NameChange\x12\x10\n" +
 	"\x03old\x18\x01 \x01(\tR\x03old\x12\x10\n" +
@@ -2542,12 +2543,12 @@ const file_resources_users_activity_activity_proto_rawDesc = "" +
 	"\n" +
 	"_job_labelB\b\n" +
 	"\x06_gradeB\x0e\n" +
-	"\f_grade_label\"\x98\x01\n" +
+	"\f_grade_label\"\xa2\x01\n" +
 	"\x17CitizenDocumentRelation\x12\x14\n" +
 	"\x05added\x18\x01 \x01(\bR\x05added\x12\x1f\n" +
 	"\vdocument_id\x18\x02 \x01(\x03R\n" +
-	"documentId\x12F\n" +
-	"\brelation\x18\x03 \x01(\x0e2*.resources.documents.relations.DocRelationR\brelation\"j\n" +
+	"documentId\x12P\n" +
+	"\brelation\x18\x03 \x01(\x0e2*.resources.documents.relations.DocRelationB\b\xbaH\x05\x82\x01\x02\x10\x01R\brelation\"j\n" +
 	"\n" +
 	"JailChange\x12\x18\n" +
 	"\aseconds\x18\x01 \x01(\x05R\aseconds\x12\x14\n" +
@@ -2557,29 +2558,29 @@ const file_resources_users_activity_activity_proto_rawDesc = "" +
 	"\n" +
 	"FineChange\x12\x18\n" +
 	"\aremoved\x18\x01 \x01(\bR\aremoved\x12\x16\n" +
-	"\x06amount\x18\x02 \x01(\x03R\x06amount\"`\n" +
+	"\x06amount\x18\x02 \x01(\x03R\x06amount\"q\n" +
 	"\n" +
 	"FileChange\x12\x14\n" +
-	"\x05added\x18\x01 \x01(\bR\x05added\x12\x12\n" +
-	"\x04kind\x18\x02 \x01(\tR\x04kind\x12(\n" +
-	"\x04file\x18\x03 \x01(\v2\x14.resources.file.FileR\x04file\"\xf5\x02\n" +
-	"\x0ePropertyChange\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12E\n" +
+	"\x05added\x18\x01 \x01(\bR\x05added\x12\x1b\n" +
+	"\x04kind\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x18 R\x04kind\x120\n" +
+	"\x04file\x18\x03 \x01(\v2\x14.resources.file.FileB\x06\xbaH\x03\xc8\x01\x01R\x04file\"\x88\x03\n" +
+	"\x0ePropertyChange\x12\x19\n" +
+	"\x03key\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x18@R\x03key\x12E\n" +
 	"\told_value\x18\x02 \x01(\v2#.resources.properties.PropertyValueH\x00R\boldValue\x88\x01\x01\x12E\n" +
 	"\tnew_value\x18\x03 \x01(\v2#.resources.properties.PropertyValueH\x01R\bnewValue\x88\x01\x01\x12T\n" +
-	"\tlifecycle\x18\x04 \x01(\v21.resources.users.activity.PropertyLifecycleChangeH\x02R\tlifecycle\x88\x01\x01\x12C\n" +
-	"\x05cause\x18\x05 \x01(\x0e2-.resources.users.activity.PropertyChangeCauseR\x05causeB\f\n" +
+	"\tlifecycle\x18\x04 \x01(\v21.resources.users.activity.PropertyLifecycleChangeH\x02R\tlifecycle\x88\x01\x01\x12M\n" +
+	"\x05cause\x18\x05 \x01(\x0e2-.resources.users.activity.PropertyChangeCauseB\b\xbaH\x05\x82\x01\x02\x10\x01R\x05causeB\f\n" +
 	"\n" +
 	"_old_valueB\f\n" +
 	"\n" +
 	"_new_valueB\f\n" +
 	"\n" +
-	"_lifecycle\"\xfe\x01\n" +
+	"_lifecycle\"\x88\x02\n" +
 	"\x17PropertyLifecycleChange\x12B\n" +
 	"\n" +
 	"expires_at\x18\x01 \x01(\v2\x1e.resources.timestamp.TimestampH\x00R\texpiresAt\x88\x01\x01\x12%\n" +
-	"\x0eexpiry_cleared\x18\x02 \x01(\bR\rexpiryCleared\x12&\n" +
-	"\fstate_reason\x18\x03 \x01(\tH\x01R\vstateReason\x88\x01\x01\x120\n" +
+	"\x0eexpiry_cleared\x18\x02 \x01(\bR\rexpiryCleared\x120\n" +
+	"\fstate_reason\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\xff\x01H\x01R\vstateReason\x88\x01\x01\x120\n" +
 	"\x14state_reason_cleared\x18\x04 \x01(\bR\x12stateReasonClearedB\r\n" +
 	"\v_expires_atB\x0f\n" +
 	"\r_state_reason*\xbf\x03\n" +

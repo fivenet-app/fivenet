@@ -9,6 +9,7 @@
 package groupsshort
 
 import (
+	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -176,14 +177,14 @@ var File_resources_jobs_groups_short_group_member_short_proto protoreflect.FileD
 
 const file_resources_jobs_groups_short_group_member_short_proto_rawDesc = "" +
 	"\n" +
-	"4resources/jobs/groups/short/group_member_short.proto\x12\x1bresources.jobs.groups.short\"\xbd\x01\n" +
-	"\x10GroupMemberShort\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x10\n" +
-	"\x03job\x18\x02 \x01(\tR\x03job\x12\x12\n" +
-	"\x04name\x18\x03 \x01(\tR\x04name\x12\"\n" +
+	"4resources/jobs/groups/short/group_member_short.proto\x12\x1bresources.jobs.groups.short\x1a\x1bbuf/validate/validate.proto\"\xeb\x01\n" +
+	"\x10GroupMemberShort\x12\x17\n" +
+	"\x02id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x02id\x12\x19\n" +
+	"\x03job\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x18\x14R\x03job\x12\x1c\n" +
+	"\x04name\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01R\x04name\x12+\n" +
 	"\n" +
-	"short_name\x18\x04 \x01(\tH\x00R\tshortName\x88\x01\x01\x12\x19\n" +
-	"\x05color\x18\x05 \x01(\tH\x01R\x05color\x88\x01\x01\x12\x1b\n" +
+	"short_name\x18\x04 \x01(\tB\a\xbaH\x04r\x02\x18 H\x00R\tshortName\x88\x01\x01\x12\"\n" +
+	"\x05color\x18\x05 \x01(\tB\a\xbaH\x04r\x02\x18 H\x01R\x05color\x88\x01\x01\x12\x1b\n" +
 	"\tis_leader\x18\x06 \x01(\bR\bisLeaderB\r\n" +
 	"\v_short_nameB\b\n" +
 	"\x06_colorB[ZYgithub.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/jobs/groups/short;groupsshortb\x06proto3"

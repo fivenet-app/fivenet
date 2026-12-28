@@ -9,6 +9,7 @@
 package jobs
 
 import (
+	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -185,12 +186,12 @@ var File_resources_jobs_user_selector_proto protoreflect.FileDescriptor
 
 const file_resources_jobs_user_selector_proto_rawDesc = "" +
 	"\n" +
-	"\"resources/jobs/user_selector.proto\x12\x0eresources.jobs\"d\n" +
-	"\fUserSelector\x12\x19\n" +
-	"\buser_ids\x18\x01 \x03(\x05R\auserIds\x129\n" +
-	"\x06groups\x18\x02 \x01(\v2!.resources.jobs.GroupUserSelectorR\x06groups\"_\n" +
-	"\x11GroupUserSelector\x12\x1b\n" +
-	"\tgroup_ids\x18\x01 \x03(\x03R\bgroupIds\x12'\n" +
+	"\"resources/jobs/user_selector.proto\x12\x0eresources.jobs\x1a\x1bbuf/validate/validate.proto\"t\n" +
+	"\fUserSelector\x12)\n" +
+	"\buser_ids\x18\x01 \x03(\x05B\x0e\xbaH\v\x92\x01\b\x102\"\x04\x1a\x02 \x00R\auserIds\x129\n" +
+	"\x06groups\x18\x02 \x01(\v2!.resources.jobs.GroupUserSelectorR\x06groups\"o\n" +
+	"\x11GroupUserSelector\x12+\n" +
+	"\tgroup_ids\x18\x01 \x03(\x03B\x0e\xbaH\v\x92\x01\b\x10\x05\"\x04\"\x02 \x00R\bgroupIds\x12'\n" +
 	"\x0finclude_leaders\x18\x02 \x01(\bR\x0eincludeLeadersJ\x04\b\x03\x10\x04BGZEgithub.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/jobs;jobsb\x06proto3"
 
 var file_resources_jobs_user_selector_proto_msgTypes = make([]protoimpl.MessageInfo, 2)

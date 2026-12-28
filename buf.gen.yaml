@@ -8,15 +8,11 @@ plugins:
       - paths=source_relative
       - default_api_level=API_HYBRID
     include_wkt: false
-    exclude_types:
-      - buf.validate
   - remote: buf.build/grpc/go:v1.5.1
     out: ./gen/go/proto
     opt:
       - paths=source_relative
     include_wkt: false
-    exclude_types:
-      - buf.validate
   - local: ["go", "run", "./internal/cmd/protoc-gen-backend"]
     out: ./gen/go/proto
     opt:

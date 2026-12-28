@@ -9,6 +9,7 @@
 package notificationsevents
 
 import (
+	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	clientconfig "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/clientconfig"
 	props "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/jobs/props"
 	notifications "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/notifications"
@@ -916,7 +917,7 @@ var File_resources_notifications_events_events_proto protoreflect.FileDescriptor
 
 const file_resources_notifications_events_events_proto_rawDesc = "" +
 	"\n" +
-	"+resources/notifications/events/events.proto\x12\x1eresources.notifications.events\x1a)resources/clientconfig/clientconfig.proto\x1a resources/jobs/props/props.proto\x1a+resources/notifications/notifications.proto\x1a!resources/userinfo/userinfo.proto\"\xae\x04\n" +
+	"+resources/notifications/events/events.proto\x12\x1eresources.notifications.events\x1a\x1bbuf/validate/validate.proto\x1a)resources/clientconfig/clientconfig.proto\x1a resources/jobs/props/props.proto\x1a+resources/notifications/notifications.proto\x1a!resources/userinfo/userinfo.proto\"\xb5\x04\n" +
 	"\tUserEvent\x12&\n" +
 	"\funread_count\x18\a \x01(\x03H\x01R\vunreadCount\x88\x01\x01\x12%\n" +
 	"\rrefresh_token\x18\x01 \x01(\bH\x00R\frefreshToken\x12K\n" +
@@ -925,19 +926,19 @@ const file_resources_notifications_events_events_proto_rawDesc = "" +
 	"\x11user_info_changed\x18\x04 \x01(\v2#.resources.userinfo.UserInfoChangedH\x00R\x0fuserInfoChanged\x12`\n" +
 	"\x16account_groups_changed\x18\x05 \x01(\v2(.resources.userinfo.AccountGroupsChangedH\x00R\x14accountGroupsChanged\x12>\n" +
 	"\x1anotifications_unread_count\x18\x06 \x01(\x03H\x00R\x18notificationsUnreadCount\x12;\n" +
-	"\x19work_context_jobs_changed\x18\b \x01(\bH\x00R\x16workContextJobsChangedB\x06\n" +
-	"\x04dataB\x0f\n" +
-	"\r_unread_count\"Q\n" +
+	"\x19work_context_jobs_changed\x18\b \x01(\bH\x00R\x16workContextJobsChangedB\r\n" +
+	"\x04data\x12\x05\xbaH\x02\b\x01B\x0f\n" +
+	"\r_unread_count\"X\n" +
 	"\bJobEvent\x12=\n" +
-	"\tjob_props\x18\x01 \x01(\v2\x1e.resources.jobs.props.JobPropsH\x00R\bjobPropsB\x06\n" +
-	"\x04data\">\n" +
+	"\tjob_props\x18\x01 \x01(\v2\x1e.resources.jobs.props.JobPropsH\x00R\bjobPropsB\r\n" +
+	"\x04data\x12\x05\xbaH\x02\b\x01\"E\n" +
 	"\rJobGradeEvent\x12%\n" +
-	"\rrefresh_token\x18\x01 \x01(\bH\x00R\frefreshTokenB\x06\n" +
-	"\x04data\"\x87\x01\n" +
+	"\rrefresh_token\x18\x01 \x01(\bH\x00R\frefreshTokenB\r\n" +
+	"\x04data\x12\x05\xbaH\x02\b\x01\"\x8e\x01\n" +
 	"\vSystemEvent\x12K\n" +
 	"\rclient_config\x18\x01 \x01(\v2$.resources.clientconfig.ClientConfigH\x00R\fclientConfig\x12#\n" +
-	"\flaws_changed\x18\x02 \x01(\bH\x00R\vlawsChangedB\x06\n" +
-	"\x04dataBfZdgithub.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/notifications/events;notificationseventsb\x06proto3"
+	"\flaws_changed\x18\x02 \x01(\bH\x00R\vlawsChangedB\r\n" +
+	"\x04data\x12\x05\xbaH\x02\b\x01BfZdgithub.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/notifications/events;notificationseventsb\x06proto3"
 
 var file_resources_notifications_events_events_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_resources_notifications_events_events_proto_goTypes = []any{

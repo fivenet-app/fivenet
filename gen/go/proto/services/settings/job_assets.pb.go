@@ -9,6 +9,7 @@
 package settings
 
 import (
+	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	_ "github.com/fivenet-app/fivenet/v2026/gen/go/proto/codegen/itemslen"
 	_ "github.com/fivenet-app/fivenet/v2026/gen/go/proto/codegen/perms"
 	_ "github.com/fivenet-app/fivenet/v2026/gen/go/proto/codegen/sanitizer"
@@ -421,22 +422,22 @@ var File_services_settings_job_assets_proto protoreflect.FileDescriptor
 
 const file_services_settings_job_assets_proto_rawDesc = "" +
 	"\n" +
-	"\"services/settings/job_assets.proto\x12\x11services.settings\x1a\x1fcodegen/itemslen/itemslen.proto\x1a\x19codegen/perms/perms.proto\x1a!codegen/sanitizer/sanitizer.proto\x1a(resources/common/database/database.proto\x1a\x1eresources/file/filestore.proto\x1a\x1eresources/jobs/job_asset.proto\"d\n" +
-	"\x14ListJobAssetsRequest\x12L\n" +
+	"\"services/settings/job_assets.proto\x12\x11services.settings\x1a\x1bbuf/validate/validate.proto\x1a\x1fcodegen/itemslen/itemslen.proto\x1a\x19codegen/perms/perms.proto\x1a!codegen/sanitizer/sanitizer.proto\x1a(resources/common/database/database.proto\x1a\x1eresources/file/filestore.proto\x1a\x1eresources/jobs/job_asset.proto\"l\n" +
+	"\x14ListJobAssetsRequest\x12T\n" +
 	"\n" +
-	"pagination\x18\x01 \x01(\v2,.resources.common.database.PaginationRequestR\n" +
-	"pagination\"\x9e\x01\n" +
-	"\x15ListJobAssetsResponse\x12M\n" +
+	"pagination\x18\x01 \x01(\v2,.resources.common.database.PaginationRequestB\x06\xbaH\x03\xc8\x01\x01R\n" +
+	"pagination\"\xa6\x01\n" +
+	"\x15ListJobAssetsResponse\x12U\n" +
 	"\n" +
-	"pagination\x18\x01 \x01(\v2-.resources.common.database.PaginationResponseR\n" +
+	"pagination\x18\x01 \x01(\v2-.resources.common.database.PaginationResponseB\x06\xbaH\x03\xc8\x01\x01R\n" +
 	"pagination\x126\n" +
-	"\x06assets\x18\x02 \x03(\v2\x18.resources.jobs.JobAssetB\x04\xc8\xf3\x18\x01R\x06assets\"'\n" +
-	"\x15DeleteJobAssetRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x03R\x02id\"\x18\n" +
-	"\x16DeleteJobAssetResponse\"T\n" +
-	"\x15UpdateJobAssetRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x03R\x02id\x12+\n" +
-	"\fdisplay_name\x18\x02 \x01(\tB\b\xda\xf3\x18\x04\b\x01\x18\x01R\vdisplayName\"H\n" +
+	"\x06assets\x18\x02 \x03(\v2\x18.resources.jobs.JobAssetB\x04\xc8\xf3\x18\x01R\x06assets\"0\n" +
+	"\x15DeleteJobAssetRequest\x12\x17\n" +
+	"\x02id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x02id\"\x18\n" +
+	"\x16DeleteJobAssetResponse\"g\n" +
+	"\x15UpdateJobAssetRequest\x12\x17\n" +
+	"\x02id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x02id\x125\n" +
+	"\fdisplay_name\x18\x02 \x01(\tB\x12\xbaH\ar\x05\x10\x01\x18\xff\x01\xda\xf3\x18\x04\b\x01\x18\x01R\vdisplayName\"H\n" +
 	"\x16UpdateJobAssetResponse\x12.\n" +
 	"\x05asset\x18\x01 \x01(\v2\x18.resources.jobs.JobAssetR\x05asset2\xfa\x04\n" +
 	"\x11JobsAssetsService\x12j\n" +

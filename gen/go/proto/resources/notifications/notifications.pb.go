@@ -9,6 +9,7 @@
 package notifications
 
 import (
+	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	_ "github.com/fivenet-app/fivenet/v2026/gen/go/proto/codegen/dbscanner"
 	_ "github.com/fivenet-app/fivenet/v2026/gen/go/proto/codegen/sanitizer"
 	common "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/common"
@@ -1150,10 +1151,10 @@ var File_resources_notifications_notifications_proto protoreflect.FileDescriptor
 
 const file_resources_notifications_notifications_proto_rawDesc = "" +
 	"\n" +
-	"+resources/notifications/notifications.proto\x12\x17resources.notifications\x1a!codegen/dbscanner/dbscanner.proto\x1a!codegen/sanitizer/sanitizer.proto\x1a\x1bresources/common/i18n.proto\x1a#resources/timestamp/timestamp.proto\x1a resources/users/short/user.proto\"\xd6\x02\n" +
-	"\x16NotificationPreference\x12I\n" +
-	"\bcategory\x18\x01 \x01(\x0e2-.resources.notifications.NotificationCategoryR\bcategory\x12=\n" +
-	"\x04kind\x18\x02 \x01(\x0e2).resources.notifications.NotificationKindR\x04kind\x12(\n" +
+	"+resources/notifications/notifications.proto\x12\x17resources.notifications\x1a\x1bbuf/validate/validate.proto\x1a!codegen/dbscanner/dbscanner.proto\x1a!codegen/sanitizer/sanitizer.proto\x1a\x1bresources/common/i18n.proto\x1a#resources/timestamp/timestamp.proto\x1a resources/users/short/user.proto\"\xea\x02\n" +
+	"\x16NotificationPreference\x12S\n" +
+	"\bcategory\x18\x01 \x01(\x0e2-.resources.notifications.NotificationCategoryB\b\xbaH\x05\x82\x01\x02\x10\x01R\bcategory\x12G\n" +
+	"\x04kind\x18\x02 \x01(\x0e2).resources.notifications.NotificationKindB\b\xbaH\x05\x82\x01\x02\x10\x01R\x04kind\x12(\n" +
 	"\rinbox_enabled\x18\x03 \x01(\bH\x00R\finboxEnabled\x88\x01\x01\x12(\n" +
 	"\rtoast_enabled\x18\x04 \x01(\bH\x01R\ftoastEnabled\x88\x01\x01\x12(\n" +
 	"\rsound_enabled\x18\x05 \x01(\bH\x02R\fsoundEnabled\x88\x01\x01B\x10\n" +
@@ -1163,25 +1164,25 @@ const file_resources_notifications_notifications_proto_rawDesc = "" +
 	"\x14NotificationDelivery\x12#\n" +
 	"\rinbox_enabled\x18\x01 \x01(\bR\finboxEnabled\x12#\n" +
 	"\rtoast_enabled\x18\x02 \x01(\bR\ftoastEnabled\x12#\n" +
-	"\rsound_enabled\x18\x03 \x01(\bR\fsoundEnabled\"\x9b\a\n" +
+	"\rsound_enabled\x18\x03 \x01(\bR\fsoundEnabled\"\xdd\a\n" +
 	"\fNotification\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12=\n" +
 	"\n" +
 	"created_at\x18\x02 \x01(\v2\x1e.resources.timestamp.TimestampR\tcreatedAt\x127\n" +
-	"\aread_at\x18\x03 \x01(\v2\x1e.resources.timestamp.TimestampR\x06readAt\x12\x17\n" +
-	"\auser_id\x18\x04 \x01(\x05R\x06userId\x128\n" +
-	"\x05title\x18\x05 \x01(\v2\x1a.resources.common.I18NItemB\x06\xda\xf3\x18\x02\b\x01R\x05title\x12=\n" +
-	"\x04type\x18\x06 \x01(\x0e2).resources.notifications.NotificationTypeR\x04type\x12<\n" +
-	"\acontent\x18\a \x01(\v2\x1a.resources.common.I18NItemB\x06\xda\xf3\x18\x02\b\x01R\acontent\x12I\n" +
-	"\bcategory\x18\b \x01(\x0e2-.resources.notifications.NotificationCategoryR\bcategory\x126\n" +
+	"\aread_at\x18\x03 \x01(\v2\x1e.resources.timestamp.TimestampR\x06readAt\x12 \n" +
+	"\auser_id\x18\x04 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\x06userId\x128\n" +
+	"\x05title\x18\x05 \x01(\v2\x1a.resources.common.I18NItemB\x06\xda\xf3\x18\x02\b\x01R\x05title\x12G\n" +
+	"\x04type\x18\x06 \x01(\x0e2).resources.notifications.NotificationTypeB\b\xbaH\x05\x82\x01\x02\x10\x01R\x04type\x12<\n" +
+	"\acontent\x18\a \x01(\v2\x1a.resources.common.I18NItemB\x06\xda\xf3\x18\x02\b\x01R\acontent\x12S\n" +
+	"\bcategory\x18\b \x01(\x0e2-.resources.notifications.NotificationCategoryB\b\xbaH\x05\x82\x01\x02\x10\x01R\bcategory\x126\n" +
 	"\x04data\x18\t \x01(\v2\x1d.resources.notifications.DataH\x00R\x04data\x88\x01\x01\x12\x1d\n" +
 	"\astarred\x18\n" +
-	" \x01(\bH\x01R\astarred\x88\x01\x01\x12=\n" +
-	"\x04kind\x18\v \x01(\x0e2).resources.notifications.NotificationKindR\x04kind\x12'\n" +
-	"\ractor_user_id\x18\f \x01(\x05H\x02R\vactorUserId\x88\x01\x01\x12$\n" +
-	"\ventity_type\x18\r \x01(\tH\x03R\n" +
-	"entityType\x88\x01\x01\x12 \n" +
-	"\tentity_id\x18\x0e \x01(\x03H\x04R\bentityId\x88\x01\x01\x12?\n" +
+	" \x01(\bH\x01R\astarred\x88\x01\x01\x12G\n" +
+	"\x04kind\x18\v \x01(\x0e2).resources.notifications.NotificationKindB\b\xbaH\x05\x82\x01\x02\x10\x01R\x04kind\x120\n" +
+	"\ractor_user_id\x18\f \x01(\x05B\a\xbaH\x04\x1a\x02(\x00H\x02R\vactorUserId\x88\x01\x01\x12-\n" +
+	"\ventity_type\x18\r \x01(\tB\a\xbaH\x04r\x02\x18@H\x03R\n" +
+	"entityType\x88\x01\x01\x12)\n" +
+	"\tentity_id\x18\x0e \x01(\x03B\a\xbaH\x04\"\x02(\x00H\x04R\bentityId\x88\x01\x01\x12?\n" +
 	"\varchived_at\x18\x0f \x01(\v2\x1e.resources.timestamp.TimestampR\n" +
 	"archivedAt\x12N\n" +
 	"\bdelivery\x18\x10 \x01(\v2-.resources.notifications.NotificationDeliveryH\x05R\bdelivery\x88\x01\x01B\a\n" +

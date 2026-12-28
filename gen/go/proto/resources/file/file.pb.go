@@ -9,6 +9,7 @@
 package file
 
 import (
+	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	timestamp "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/timestamp"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -215,15 +216,15 @@ var File_resources_file_file_proto protoreflect.FileDescriptor
 
 const file_resources_file_file_proto_rawDesc = "" +
 	"\n" +
-	"\x19resources/file/file.proto\x12\x0eresources.file\x1a\x19resources/file/meta.proto\x1a#resources/timestamp/timestamp.proto\"\xc9\x02\n" +
-	"\x04File\x12 \n" +
-	"\tparent_id\x18\x01 \x01(\x03H\x00R\bparentId\x88\x01\x01\x12\x0e\n" +
-	"\x02id\x18\x02 \x01(\x03R\x02id\x12\x1b\n" +
-	"\tfile_path\x18\x03 \x01(\tR\bfilePath\x12B\n" +
+	"\x19resources/file/file.proto\x12\x0eresources.file\x1a\x1bbuf/validate/validate.proto\x1a\x19resources/file/meta.proto\x1a#resources/timestamp/timestamp.proto\"\xf7\x02\n" +
+	"\x04File\x12)\n" +
+	"\tparent_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00H\x00R\bparentId\x88\x01\x01\x12\x17\n" +
+	"\x02id\x18\x02 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x02id\x12%\n" +
+	"\tfile_path\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x04R\bfilePath\x12B\n" +
 	"\n" +
-	"created_at\x18\x04 \x01(\v2\x1e.resources.timestamp.TimestampH\x01R\tcreatedAt\x88\x01\x01\x12\x1b\n" +
-	"\tbyte_size\x18\x05 \x01(\x03R\bbyteSize\x12!\n" +
-	"\fcontent_type\x18\x06 \x01(\tR\vcontentType\x121\n" +
+	"created_at\x18\x04 \x01(\v2\x1e.resources.timestamp.TimestampH\x01R\tcreatedAt\x88\x01\x01\x12$\n" +
+	"\tbyte_size\x18\x05 \x01(\x03B\a\xbaH\x04\"\x02(\x00R\bbyteSize\x12*\n" +
+	"\fcontent_type\x18\x06 \x01(\tB\a\xbaH\x04r\x02\x18\x7fR\vcontentType\x121\n" +
 	"\x04meta\x18\a \x01(\v2\x18.resources.file.FileMetaH\x02R\x04meta\x88\x01\x01\x12\x15\n" +
 	"\x06is_dir\x18\b \x01(\bR\x05isDirB\f\n" +
 	"\n" +

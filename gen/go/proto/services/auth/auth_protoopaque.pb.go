@@ -9,6 +9,7 @@
 package auth
 
 import (
+	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	_ "github.com/fivenet-app/fivenet/v2026/gen/go/proto/codegen/audit"
 	_ "github.com/fivenet-app/fivenet/v2026/gen/go/proto/codegen/perms"
 	_ "github.com/fivenet-app/fivenet/v2026/gen/go/proto/codegen/sanitizer"
@@ -2368,10 +2369,10 @@ var File_services_auth_auth_proto protoreflect.FileDescriptor
 
 const file_services_auth_auth_proto_rawDesc = "" +
 	"\n" +
-	"\x18services/auth/auth.proto\x12\rservices.auth\x1a\x1ccodegen/audit/redacted.proto\x1a\x19codegen/perms/perms.proto\x1a!codegen/sanitizer/sanitizer.proto\x1a!resources/accounts/accounts.proto\x1a&resources/accounts/oauth2/oauth2.proto\x1a resources/jobs/props/props.proto\x1a7resources/permissions/authorization/authorization.proto\x1a#resources/timestamp/timestamp.proto\x1a\x1aresources/users/user.proto\x1a\x13tagger/tagger.proto\"L\n" +
-	"\fLoginRequest\x12\x1a\n" +
-	"\busername\x18\x01 \x01(\tR\busername\x12 \n" +
-	"\bpassword\x18\x02 \x01(\tB\x04\xf0\xf3\x18\x01R\bpassword\"\xe1\x01\n" +
+	"\x18services/auth/auth.proto\x12\rservices.auth\x1a\x1bbuf/validate/validate.proto\x1a\x1ccodegen/audit/redacted.proto\x1a\x19codegen/perms/perms.proto\x1a!codegen/sanitizer/sanitizer.proto\x1a!resources/accounts/accounts.proto\x1a&resources/accounts/oauth2/oauth2.proto\x1a resources/jobs/props/props.proto\x1a7resources/permissions/authorization/authorization.proto\x1a#resources/timestamp/timestamp.proto\x1a\x1aresources/users/user.proto\x1a\x13tagger/tagger.proto\"\x80\x01\n" +
+	"\fLoginRequest\x12E\n" +
+	"\busername\x18\x01 \x01(\tB)\xbaH&r$\x10\x03\x18\x182\x1e(?i)^[0-9A-ZÄÖÜß_-]{3,24}$R\busername\x12)\n" +
+	"\bpassword\x18\x02 \x01(\tB\r\xbaH\x06r\x04\x10\x06(F\xf0\xf3\x18\x01R\bpassword\"\xe1\x01\n" +
 	"\rLoginResponse\x128\n" +
 	"\aexpires\x18\x01 \x01(\v2\x1e.resources.timestamp.TimestampR\aexpires\x12\x1d\n" +
 	"\n" +
@@ -2381,25 +2382,27 @@ const file_services_auth_auth_proto_rawDesc = "" +
 	"\x05_char\"\x0f\n" +
 	"\rLogoutRequest\"*\n" +
 	"\x0eLogoutResponse\x12\x18\n" +
-	"\asuccess\x18\x01 \x01(\bR\asuccess\"\x81\x01\n" +
-	"\x14CreateAccountRequest\x12!\n" +
-	"\treg_token\x18\x01 \x01(\tB\x04\xf0\xf3\x18\x01R\bregToken\x12$\n" +
-	"\busername\x18\x02 \x01(\tB\b\xda\xf3\x18\x04\b\x01\x18\x01R\busername\x12 \n" +
-	"\bpassword\x18\x03 \x01(\tB\x04\xf0\xf3\x18\x01R\bpassword\"6\n" +
+	"\asuccess\x18\x01 \x01(\bR\asuccess\"\xc7\x01\n" +
+	"\x14CreateAccountRequest\x125\n" +
+	"\treg_token\x18\x01 \x01(\tB\x18\xbaH\x11r\x0f2\n" +
+	"^[0-9]{6}$\x98\x01\x06\xf0\xf3\x18\x01R\bregToken\x12M\n" +
+	"\busername\x18\x02 \x01(\tB1\xbaH&r$\x10\x03\x18\x182\x1e(?i)^[0-9A-ZÄÖÜß_-]{3,24}$\xda\xf3\x18\x04\b\x01\x18\x01R\busername\x12)\n" +
+	"\bpassword\x18\x03 \x01(\tB\r\xbaH\x06r\x04\x10\x06(F\xf0\xf3\x18\x01R\bpassword\"6\n" +
 	"\x15CreateAccountResponse\x12\x1d\n" +
 	"\n" +
-	"account_id\x18\x01 \x01(\x03R\taccountId\"q\n" +
-	"\x15ChangePasswordRequest\x12/\n" +
-	"\x10current_password\x18\x01 \x01(\tB\x04\xf0\xf3\x18\x01R\x0fcurrentPassword\x12'\n" +
-	"\fnew_password\x18\x02 \x01(\tB\x04\xf0\xf3\x18\x01R\vnewPassword\"\x18\n" +
-	"\x16ChangePasswordResponse\"o\n" +
-	"\x15ChangeUsernameRequest\x12)\n" +
-	"\x10current_username\x18\x01 \x01(\tR\x0fcurrentUsername\x12+\n" +
-	"\fnew_username\x18\x02 \x01(\tB\b\xda\xf3\x18\x04\b\x01\x18\x01R\vnewUsername\"\x18\n" +
-	"\x16ChangeUsernameResponse\"R\n" +
-	"\x15ForgotPasswordRequest\x12!\n" +
-	"\treg_token\x18\x01 \x01(\tB\x04\xf0\xf3\x18\x01R\bregToken\x12\x16\n" +
-	"\x03new\x18\x02 \x01(\tB\x04\xf0\xf3\x18\x01R\x03new\"\x18\n" +
+	"account_id\x18\x01 \x01(\x03R\taccountId\"\x83\x01\n" +
+	"\x15ChangePasswordRequest\x128\n" +
+	"\x10current_password\x18\x01 \x01(\tB\r\xbaH\x06r\x04\x10\x06(F\xf0\xf3\x18\x01R\x0fcurrentPassword\x120\n" +
+	"\fnew_password\x18\x02 \x01(\tB\r\xbaH\x06r\x04\x10\x06(F\xf0\xf3\x18\x01R\vnewPassword\"\x18\n" +
+	"\x16ChangePasswordResponse\"\xc3\x01\n" +
+	"\x15ChangeUsernameRequest\x12T\n" +
+	"\x10current_username\x18\x01 \x01(\tB)\xbaH&r$\x10\x03\x18\x182\x1e(?i)^[0-9A-ZÄÖÜß_-]{3,24}$R\x0fcurrentUsername\x12T\n" +
+	"\fnew_username\x18\x02 \x01(\tB1\xbaH&r$\x10\x03\x18\x182\x1e(?i)^[0-9A-ZÄÖÜß_-]{3,24}$\xda\xf3\x18\x04\b\x01\x18\x01R\vnewUsername\"\x18\n" +
+	"\x16ChangeUsernameResponse\"o\n" +
+	"\x15ForgotPasswordRequest\x125\n" +
+	"\treg_token\x18\x01 \x01(\tB\x18\xbaH\x11r\x0f2\n" +
+	"^[0-9]{6}$\x98\x01\x06\xf0\xf3\x18\x01R\bregToken\x12\x1f\n" +
+	"\x03new\x18\x02 \x01(\tB\r\xbaH\x06r\x04\x10\x06(F\xf0\xf3\x18\x01R\x03new\"\x18\n" +
 	"\x16ForgotPasswordResponse\"\x17\n" +
 	"\x15GetAccountInfoRequest\"\xfe\x01\n" +
 	"\x16GetAccountInfoResponse\x125\n" +
@@ -2415,9 +2418,9 @@ const file_services_auth_auth_proto_rawDesc = "" +
 	"\x13can_be_config_admin\x18\x04 \x01(\bR\x10canBeConfigAdmin\"\x16\n" +
 	"\x14GetCharactersRequest\"L\n" +
 	"\x15GetCharactersResponse\x123\n" +
-	"\x05chars\x18\x01 \x03(\v2\x1d.resources.accounts.CharacterR\x05chars\"\xb5\x01\n" +
-	"\x16ChooseCharacterRequest\x12\x17\n" +
-	"\achar_id\x18\x01 \x01(\x05R\x06charId\x120\n" +
+	"\x05chars\x18\x01 \x03(\v2\x1d.resources.accounts.CharacterR\x05chars\"\xbe\x01\n" +
+	"\x16ChooseCharacterRequest\x12 \n" +
+	"\achar_id\x18\x01 \x01(\x05B\a\xbaH\x04\x1a\x02 \x00R\x06charId\x120\n" +
 	"\x11restore_superuser\x18\x02 \x01(\bH\x00R\x10restoreSuperuser\x88\x01\x01\x12(\n" +
 	"\rsuperuser_job\x18\x03 \x01(\tH\x01R\fsuperuserJob\x88\x01\x01B\x14\n" +
 	"\x12_restore_superuserB\x10\n" +
@@ -2428,17 +2431,17 @@ const file_services_auth_auth_proto_rawDesc = "" +
 	"\aexpires\x18\x03 \x01(\v2\x1e.resources.timestamp.TimestampR\aexpires\x12;\n" +
 	"\tjob_props\x18\x04 \x01(\v2\x1e.resources.jobs.props.JobPropsR\bjobProps\x12<\n" +
 	"\x04char\x18\x05 \x01(\v2\x15.resources.users.UserB\x11\x9a\x84\x9e\x03\falias:\"user\"R\x04char\x12]\n" +
-	"\rauthorization\x18\b \x01(\v27.resources.permissions.authorization.AuthorizationStateR\rauthorizationJ\x04\b\x06\x10\aJ\x04\b\a\x10\b\"4\n" +
-	"\x15ImpersonateJobRequest\x12\x1b\n" +
-	"\tjob_grade\x18\x01 \x01(\x05R\bjobGrade\"\xa7\x02\n" +
+	"\rauthorization\x18\b \x01(\v27.resources.permissions.authorization.AuthorizationStateR\rauthorizationJ\x04\b\x06\x10\aJ\x04\b\a\x10\b\"F\n" +
+	"\x15ImpersonateJobRequest\x12-\n" +
+	"\tjob_grade\x18\x01 \x01(\x05B\x10\xbaH\r\x1a\v(\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01R\bjobGrade\"\xa7\x02\n" +
 	"\x16ImpersonateJobResponse\x12\x14\n" +
 	"\x05token\x18\x01 \x01(\tR\x05token\x128\n" +
 	"\aexpires\x18\x02 \x01(\v2\x1e.resources.timestamp.TimestampR\aexpires\x12<\n" +
 	"\x04char\x18\x03 \x01(\v2\x15.resources.users.UserB\x11\x9a\x84\x9e\x03\falias:\"user\"R\x04char\x12]\n" +
 	"\rauthorization\x18\a \x01(\v27.resources.permissions.authorization.AuthorizationStateR\rauthorization\x12\x14\n" +
-	"\x05state\x18\x06 \x01(\bR\x05stateJ\x04\b\x04\x10\x05J\x04\b\x05\x10\x06\"8\n" +
-	"\x17SelectSessionJobRequest\x12\x15\n" +
-	"\x03job\x18\x01 \x01(\tH\x00R\x03job\x88\x01\x01B\x06\n" +
+	"\x05state\x18\x06 \x01(\bR\x05stateJ\x04\b\x04\x10\x05J\x04\b\x05\x10\x06\"A\n" +
+	"\x17SelectSessionJobRequest\x12\x1e\n" +
+	"\x03job\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x18\x14H\x00R\x03job\x88\x01\x01B\x06\n" +
 	"\x04_job\"\x85\x03\n" +
 	"\x18SelectSessionJobResponse\x12\x14\n" +
 	"\x05token\x18\x01 \x01(\tR\x05token\x128\n" +
@@ -2449,14 +2452,14 @@ const file_services_auth_auth_proto_rawDesc = "" +
 	"\x12session_job_active\x18\x06 \x01(\bR\x10sessionJobActiveB\f\n" +
 	"\n" +
 	"_job_props\"\x1a\n" +
-	"\x18RefreshSessionJobRequest\"@\n" +
-	"\x18DeleteSocialLoginRequest\x12$\n" +
-	"\bprovider\x18\x01 \x01(\tB\b\xda\xf3\x18\x04\b\x01\x18\x01R\bprovider\"5\n" +
+	"\x18RefreshSessionJobRequest\"G\n" +
+	"\x18DeleteSocialLoginRequest\x12+\n" +
+	"\bprovider\x18\x01 \x01(\tB\x0f\xbaH\x04r\x02\x182\xda\xf3\x18\x04\b\x01\x18\x01R\bprovider\"5\n" +
 	"\x19DeleteSocialLoginResponse\x12\x18\n" +
-	"\asuccess\x18\x01 \x01(\bR\asuccess\"V\n" +
+	"\asuccess\x18\x01 \x01(\bR\asuccess\"_\n" +
 	"\x17SetSuperuserModeRequest\x12\x1c\n" +
-	"\tsuperuser\x18\x01 \x01(\bR\tsuperuser\x12\x15\n" +
-	"\x03job\x18\x02 \x01(\tH\x00R\x03job\x88\x01\x01B\x06\n" +
+	"\tsuperuser\x18\x01 \x01(\bR\tsuperuser\x12\x1e\n" +
+	"\x03job\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x18\x14H\x00R\x03job\x88\x01\x01B\x06\n" +
 	"\x04_job\"\xe3\x02\n" +
 	"\x18SetSuperuserModeResponse\x12\x14\n" +
 	"\x05token\x18\x01 \x01(\tR\x05token\x128\n" +

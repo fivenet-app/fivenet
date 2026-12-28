@@ -9,6 +9,7 @@
 package qualificationsactivity
 
 import (
+	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	_ "github.com/fivenet-app/fivenet/v2026/gen/go/proto/codegen/dbscanner"
 	qualifications "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/qualifications"
 	timestamp "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/timestamp"
@@ -487,11 +488,11 @@ var File_resources_qualifications_activity_activity_proto protoreflect.FileDescr
 
 const file_resources_qualifications_activity_activity_proto_rawDesc = "" +
 	"\n" +
-	"0resources/qualifications/activity/activity.proto\x12!resources.qualifications.activity\x1a!codegen/dbscanner/dbscanner.proto\x1a-resources/qualifications/qualifications.proto\x1a#resources/timestamp/timestamp.proto\x1a resources/users/short/user.proto\"\x88\x05\n" +
+	"0resources/qualifications/activity/activity.proto\x12!resources.qualifications.activity\x1a\x1bbuf/validate/validate.proto\x1a!codegen/dbscanner/dbscanner.proto\x1a-resources/qualifications/qualifications.proto\x1a#resources/timestamp/timestamp.proto\x1a resources/users/short/user.proto\"\x92\x05\n" +
 	"\x15QualificationActivity\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12)\n" +
-	"\x10qualification_id\x18\x02 \x01(\x03R\x0fqualificationId\x12P\n" +
-	"\x04type\x18\x03 \x01(\x0e2<.resources.qualifications.activity.QualificationActivityTypeR\x04type\x12'\n" +
+	"\x10qualification_id\x18\x02 \x01(\x03R\x0fqualificationId\x12Z\n" +
+	"\x04type\x18\x03 \x01(\x0e2<.resources.qualifications.activity.QualificationActivityTypeB\b\xbaH\x05\x82\x01\x02\x10\x01R\x04type\x12'\n" +
 	"\ractor_user_id\x18\x04 \x01(\x05H\x00R\vactorUserId\x88\x01\x01\x12D\n" +
 	"\n" +
 	"actor_user\x18\x05 \x01(\v2 .resources.users.short.UserShortH\x01R\tactorUser\x88\x01\x01\x12)\n" +
@@ -508,10 +509,10 @@ const file_resources_qualifications_activity_activity_proto_rawDesc = "" +
 	"\v_actor_userB\x11\n" +
 	"\x0f_target_user_idB\x0e\n" +
 	"\f_target_userB\a\n" +
-	"\x05_data\"\x94\x02\n" +
-	"\x19QualificationActivityData\x12S\n" +
-	"\x0erequest_status\x18\x01 \x01(\x0e2'.resources.qualifications.RequestStatusH\x00R\rrequestStatus\x88\x01\x01\x12P\n" +
-	"\rresult_status\x18\x02 \x01(\x0e2&.resources.qualifications.ResultStatusH\x01R\fresultStatus\x88\x01\x01\x12\x19\n" +
+	"\x05_data\"\xa8\x02\n" +
+	"\x19QualificationActivityData\x12]\n" +
+	"\x0erequest_status\x18\x01 \x01(\x0e2'.resources.qualifications.RequestStatusB\b\xbaH\x05\x82\x01\x02\x10\x01H\x00R\rrequestStatus\x88\x01\x01\x12Z\n" +
+	"\rresult_status\x18\x02 \x01(\x0e2&.resources.qualifications.ResultStatusB\b\xbaH\x05\x82\x01\x02\x10\x01H\x01R\fresultStatus\x88\x01\x01\x12\x19\n" +
 	"\x05score\x18\x03 \x01(\x02H\x02R\x05score\x88\x01\x01:\x06\xe2\xf3\x18\x02\b\x01B\x11\n" +
 	"\x0f_request_statusB\x10\n" +
 	"\x0e_result_statusB\b\n" +

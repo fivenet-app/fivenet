@@ -9,6 +9,7 @@
 package settings
 
 import (
+	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	_ "github.com/fivenet-app/fivenet/v2026/gen/go/proto/codegen/perms"
 	attributes "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/permissions/attributes"
 	permissions "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/permissions/permissions"
@@ -917,47 +918,47 @@ var File_services_settings_system_proto protoreflect.FileDescriptor
 
 const file_services_settings_system_proto_rawDesc = "" +
 	"\n" +
-	"\x1eservices/settings/system.proto\x12\x11services.settings\x1a\x19codegen/perms/perms.proto\x1a1resources/permissions/attributes/attributes.proto\x1a3resources/permissions/permissions/permissions.proto\x1a\x1eresources/settings/perms.proto\x1a\x1fresources/settings/status.proto\",\n" +
-	"\x18GetAllPermissionsRequest\x12\x10\n" +
-	"\x03job\x18\x01 \x01(\tR\x03job\"\xbd\x01\n" +
+	"\x1eservices/settings/system.proto\x12\x11services.settings\x1a\x1bbuf/validate/validate.proto\x1a\x19codegen/perms/perms.proto\x1a1resources/permissions/attributes/attributes.proto\x1a3resources/permissions/permissions/permissions.proto\x1a\x1eresources/settings/perms.proto\x1a\x1fresources/settings/status.proto\"5\n" +
+	"\x18GetAllPermissionsRequest\x12\x19\n" +
+	"\x03job\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x18\x14R\x03job\"\xbd\x01\n" +
 	"\x19GetAllPermissionsResponse\x12O\n" +
 	"\vpermissions\x18\x01 \x03(\v2-.resources.permissions.permissions.PermissionR\vpermissions\x12O\n" +
 	"\n" +
 	"attributes\x18\x02 \x03(\v2/.resources.permissions.attributes.RoleAttributeR\n" +
-	"attributes\"'\n" +
-	"\x13GetJobLimitsRequest\x12\x10\n" +
-	"\x03job\x18\x01 \x01(\tR\x03job\"\xfa\x01\n" +
-	"\x14GetJobLimitsResponse\x12\x10\n" +
-	"\x03job\x18\x01 \x01(\tR\x03job\x12 \n" +
+	"attributes\"0\n" +
+	"\x13GetJobLimitsRequest\x12\x19\n" +
+	"\x03job\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x18\x14R\x03job\"\x83\x02\n" +
+	"\x14GetJobLimitsResponse\x12\x19\n" +
+	"\x03job\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x18\x14R\x03job\x12 \n" +
 	"\tjob_label\x18\x02 \x01(\tH\x00R\bjobLabel\x88\x01\x01\x12O\n" +
 	"\vpermissions\x18\x03 \x03(\v2-.resources.permissions.permissions.PermissionR\vpermissions\x12O\n" +
 	"\n" +
 	"attributes\x18\x04 \x03(\v2/.resources.permissions.attributes.RoleAttributeR\n" +
 	"attributesB\f\n" +
 	"\n" +
-	"_job_label\"\xb6\x01\n" +
-	"\x16UpdateJobLimitsRequest\x12\x10\n" +
-	"\x03job\x18\x01 \x01(\tR\x03job\x12:\n" +
+	"_job_label\"\xbf\x01\n" +
+	"\x16UpdateJobLimitsRequest\x12\x19\n" +
+	"\x03job\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x18\x14R\x03job\x12:\n" +
 	"\x05perms\x18\x02 \x01(\v2\x1f.resources.settings.PermsUpdateH\x00R\x05perms\x88\x01\x01\x12:\n" +
 	"\x05attrs\x18\x03 \x01(\v2\x1f.resources.settings.AttrsUpdateH\x01R\x05attrs\x88\x01\x01B\b\n" +
 	"\x06_permsB\b\n" +
 	"\x06_attrs\"\x19\n" +
-	"\x17UpdateJobLimitsResponse\"P\n" +
-	"\x10RenameJobRequest\x12\x1d\n" +
+	"\x17UpdateJobLimitsResponse\"f\n" +
+	"\x10RenameJobRequest\x12(\n" +
 	"\n" +
-	"source_job\x18\x01 \x01(\tR\tsourceJob\x12\x1d\n" +
+	"source_job\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x182R\tsourceJob\x12(\n" +
 	"\n" +
-	"target_job\x18\x02 \x01(\tR\ttargetJob\"\x13\n" +
-	"\x11RenameJobResponse\"(\n" +
-	"\x14DeleteFactionRequest\x12\x10\n" +
-	"\x03job\x18\x01 \x01(\tR\x03job\"\x17\n" +
+	"target_job\x18\x02 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x182R\ttargetJob\"\x13\n" +
+	"\x11RenameJobResponse\"1\n" +
+	"\x14DeleteFactionRequest\x12\x19\n" +
+	"\x03job\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x18\x14R\x03job\"\x17\n" +
 	"\x15DeleteFactionResponse\"\x12\n" +
 	"\x10GetStatusRequest\"M\n" +
 	"\x11GetStatusResponse\x128\n" +
-	"\x06status\x18\x01 \x01(\v2 .resources.settings.SystemStatusR\x06status\"S\n" +
-	"\x16TriggerUserSyncRequest\x12\x17\n" +
-	"\auser_id\x18\x01 \x03(\x05R\x06userId\x12 \n" +
-	"\videntifiers\x18\x02 \x03(\tR\videntifiers\"\x19\n" +
+	"\x06status\x18\x01 \x01(\v2 .resources.settings.SystemStatusR\x06status\"s\n" +
+	"\x16TriggerUserSyncRequest\x12'\n" +
+	"\auser_id\x18\x01 \x03(\x05B\x0e\xbaH\v\x92\x01\b\x102\"\x04\x1a\x02 \x00R\x06userId\x120\n" +
+	"\videntifiers\x18\x02 \x03(\tB\x0e\xbaH\v\x92\x01\b\x102\"\x04r\x02\x18@R\videntifiers\"\x19\n" +
 	"\x17TriggerUserSyncResponse2\xd0\x06\n" +
 	"\rSystemService\x12k\n" +
 	"\tGetStatus\x12#.services.settings.GetStatusRequest\x1a$.services.settings.GetStatusResponse\"\x13\xd2\xf3\x18\x0f\b\x01\"\vConfigAdmin\x12\x80\x01\n" +

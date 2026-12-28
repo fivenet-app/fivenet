@@ -9,6 +9,7 @@
 package properties
 
 import (
+	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	_ "github.com/fivenet-app/fivenet/v2026/gen/go/proto/codegen/dbscanner"
 	timestamp "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/timestamp"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -3969,9 +3970,9 @@ var File_resources_properties_properties_proto protoreflect.FileDescriptor
 
 const file_resources_properties_properties_proto_rawDesc = "" +
 	"\n" +
-	"%resources/properties/properties.proto\x12\x14resources.properties\x1a!codegen/dbscanner/dbscanner.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a#resources/timestamp/timestamp.proto\"\xb7\x02\n" +
-	"\rPropertyValue\x12#\n" +
-	"\fstring_value\x18\x01 \x01(\tH\x00R\vstringValue\x12%\n" +
+	"%resources/properties/properties.proto\x12\x14resources.properties\x1a\x1bbuf/validate/validate.proto\x1a!codegen/dbscanner/dbscanner.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a#resources/timestamp/timestamp.proto\"\xc1\x02\n" +
+	"\rPropertyValue\x12-\n" +
+	"\fstring_value\x18\x01 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x10H\x00R\vstringValue\x12%\n" +
 	"\rinteger_value\x18\x02 \x01(\x03H\x00R\fintegerValue\x12#\n" +
 	"\fnumber_value\x18\x03 \x01(\x01H\x00R\vnumberValue\x12\x1f\n" +
 	"\n" +
@@ -3979,13 +3980,14 @@ const file_resources_properties_properties_proto_rawDesc = "" +
 	"\x0ftimestamp_value\x18\x05 \x01(\v2\x1e.resources.timestamp.TimestampH\x00R\x0etimestampValue\x12@\n" +
 	"\n" +
 	"date_value\x18\x06 \x01(\v2\x1f.resources.properties.LocalDateH\x00R\tdateValueB\a\n" +
-	"\x05value\"G\n" +
-	"\tLocalDate\x12\x12\n" +
-	"\x04year\x18\x01 \x01(\x05R\x04year\x12\x14\n" +
-	"\x05month\x18\x02 \x01(\x05R\x05month\x12\x10\n" +
-	"\x03day\x18\x03 \x01(\x05R\x03day\"\xe1\x02\n" +
-	"\bProperty\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12>\n" +
+	"\x05value\"i\n" +
+	"\tLocalDate\x12\x1e\n" +
+	"\x04year\x18\x01 \x01(\x05B\n" +
+	"\xbaH\a\x1a\x05\x18\x8fN(\x01R\x04year\x12\x1f\n" +
+	"\x05month\x18\x02 \x01(\x05B\t\xbaH\x06\x1a\x04\x18\f(\x01R\x05month\x12\x1b\n" +
+	"\x03day\x18\x03 \x01(\x05B\t\xbaH\x06\x1a\x04\x18\x1f(\x01R\x03day\"\x81\x03\n" +
+	"\bProperty\x120\n" +
+	"\x03key\x18\x01 \x01(\tB\x1e\xbaH\x1br\x19\x10\x01\x18@2\x13^[a-z][a-z0-9_.-]*$R\x03key\x12>\n" +
 	"\x05value\x18\x02 \x01(\v2#.resources.properties.PropertyValueH\x00R\x05value\x88\x01\x01\x12B\n" +
 	"\n" +
 	"updated_at\x18\x03 \x01(\v2\x1e.resources.timestamp.TimestampH\x01R\tupdatedAt\x88\x01\x01\x12M\n" +
@@ -3996,10 +3998,10 @@ const file_resources_properties_properties_proto_rawDesc = "" +
 	"\x06_valueB\r\n" +
 	"\v_updated_atB\r\n" +
 	"\v_definitionB\b\n" +
-	"\x06_state\"\xcc\x02\n" +
-	"\rPropertyState\x12\x15\n" +
-	"\x03key\x18\x01 \x01(\tH\x00R\x03key\x88\x01\x01\x12\x1b\n" +
-	"\x06reason\x18\x02 \x01(\tH\x01R\x06reason\x88\x01\x01\x12@\n" +
+	"\x06_state\"\xf6\x02\n" +
+	"\rPropertyState\x125\n" +
+	"\x03key\x18\x01 \x01(\tB\x1e\xbaH\x1br\x19\x10\x01\x18@2\x13^[a-z][a-z0-9_.-]*$H\x00R\x03key\x88\x01\x01\x12%\n" +
+	"\x06reason\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\xff\x01H\x01R\x06reason\x88\x01\x01\x12@\n" +
 	"\tactive_at\x18\x03 \x01(\v2\x1e.resources.timestamp.TimestampH\x02R\bactiveAt\x88\x01\x01\x12B\n" +
 	"\n" +
 	"expires_at\x18\x04 \x01(\v2\x1e.resources.timestamp.TimestampH\x03R\texpiresAt\x88\x01\x01\x12B\n" +
@@ -4010,23 +4012,25 @@ const file_resources_properties_properties_proto_rawDesc = "" +
 	"\n" +
 	"_active_atB\r\n" +
 	"\v_expires_atB\r\n" +
-	"\v_updated_at\"\xb4\x03\n" +
-	"\x10PropertyMutation\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12B\n" +
+	"\v_updated_at\"\xe0\x03\n" +
+	"\x10PropertyMutation\x120\n" +
+	"\x03key\x18\x01 \x01(\tB\x1e\xbaH\x1br\x19\x10\x01\x18@2\x13^[a-z][a-z0-9_.-]*$R\x03key\x12B\n" +
 	"\tset_value\x18\x02 \x01(\v2#.resources.properties.PropertyValueH\x00R\bsetValue\x129\n" +
 	"\vclear_value\x18\x03 \x01(\v2\x16.google.protobuf.EmptyH\x00R\n" +
 	"clearValue\x12O\n" +
 	"\finteger_math\x18\a \x01(\v2*.resources.properties.IntegerMathOperationH\x00R\vintegerMath\x12C\n" +
-	"\x05state\x18\x04 \x01(\v2(.resources.properties.PropertyStatePatchH\x01R\x05state\x88\x01\x01\x12\x1b\n" +
-	"\x06reason\x18\x05 \x01(\tH\x02R\x06reason\x88\x01\x01\x12&\n" +
+	"\x05state\x18\x04 \x01(\v2(.resources.properties.PropertyStatePatchH\x01R\x05state\x88\x01\x01\x12'\n" +
+	"\x06reason\x18\x05 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x03\x18\xff\x01H\x02R\x06reason\x88\x01\x01\x12&\n" +
 	"\fclear_reason\x18\x06 \x01(\bH\x03R\vclearReason\x88\x01\x01B\x0e\n" +
 	"\fvalue_changeB\b\n" +
 	"\x06_stateB\t\n" +
 	"\a_reasonB\x0f\n" +
-	"\r_clear_reason\"q\n" +
-	"\x14IntegerMathOperation\x12?\n" +
-	"\x06action\x18\x01 \x01(\x0e2'.resources.properties.IntegerMathActionR\x06action\x12\x18\n" +
-	"\aoperand\x18\x02 \x01(\x03R\aoperand\"\xa3\x01\n" +
+	"\r_clear_reason\"\x86\x01\n" +
+	"\x14IntegerMathOperation\x12K\n" +
+	"\x06action\x18\x01 \x01(\x0e2'.resources.properties.IntegerMathActionB\n" +
+	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\x06action\x12!\n" +
+	"\aoperand\x18\x02 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\aoperand\"\xa3\x01\n" +
 	"\x12PropertyStatePatch\x12?\n" +
 	"\n" +
 	"expires_at\x18\x01 \x01(\v2\x1e.resources.timestamp.TimestampH\x00R\texpiresAt\x12;\n" +
@@ -4037,15 +4041,15 @@ const file_resources_properties_properties_proto_rawDesc = "" +
 	"\n" +
 	"properties\x18\x01 \x03(\v2\x1e.resources.properties.PropertyR\n" +
 	"properties\x12;\n" +
-	"\x06groups\x18\x02 \x03(\v2#.resources.properties.PropertyGroupR\x06groups:\x06\xe2\xf3\x18\x02\b\x01\"\xa9\x01\n" +
+	"\x06groups\x18\x02 \x03(\v2#.resources.properties.PropertyGroupR\x06groups:\x06\xe2\xf3\x18\x02\b\x01\"\xb3\x01\n" +
 	"\x13PropertyStatePolicy\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12'\n" +
-	"\x0fsupports_expiry\x18\x02 \x01(\bR\x0esupportsExpiry\x12O\n" +
-	"\rexpiry_action\x18\x03 \x01(\x0e2*.resources.properties.PropertyExpiryActionR\fexpiryAction\"\xf6\x06\n" +
-	"\x18PropertyValueConstraints\x12/\n" +
-	"\x11string_min_length\x18\x01 \x01(\rH\x00R\x0fstringMinLength\x88\x01\x01\x12/\n" +
-	"\x11string_max_length\x18\x02 \x01(\rH\x01R\x0fstringMaxLength\x88\x01\x01\x122\n" +
-	"\x15string_allowed_values\x18\x03 \x03(\tR\x13stringAllowedValues\x12$\n" +
+	"\x0fsupports_expiry\x18\x02 \x01(\bR\x0esupportsExpiry\x12Y\n" +
+	"\rexpiry_action\x18\x03 \x01(\x0e2*.resources.properties.PropertyExpiryActionB\b\xbaH\x05\x82\x01\x02\x10\x01R\fexpiryAction\"\xa5\a\n" +
+	"\x18PropertyValueConstraints\x129\n" +
+	"\x11string_min_length\x18\x01 \x01(\rB\b\xbaH\x05*\x03\x18\x80\x10H\x00R\x0fstringMinLength\x88\x01\x01\x129\n" +
+	"\x11string_max_length\x18\x02 \x01(\rB\b\xbaH\x05*\x03\x18\x80\x10H\x01R\x0fstringMaxLength\x88\x01\x01\x12C\n" +
+	"\x15string_allowed_values\x18\x03 \x03(\tB\x0f\xbaH\f\x92\x01\t\x102\"\x05r\x03\x18\x80\bR\x13stringAllowedValues\x12$\n" +
 	"\vinteger_min\x18\x04 \x01(\x03H\x02R\n" +
 	"integerMin\x88\x01\x01\x12$\n" +
 	"\vinteger_max\x18\x05 \x01(\x03H\x03R\n" +
@@ -4058,8 +4062,8 @@ const file_resources_properties_properties_proto_rawDesc = "" +
 	"\rtimestamp_max\x18\t \x01(\v2\x1e.resources.timestamp.TimestampH\aR\ftimestampMax\x88\x01\x01\x12?\n" +
 	"\bdate_min\x18\n" +
 	" \x01(\v2\x1f.resources.properties.LocalDateH\bR\adateMin\x88\x01\x01\x12?\n" +
-	"\bdate_max\x18\v \x01(\v2\x1f.resources.properties.LocalDateH\tR\adateMax\x88\x01\x01\x12r\n" +
-	"\x1astring_allowed_values_mode\x18\f \x01(\x0e25.resources.properties.PropertyStringAllowedValuesModeR\x17stringAllowedValuesModeB\x14\n" +
+	"\bdate_max\x18\v \x01(\v2\x1f.resources.properties.LocalDateH\tR\adateMax\x88\x01\x01\x12|\n" +
+	"\x1astring_allowed_values_mode\x18\f \x01(\x0e25.resources.properties.PropertyStringAllowedValuesModeB\b\xbaH\x05\x82\x01\x02\x10\x01R\x17stringAllowedValuesModeB\x14\n" +
 	"\x12_string_min_lengthB\x14\n" +
 	"\x12_string_max_lengthB\x0e\n" +
 	"\f_integer_minB\x0e\n" +
@@ -4069,46 +4073,47 @@ const file_resources_properties_properties_proto_rawDesc = "" +
 	"\x0e_timestamp_minB\x10\n" +
 	"\x0e_timestamp_maxB\v\n" +
 	"\t_date_minB\v\n" +
-	"\t_date_max\"\xd1\r\n" +
+	"\t_date_max\"\xae\x0f\n" +
 	"\x12PropertyDefinition\x129\n" +
-	"\x05scope\x18\x01 \x01(\x0e2#.resources.properties.PropertyScopeR\x05scope\x12\x10\n" +
-	"\x03key\x18\x02 \x01(\tR\x03key\x12F\n" +
+	"\x05scope\x18\x01 \x01(\x0e2#.resources.properties.PropertyScopeR\x05scope\x120\n" +
+	"\x03key\x18\x02 \x01(\tB\x1e\xbaH\x1br\x19\x10\x01\x18@2\x13^[a-z][a-z0-9_.-]*$R\x03key\x12P\n" +
 	"\n" +
-	"value_type\x18\x03 \x01(\x0e2'.resources.properties.PropertyValueTypeR\tvalueType\x12F\n" +
-	"\x06source\x18\x04 \x01(\x0e2..resources.properties.PropertyDefinitionSourceR\x06source\x12\x18\n" +
-	"\aenabled\x18\x05 \x01(\bR\aenabled\x12\x1f\n" +
-	"\vdisplay_key\x18\x06 \x01(\tR\n" +
-	"displayKey\x12\x14\n" +
-	"\x05label\x18\a \x01(\tR\x05label\x12%\n" +
-	"\vdescription\x18\b \x01(\tH\x00R\vdescription\x88\x01\x01\x12\x1e\n" +
+	"value_type\x18\x03 \x01(\x0e2'.resources.properties.PropertyValueTypeB\b\xbaH\x05\x82\x01\x02\x10\x01R\tvalueType\x12P\n" +
+	"\x06source\x18\x04 \x01(\x0e2..resources.properties.PropertyDefinitionSourceB\b\xbaH\x05\x82\x01\x02\x10\x01R\x06source\x12\x18\n" +
+	"\aenabled\x18\x05 \x01(\bR\aenabled\x12)\n" +
+	"\vdisplay_key\x18\x06 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01R\n" +
+	"displayKey\x12\x1e\n" +
+	"\x05label\x18\a \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01R\x05label\x12/\n" +
+	"\vdescription\x18\b \x01(\tB\b\xbaH\x05r\x03\x18\x80\x04H\x00R\vdescription\x88\x01\x01\x12\x1e\n" +
 	"\n" +
 	"searchable\x18\t \x01(\bR\n" +
-	"searchable\x12L\n" +
+	"searchable\x12V\n" +
 	"\fvalue_format\x18\n" +
-	" \x01(\x0e2).resources.properties.PropertyValueFormatR\vvalueFormat\x12B\n" +
-	"\bbehavior\x18\v \x01(\x0e2&.resources.properties.PropertyBehaviorR\bbehavior\x12B\n" +
-	"\brenderer\x18\x13 \x01(\x0e2&.resources.properties.PropertyRendererR\brenderer\x12\x17\n" +
-	"\x04unit\x18\f \x01(\tH\x01R\x04unit\x88\x01\x01\x12*\n" +
-	"\x0edecimal_places\x18\r \x01(\rH\x02R\rdecimalPlaces\x88\x01\x01\x12\x1f\n" +
-	"\bcurrency\x18\x0e \x01(\tH\x03R\bcurrency\x88\x01\x01\x12B\n" +
+	" \x01(\x0e2).resources.properties.PropertyValueFormatB\b\xbaH\x05\x82\x01\x02\x10\x01R\vvalueFormat\x12L\n" +
+	"\bbehavior\x18\v \x01(\x0e2&.resources.properties.PropertyBehaviorB\b\xbaH\x05\x82\x01\x02\x10\x01R\bbehavior\x12L\n" +
+	"\brenderer\x18\x13 \x01(\x0e2&.resources.properties.PropertyRendererB\b\xbaH\x05\x82\x01\x02\x10\x01R\brenderer\x12 \n" +
+	"\x04unit\x18\f \x01(\tB\a\xbaH\x04r\x02\x18 H\x01R\x04unit\x88\x01\x01\x123\n" +
+	"\x0edecimal_places\x18\r \x01(\rB\a\xbaH\x04*\x02\x18\tH\x02R\rdecimalPlaces\x88\x01\x01\x125\n" +
+	"\bcurrency\x18\x0e \x01(\tB\x14\xbaH\x11r\x0f2\n" +
+	"^[A-Z]{3}$\x98\x01\x03H\x03R\bcurrency\x88\x01\x01\x12B\n" +
 	"\n" +
-	"deleted_at\x18\x0f \x01(\v2\x1e.resources.timestamp.TimestampH\x04R\tdeletedAt\x88\x01\x01\x12\x1b\n" +
-	"\tgroup_key\x18\x10 \x01(\tR\bgroupKey\x12\x1d\n" +
+	"deleted_at\x18\x0f \x01(\v2\x1e.resources.timestamp.TimestampH\x04R\tdeletedAt\x88\x01\x01\x129\n" +
+	"\tgroup_key\x18\x10 \x01(\tB\x1c\xbaH\x19r\x17\x18@2\x13^[a-z][a-z0-9_.-]*$R\bgroupKey\x12\x1d\n" +
 	"\n" +
 	"sort_order\x18\x11 \x01(\x05R\tsortOrder\x12(\n" +
 	"\x10group_sort_order\x18\x16 \x01(\x05R\x0egroupSortOrder\x12\x16\n" +
 	"\x06pinned\x18\x12 \x01(\bR\x06pinned\x12Z\n" +
-	"\x0frenderer_config\x18\x14 \x01(\v2,.resources.properties.PropertyRendererConfigH\x05R\x0erendererConfig\x88\x01\x01\x12L\n" +
-	"\fdisplay_mode\x18\x15 \x01(\x0e2).resources.properties.PropertyDisplayModeR\vdisplayMode\x12\x1a\n" +
+	"\x0frenderer_config\x18\x14 \x01(\v2,.resources.properties.PropertyRendererConfigH\x05R\x0erendererConfig\x88\x01\x01\x12V\n" +
+	"\fdisplay_mode\x18\x15 \x01(\x0e2).resources.properties.PropertyDisplayModeB\b\xbaH\x05\x82\x01\x02\x10\x01R\vdisplayMode\x12\x1a\n" +
 	"\bimplicit\x18\x17 \x01(\bR\bimplicit\x12Q\n" +
-	"\fstate_policy\x18\x18 \x01(\v2).resources.properties.PropertyStatePolicyH\x06R\vstatePolicy\x88\x01\x01\x12,\n" +
-	"\x0fmanaged_handler\x18\x19 \x01(\tH\aR\x0emanagedHandler\x88\x01\x01\x12`\n" +
-	"\x11value_constraints\x18\x1a \x01(\v2..resources.properties.PropertyValueConstraintsH\bR\x10valueConstraints\x88\x01\x01\x12I\n" +
-	"\vreason_mode\x18\x1b \x01(\x0e2(.resources.properties.PropertyReasonModeR\n" +
+	"\fstate_policy\x18\x18 \x01(\v2).resources.properties.PropertyStatePolicyH\x06R\vstatePolicy\x88\x01\x01\x125\n" +
+	"\x0fmanaged_handler\x18\x19 \x01(\tB\a\xbaH\x04r\x02\x18@H\aR\x0emanagedHandler\x88\x01\x01\x12`\n" +
+	"\x11value_constraints\x18\x1a \x01(\v2..resources.properties.PropertyValueConstraintsH\bR\x10valueConstraints\x88\x01\x01\x12S\n" +
+	"\vreason_mode\x18\x1b \x01(\x0e2(.resources.properties.PropertyReasonModeB\b\xbaH\x05\x82\x01\x02\x10\x01R\n" +
 	"reasonMode\x121\n" +
 	"\x14placement_overridden\x18\x1c \x01(\bR\x13placementOverridden\x12)\n" +
-	"\x10placement_locked\x18\x1d \x01(\bR\x0fplacementLocked\x12_\n" +
-	"\x13empty_value_display\x18\x1e \x01(\x0e2/.resources.properties.PropertyEmptyValueDisplayR\x11emptyValueDisplayB\x0e\n" +
+	"\x10placement_locked\x18\x1d \x01(\bR\x0fplacementLocked\x12i\n" +
+	"\x13empty_value_display\x18\x1e \x01(\x0e2/.resources.properties.PropertyEmptyValueDisplayB\b\xbaH\x05\x82\x01\x02\x10\x01R\x11emptyValueDisplayB\x0e\n" +
 	"\f_descriptionB\a\n" +
 	"\x05_unitB\x11\n" +
 	"\x0f_decimal_placesB\v\n" +
@@ -4140,22 +4145,23 @@ const file_resources_properties_properties_proto_rawDesc = "" +
 	"\x06suffix\x18\x03 \x01(\tR\x06suffix\x12\x17\n" +
 	"\x04unit\x18\x04 \x01(\tH\x01R\x04unit\x88\x01\x01B\x11\n" +
 	"\x0f_decimal_placesB\a\n" +
-	"\x05_unit\"\x85\x02\n" +
-	"\rPropertyGroup\x129\n" +
-	"\x05scope\x18\x01 \x01(\x0e2#.resources.properties.PropertyScopeR\x05scope\x12\x10\n" +
-	"\x03key\x18\x02 \x01(\tR\x03key\x12\x1f\n" +
-	"\vdisplay_key\x18\x03 \x01(\tR\n" +
-	"displayKey\x12\x14\n" +
-	"\x05label\x18\x05 \x01(\tR\x05label\x12\x1d\n" +
+	"\x05_unit\"\xc5\x02\n" +
+	"\rPropertyGroup\x12E\n" +
+	"\x05scope\x18\x01 \x01(\x0e2#.resources.properties.PropertyScopeB\n" +
+	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\x05scope\x120\n" +
+	"\x03key\x18\x02 \x01(\tB\x1e\xbaH\x1br\x19\x10\x01\x18@2\x13^[a-z][a-z0-9_.-]*$R\x03key\x12)\n" +
+	"\vdisplay_key\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01R\n" +
+	"displayKey\x12\x1e\n" +
+	"\x05label\x18\x05 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01R\x05label\x12\x1d\n" +
 	"\n" +
 	"sort_order\x18\x04 \x01(\x05R\tsortOrder\x12B\n" +
 	"\n" +
 	"deleted_at\x18\x06 \x01(\v2\x1e.resources.timestamp.TimestampH\x00R\tdeletedAt\x88\x01\x01B\r\n" +
-	"\v_deleted_at\"\xaa\x01\n" +
-	"\x0ePropertyFilter\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12K\n" +
-	"\toperation\x18\x02 \x01(\x0e2-.resources.properties.PropertyFilterOperationR\toperation\x129\n" +
-	"\x05value\x18\x03 \x01(\v2#.resources.properties.PropertyValueR\x05value*w\n" +
+	"\v_deleted_at\"\xdc\x01\n" +
+	"\x0ePropertyFilter\x120\n" +
+	"\x03key\x18\x01 \x01(\tB\x1e\xbaH\x1br\x19\x10\x01\x18@2\x13^[a-z][a-z0-9_.-]*$R\x03key\x12U\n" +
+	"\toperation\x18\x02 \x01(\x0e2-.resources.properties.PropertyFilterOperationB\b\xbaH\x05\x82\x01\x02\x10\x01R\toperation\x12A\n" +
+	"\x05value\x18\x03 \x01(\v2#.resources.properties.PropertyValueB\x06\xbaH\x03\xc8\x01\x01R\x05value*w\n" +
 	"\x11IntegerMathAction\x12#\n" +
 	"\x1fINTEGER_MATH_ACTION_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17INTEGER_MATH_ACTION_ADD\x10\x01\x12 \n" +

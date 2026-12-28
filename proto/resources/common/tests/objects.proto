@@ -2,10 +2,12 @@ syntax = "proto3";
 
 package resources.common.tests;
 
+import "buf/validate/validate.proto";
+
 option go_package = "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/common/tests;tests";
 
 // **INTERNAL ONLY** SimpleObject is used as a test object where proto-based messages are required.
 message SimpleObject {
-  string field1 = 1;
+  string field1 = 1 [(buf.validate.field).string.max_len = 40];
   bool field2 = 2;
 }

@@ -9,6 +9,7 @@
 package vehiclesactivity
 
 import (
+	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	_ "github.com/fivenet-app/fivenet/v2026/gen/go/proto/codegen/dbscanner"
 	_ "github.com/fivenet-app/fivenet/v2026/gen/go/proto/codegen/sanitizer"
 	file "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/file"
@@ -1211,23 +1212,23 @@ var File_resources_vehicles_activity_activity_proto protoreflect.FileDescriptor
 
 const file_resources_vehicles_activity_activity_proto_rawDesc = "" +
 	"\n" +
-	"*resources/vehicles/activity/activity.proto\x12\x1bresources.vehicles.activity\x1a!codegen/dbscanner/dbscanner.proto\x1a!codegen/sanitizer/sanitizer.proto\x1a\x19resources/file/file.proto\x1a%resources/properties/properties.proto\x1a#resources/timestamp/timestamp.proto\x1a resources/users/short/user.proto\x1a\x13tagger/tagger.proto\"\xb4\a\n" +
+	"*resources/vehicles/activity/activity.proto\x12\x1bresources.vehicles.activity\x1a\x1bbuf/validate/validate.proto\x1a!codegen/dbscanner/dbscanner.proto\x1a!codegen/sanitizer/sanitizer.proto\x1a\x19resources/file/file.proto\x1a%resources/properties/properties.proto\x1a#resources/timestamp/timestamp.proto\x1a resources/users/short/user.proto\x1a\x13tagger/tagger.proto\"\xec\a\n" +
 	"\x0fVehicleActivity\x120\n" +
 	"\x02id\x18\x01 \x01(\x03B \x9a\x84\x9e\x03\x1balias:\"vehicle_activity.id\"R\x02id\x12l\n" +
 	"\n" +
-	"created_at\x18\x02 \x01(\v2\x1e.resources.timestamp.TimestampB(\x9a\x84\x9e\x03#alias:\"vehicle_activity.created_at\"H\x00R\tcreatedAt\x88\x01\x01\x129\n" +
-	"\x05plate\x18\x03 \x01(\tB#\x9a\x84\x9e\x03\x1ealias:\"vehicle_activity.plate\"R\x05plate\x12y\n" +
-	"\ractivity_type\x18\x04 \x01(\x0e20.resources.vehicles.activity.VehicleActivityTypeB\"\x9a\x84\x9e\x03\x1dalias:\"vehicle_activity.type\"R\factivityType\x12L\n" +
+	"created_at\x18\x02 \x01(\v2\x1e.resources.timestamp.TimestampB(\x9a\x84\x9e\x03#alias:\"vehicle_activity.created_at\"H\x00R\tcreatedAt\x88\x01\x01\x12@\n" +
+	"\x05plate\x18\x03 \x01(\tB*\xbaH\x04r\x02\x18 \x9a\x84\x9e\x03\x1ealias:\"vehicle_activity.plate\"R\x05plate\x12\x81\x01\n" +
+	"\ractivity_type\x18\x04 \x01(\x0e20.resources.vehicles.activity.VehicleActivityTypeB*\xbaH\x05\x82\x01\x02\x10\x01\x9a\x84\x9e\x03\x1dalias:\"vehicle_activity.type\"R\factivityType\x12S\n" +
 	"\n" +
-	"creator_id\x18\x05 \x01(\x05B(\x9a\x84\x9e\x03#alias:\"vehicle_activity.creator_id\"H\x01R\tcreatorId\x88\x01\x01\x12U\n" +
-	"\acreator\x18\x06 \x01(\v2 .resources.users.short.UserShortB\x14\x9a\x84\x9e\x03\x0falias:\"creator\"H\x02R\acreator\x88\x01\x01\x12J\n" +
-	"\vcreator_job\x18\a \x01(\tB)\x9a\x84\x9e\x03$alias:\"vehicle_activity.creator_job\"R\n" +
-	"creatorJob\x12/\n" +
-	"\x11creator_job_label\x18\b \x01(\tH\x03R\x0fcreatorJobLabel\x88\x01\x01\x12G\n" +
-	"\x06reason\x18\t \x01(\tB*\xda\xf3\x18\x02\b\x01\x9a\x84\x9e\x03\x1falias:\"vehicle_activity.reason\"H\x04R\x06reason\x88\x01\x01\x12m\n" +
+	"creator_id\x18\x05 \x01(\x05B/\xbaH\x04\x1a\x02 \x00\x9a\x84\x9e\x03#alias:\"vehicle_activity.creator_id\"H\x01R\tcreatorId\x88\x01\x01\x12U\n" +
+	"\acreator\x18\x06 \x01(\v2 .resources.users.short.UserShortB\x14\x9a\x84\x9e\x03\x0falias:\"creator\"H\x02R\acreator\x88\x01\x01\x12Q\n" +
+	"\vcreator_job\x18\a \x01(\tB0\xbaH\x04r\x02\x18\x14\x9a\x84\x9e\x03$alias:\"vehicle_activity.creator_job\"R\n" +
+	"creatorJob\x128\n" +
+	"\x11creator_job_label\x18\b \x01(\tB\a\xbaH\x04r\x02\x182H\x03R\x0fcreatorJobLabel\x88\x01\x01\x12O\n" +
+	"\x06reason\x18\t \x01(\tB2\xbaH\x05r\x03\x18\xff\x01\xda\xf3\x18\x02\b\x01\x9a\x84\x9e\x03\x1falias:\"vehicle_activity.reason\"H\x04R\x06reason\x88\x01\x01\x12m\n" +
 	"\x04data\x18\n" +
-	" \x01(\v20.resources.vehicles.activity.VehicleActivityDataB\"\x9a\x84\x9e\x03\x1dalias:\"vehicle_activity.data\"H\x05R\x04data\x88\x01\x01\x12\x15\n" +
-	"\x03key\x18\v \x01(\tH\x06R\x03key\x88\x01\x01B\r\n" +
+	" \x01(\v20.resources.vehicles.activity.VehicleActivityDataB\"\x9a\x84\x9e\x03\x1dalias:\"vehicle_activity.data\"H\x05R\x04data\x88\x01\x01\x12\x1e\n" +
+	"\x03key\x18\v \x01(\tB\a\xbaH\x04r\x02\x18@H\x06R\x03key\x88\x01\x01B\r\n" +
 	"\v_created_atB\r\n" +
 	"\v_creator_idB\n" +
 	"\n" +
@@ -1235,17 +1236,17 @@ const file_resources_vehicles_activity_activity_proto_rawDesc = "" +
 	"\x12_creator_job_labelB\t\n" +
 	"\a_reasonB\a\n" +
 	"\x05_dataB\x06\n" +
-	"\x04_key\"\x9b\x02\n" +
+	"\x04_key\"\xa2\x02\n" +
 	"\x13VehicleActivityData\x12P\n" +
 	"\rwanted_change\x18\x01 \x01(\v2).resources.vehicles.activity.WantedChangeH\x00R\fwantedChange\x12V\n" +
 	"\x0fproperty_change\x18\x02 \x01(\v2+.resources.vehicles.activity.PropertyChangeH\x00R\x0epropertyChange\x12J\n" +
 	"\vfile_change\x18\x03 \x01(\v2'.resources.vehicles.activity.FileChangeH\x00R\n" +
-	"fileChange:\x06\xe2\xf3\x18\x02\b\x01B\x06\n" +
-	"\x04data\"\xde\x02\n" +
+	"fileChange:\x06\xe2\xf3\x18\x02\b\x01B\r\n" +
+	"\x04data\x12\x05\xbaH\x02\b\x01\"\xe8\x02\n" +
 	"\fWantedChange\x12\x16\n" +
 	"\x06wanted\x18\x01 \x01(\bR\x06wanted\x12,\n" +
-	"\x0fprevious_wanted\x18\x02 \x01(\bH\x00R\x0epreviousWanted\x88\x01\x01\x12(\n" +
-	"\rwanted_reason\x18\x03 \x01(\tH\x01R\fwantedReason\x88\x01\x01\x12@\n" +
+	"\x0fprevious_wanted\x18\x02 \x01(\bH\x00R\x0epreviousWanted\x88\x01\x01\x122\n" +
+	"\rwanted_reason\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\xff\x01H\x01R\fwantedReason\x88\x01\x01\x12@\n" +
 	"\twanted_at\x18\x04 \x01(\v2\x1e.resources.timestamp.TimestampH\x02R\bwantedAt\x88\x01\x01\x12D\n" +
 	"\vwanted_till\x18\x05 \x01(\v2\x1e.resources.timestamp.TimestampH\x03R\n" +
 	"wantedTill\x88\x01\x01\x12\x12\n" +
@@ -1254,32 +1255,32 @@ const file_resources_vehicles_activity_activity_proto_rawDesc = "" +
 	"\x0e_wanted_reasonB\f\n" +
 	"\n" +
 	"_wanted_atB\x0e\n" +
-	"\f_wanted_till\"\xfb\x02\n" +
-	"\x0ePropertyChange\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12E\n" +
+	"\f_wanted_till\"\x8e\x03\n" +
+	"\x0ePropertyChange\x12\x19\n" +
+	"\x03key\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x18@R\x03key\x12E\n" +
 	"\told_value\x18\x02 \x01(\v2#.resources.properties.PropertyValueH\x00R\boldValue\x88\x01\x01\x12E\n" +
 	"\tnew_value\x18\x03 \x01(\v2#.resources.properties.PropertyValueH\x01R\bnewValue\x88\x01\x01\x12W\n" +
-	"\tlifecycle\x18\x04 \x01(\v24.resources.vehicles.activity.PropertyLifecycleChangeH\x02R\tlifecycle\x88\x01\x01\x12F\n" +
-	"\x05cause\x18\x05 \x01(\x0e20.resources.vehicles.activity.PropertyChangeCauseR\x05causeB\f\n" +
+	"\tlifecycle\x18\x04 \x01(\v24.resources.vehicles.activity.PropertyLifecycleChangeH\x02R\tlifecycle\x88\x01\x01\x12P\n" +
+	"\x05cause\x18\x05 \x01(\x0e20.resources.vehicles.activity.PropertyChangeCauseB\b\xbaH\x05\x82\x01\x02\x10\x01R\x05causeB\f\n" +
 	"\n" +
 	"_old_valueB\f\n" +
 	"\n" +
 	"_new_valueB\f\n" +
 	"\n" +
-	"_lifecycle\"\xfe\x01\n" +
+	"_lifecycle\"\x88\x02\n" +
 	"\x17PropertyLifecycleChange\x12B\n" +
 	"\n" +
 	"expires_at\x18\x01 \x01(\v2\x1e.resources.timestamp.TimestampH\x00R\texpiresAt\x88\x01\x01\x12%\n" +
-	"\x0eexpiry_cleared\x18\x02 \x01(\bR\rexpiryCleared\x12&\n" +
-	"\fstate_reason\x18\x03 \x01(\tH\x01R\vstateReason\x88\x01\x01\x120\n" +
+	"\x0eexpiry_cleared\x18\x02 \x01(\bR\rexpiryCleared\x120\n" +
+	"\fstate_reason\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\xff\x01H\x01R\vstateReason\x88\x01\x01\x120\n" +
 	"\x14state_reason_cleared\x18\x04 \x01(\bR\x12stateReasonClearedB\r\n" +
 	"\v_expires_atB\x0f\n" +
-	"\r_state_reason\"`\n" +
+	"\r_state_reason\"q\n" +
 	"\n" +
 	"FileChange\x12\x14\n" +
-	"\x05added\x18\x01 \x01(\bR\x05added\x12\x12\n" +
-	"\x04kind\x18\x02 \x01(\tR\x04kind\x12(\n" +
-	"\x04file\x18\x03 \x01(\v2\x14.resources.file.FileR\x04file*\xa2\x01\n" +
+	"\x05added\x18\x01 \x01(\bR\x05added\x12\x1b\n" +
+	"\x04kind\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x18 R\x04kind\x120\n" +
+	"\x04file\x18\x03 \x01(\v2\x14.resources.file.FileB\x06\xbaH\x03\xc8\x01\x01R\x04file*\xa2\x01\n" +
 	"\x13VehicleActivityType\x12%\n" +
 	"!VEHICLE_ACTIVITY_TYPE_UNSPECIFIED\x10\x00\x12 \n" +
 	"\x1cVEHICLE_ACTIVITY_TYPE_WANTED\x10\x01\x12\x1e\n" +

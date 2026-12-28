@@ -9,6 +9,7 @@
 package perms
 
 import (
+	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	attributes "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/permissions/attributes"
 	properties "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/properties"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -1245,7 +1246,7 @@ var File_codegen_perms_perms_proto protoreflect.FileDescriptor
 
 const file_codegen_perms_perms_proto_rawDesc = "" +
 	"\n" +
-	"\x19codegen/perms/perms.proto\x12\rcodegen.perms\x1a google/protobuf/descriptor.proto\x1a1resources/permissions/attributes/attributes.proto\x1a%resources/properties/properties.proto\"\x99\x02\n" +
+	"\x19codegen/perms/perms.proto\x12\rcodegen.perms\x1a\x1bbuf/validate/validate.proto\x1a google/protobuf/descriptor.proto\x1a1resources/permissions/attributes/attributes.proto\x1a%resources/properties/properties.proto\"\x99\x02\n" +
 	"\fPermsOptions\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12!\n" +
 	"\tnamespace\x18\x02 \x01(\tH\x00R\tnamespace\x88\x01\x01\x12\x1d\n" +
@@ -1259,13 +1260,14 @@ const file_codegen_perms_perms_proto_rawDesc = "" +
 	"_namespaceB\n" +
 	"\n" +
 	"\b_serviceB\a\n" +
-	"\x05_name\"\x83\x02\n" +
+	"\x05_name\"\x99\x02\n" +
 	"\x04Attr\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value\x12C\n" +
-	"\x04type\x18\x03 \x01(\x0e2/.resources.permissions.attributes.AttributeTypeR\x04type\x12*\n" +
-	"\x11valid_string_list\x18\x04 \x03(\tR\x0fvalidStringList\x12O\n" +
-	"\x0eproperty_scope\x18\x05 \x01(\x0e2#.resources.properties.PropertyScopeH\x00R\rpropertyScope\x88\x01\x01B\x11\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value\x12M\n" +
+	"\x04type\x18\x03 \x01(\x0e2/.resources.permissions.attributes.AttributeTypeB\b\xbaH\x05\x82\x01\x02\x10\x01R\x04type\x12*\n" +
+	"\x11valid_string_list\x18\x04 \x03(\tR\x0fvalidStringList\x12[\n" +
+	"\x0eproperty_scope\x18\x05 \x01(\x0e2#.resources.properties.PropertyScopeB\n" +
+	"\xbaH\a\x82\x01\x04\x10\x01 \x00H\x00R\rpropertyScope\x88\x01\x01B\x11\n" +
 	"\x0f_property_scope\"\x8f\x03\n" +
 	"\x0eServiceOptions\x12\x14\n" +
 	"\x05order\x18\x01 \x01(\x05R\x05order\x12\x17\n" +

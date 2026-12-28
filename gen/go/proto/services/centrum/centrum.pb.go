@@ -9,6 +9,7 @@
 package centrum
 
 import (
+	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	_ "github.com/fivenet-app/fivenet/v2026/gen/go/proto/codegen/perms"
 	dispatchers "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/centrum/dispatchers"
 	dispatches "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/centrum/dispatches"
@@ -1750,7 +1751,7 @@ var File_services_centrum_centrum_proto protoreflect.FileDescriptor
 
 const file_services_centrum_centrum_proto_rawDesc = "" +
 	"\n" +
-	"\x1eservices/centrum/centrum.proto\x12\x10services.centrum\x1a\x19codegen/perms/perms.proto\x1a/resources/centrum/dispatchers/dispatchers.proto\x1a-resources/centrum/dispatches/dispatches.proto\x1a)resources/centrum/settings/settings.proto\x1a#resources/centrum/units/units.proto\x1a'resources/livemap/heatmap/heatmap.proto\x1a#resources/timestamp/timestamp.proto\"\x14\n" +
+	"\x1eservices/centrum/centrum.proto\x12\x10services.centrum\x1a\x1bbuf/validate/validate.proto\x1a\x19codegen/perms/perms.proto\x1a/resources/centrum/dispatchers/dispatchers.proto\x1a-resources/centrum/dispatches/dispatches.proto\x1a)resources/centrum/settings/settings.proto\x1a#resources/centrum/units/units.proto\x1a'resources/livemap/heatmap/heatmap.proto\x1a#resources/timestamp/timestamp.proto\"\x14\n" +
 	"\x12GetSettingsRequest\"\xaf\x01\n" +
 	"\x13GetSettingsResponse\x12@\n" +
 	"\bsettings\x18\x01 \x01(\v2$.resources.centrum.settings.SettingsR\bsettings\x12V\n" +
@@ -1766,9 +1767,10 @@ const file_services_centrum_centrum_proto_rawDesc = "" +
 	"\aentries\x18\x02 \x03(\v2'.resources.livemap.heatmap.HeatmapEntryR\aentries\",\n" +
 	"\x12TakeControlRequest\x12\x16\n" +
 	"\x06signon\x18\x01 \x01(\bR\x06signon\"\x15\n" +
-	"\x13TakeControlResponse\"7\n" +
-	"\x18UpdateDispatchersRequest\x12\x1b\n" +
-	"\tto_remove\x18\x01 \x03(\x05R\btoRemove\"i\n" +
+	"\x13TakeControlResponse\"A\n" +
+	"\x18UpdateDispatchersRequest\x12%\n" +
+	"\tto_remove\x18\x01 \x03(\x05B\b\xbaH\x05\x92\x01\x02\x10\n" +
+	"R\btoRemove\"i\n" +
 	"\x19UpdateDispatchersResponse\x12L\n" +
 	"\vdispatchers\x18\x01 \x01(\v2*.resources.centrum.dispatchers.DispatchersR\vdispatchers\"\xd9\x01\n" +
 	"\x0fStreamHandshake\x12?\n" +
@@ -1784,7 +1786,7 @@ const file_services_centrum_centrum_proto_rawDesc = "" +
 	"dispatches\x18\x04 \x03(\v2&.resources.centrum.dispatches.DispatchR\n" +
 	"dispatchesB\x0e\n" +
 	"\f_own_unit_id\"\x0f\n" +
-	"\rStreamRequest\"\xde\t\n" +
+	"\rStreamRequest\"\xe5\t\n" +
 	"\x0eStreamResponse\x12\x1f\n" +
 	"\vkv_revision\x18\r \x01(\x04R\n" +
 	"kvRevision\x12A\n" +
@@ -1805,8 +1807,8 @@ const file_services_centrum_centrum_proto_rawDesc = "" +
 	"\x11unit_spec_updated\x18\x0e \x01(\v2!.resources.centrum.units.UnitSpecH\x00R\x0funitSpecUpdated\x12\\\n" +
 	"\x14unit_members_updated\x18\x0f \x01(\v2(.resources.centrum.units.UnitAssignmentsH\x00R\x12unitMembersUpdated\x12`\n" +
 	"\x15dispatch_spec_updated\x18\x10 \x01(\v2*.resources.centrum.dispatches.DispatchSpecH\x00R\x13dispatchSpecUpdated\x12u\n" +
-	"\x1cdispatch_assignments_updated\x18\x11 \x01(\v21.resources.centrum.dispatches.DispatchAssignmentsH\x00R\x1adispatchAssignmentsUpdatedB\b\n" +
-	"\x06change2\xdb\x05\n" +
+	"\x1cdispatch_assignments_updated\x18\x11 \x01(\v21.resources.centrum.dispatches.DispatchAssignmentsH\x00R\x1adispatchAssignmentsUpdatedB\x0f\n" +
+	"\x06change\x12\x05\xbaH\x02\b\x012\xdb\x05\n" +
 	"\x0eCentrumService\x12j\n" +
 	"\vGetSettings\x12$.services.centrum.GetSettingsRequest\x1a%.services.centrum.GetSettingsResponse\"\x0e\xd2\xf3\x18\n" +
 	"\b\x01\"\x06Stream\x12\x87\x01\n" +

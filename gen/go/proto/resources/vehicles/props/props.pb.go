@@ -9,6 +9,7 @@
 package vehiclesprops
 
 import (
+	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	properties "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/properties"
 	timestamp "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/timestamp"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -235,13 +236,13 @@ var File_resources_vehicles_props_props_proto protoreflect.FileDescriptor
 
 const file_resources_vehicles_props_props_proto_rawDesc = "" +
 	"\n" +
-	"$resources/vehicles/props/props.proto\x12\x18resources.vehicles.props\x1a%resources/properties/properties.proto\x1a#resources/timestamp/timestamp.proto\"\xd7\x03\n" +
-	"\fVehicleProps\x12\x14\n" +
-	"\x05plate\x18\x01 \x01(\tR\x05plate\x12B\n" +
+	"$resources/vehicles/props/props.proto\x12\x18resources.vehicles.props\x1a\x1bbuf/validate/validate.proto\x1a%resources/properties/properties.proto\x1a#resources/timestamp/timestamp.proto\"\xea\x03\n" +
+	"\fVehicleProps\x12\x1d\n" +
+	"\x05plate\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x18 R\x05plate\x12B\n" +
 	"\n" +
 	"updated_at\x18\x02 \x01(\v2\x1e.resources.timestamp.TimestampH\x00R\tupdatedAt\x88\x01\x01\x12\x1b\n" +
-	"\x06wanted\x18\x03 \x01(\bH\x01R\x06wanted\x88\x01\x01\x12(\n" +
-	"\rwanted_reason\x18\x04 \x01(\tH\x02R\fwantedReason\x88\x01\x01\x12@\n" +
+	"\x06wanted\x18\x03 \x01(\bH\x01R\x06wanted\x88\x01\x01\x122\n" +
+	"\rwanted_reason\x18\x04 \x01(\tB\b\xbaH\x05r\x03\x18\xff\x01H\x02R\fwantedReason\x88\x01\x01\x12@\n" +
 	"\twanted_at\x18\x05 \x01(\v2\x1e.resources.timestamp.TimestampH\x03R\bwantedAt\x88\x01\x01\x12D\n" +
 	"\vwanted_till\x18\x06 \x01(\v2\x1e.resources.timestamp.TimestampH\x04R\n" +
 	"wantedTill\x88\x01\x01\x12E\n" +

@@ -9,6 +9,7 @@
 package jobs
 
 import (
+	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	_ "github.com/fivenet-app/fivenet/v2026/gen/go/proto/codegen/sanitizer"
 	file "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/file"
 	timestamp "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/timestamp"
@@ -182,14 +183,14 @@ var File_resources_jobs_job_asset_proto protoreflect.FileDescriptor
 
 const file_resources_jobs_job_asset_proto_rawDesc = "" +
 	"\n" +
-	"\x1eresources/jobs/job_asset.proto\x12\x0eresources.jobs\x1a!codegen/sanitizer/sanitizer.proto\x1a\x19resources/file/file.proto\x1a#resources/timestamp/timestamp.proto\"\xf9\x01\n" +
+	"\x1eresources/jobs/job_asset.proto\x12\x0eresources.jobs\x1a\x1bbuf/validate/validate.proto\x1a!codegen/sanitizer/sanitizer.proto\x1a\x19resources/file/file.proto\x1a#resources/timestamp/timestamp.proto\"\x83\x02\n" +
 	"\bJobAsset\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12(\n" +
 	"\x04file\x18\x02 \x01(\v2\x14.resources.file.FileR\x04file\x120\n" +
 	"\x12created_by_user_id\x18\x03 \x01(\x05H\x00R\x0fcreatedByUserId\x88\x01\x01\x12=\n" +
 	"\n" +
-	"created_at\x18\x04 \x01(\v2\x1e.resources.timestamp.TimestampR\tcreatedAt\x12+\n" +
-	"\fdisplay_name\x18\x05 \x01(\tB\b\xda\xf3\x18\x04\b\x01\x18\x01R\vdisplayNameB\x15\n" +
+	"created_at\x18\x04 \x01(\v2\x1e.resources.timestamp.TimestampR\tcreatedAt\x125\n" +
+	"\fdisplay_name\x18\x05 \x01(\tB\x12\xbaH\ar\x05\x10\x01\x18\xff\x01\xda\xf3\x18\x04\b\x01\x18\x01R\vdisplayNameB\x15\n" +
 	"\x13_created_by_user_idBGZEgithub.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/jobs;jobsb\x06proto3"
 
 var file_resources_jobs_job_asset_proto_msgTypes = make([]protoimpl.MessageInfo, 1)

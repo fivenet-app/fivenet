@@ -30,7 +30,7 @@ export interface SimpleObject {
 class SimpleObject$Type extends MessageType<SimpleObject> {
     constructor() {
         super("resources.common.tests.SimpleObject", [
-            { no: 1, name: "field1", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
+            { no: 1, name: "field1", kind: "scalar", T: 9 /*ScalarType.STRING*/, options: { "buf.validate.field": { string: { maxLen: "40" } } } },
             { no: 2, name: "field2", kind: "scalar", T: 8 /*ScalarType.BOOL*/ }
         ]);
     }

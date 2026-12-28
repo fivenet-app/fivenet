@@ -9,6 +9,7 @@
 package tests
 
 import (
+	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -98,9 +99,9 @@ var File_resources_common_tests_objects_proto protoreflect.FileDescriptor
 
 const file_resources_common_tests_objects_proto_rawDesc = "" +
 	"\n" +
-	"$resources/common/tests/objects.proto\x12\x16resources.common.tests\">\n" +
-	"\fSimpleObject\x12\x16\n" +
-	"\x06field1\x18\x01 \x01(\tR\x06field1\x12\x16\n" +
+	"$resources/common/tests/objects.proto\x12\x16resources.common.tests\x1a\x1bbuf/validate/validate.proto\"G\n" +
+	"\fSimpleObject\x12\x1f\n" +
+	"\x06field1\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x18(R\x06field1\x12\x16\n" +
 	"\x06field2\x18\x02 \x01(\bR\x06field2BPZNgithub.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/common/tests;testsb\x06proto3"
 
 var file_resources_common_tests_objects_proto_msgTypes = make([]protoimpl.MessageInfo, 1)

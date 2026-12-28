@@ -9,6 +9,7 @@
 package settings
 
 import (
+	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	_ "github.com/fivenet-app/fivenet/v2026/gen/go/proto/codegen/perms"
 	settings "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/settings"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -275,12 +276,12 @@ var File_services_settings_config_proto protoreflect.FileDescriptor
 
 const file_services_settings_config_proto_rawDesc = "" +
 	"\n" +
-	"\x1eservices/settings/config.proto\x12\x11services.settings\x1a\x19codegen/perms/perms.proto\x1a\x1fresources/settings/config.proto\"\x15\n" +
+	"\x1eservices/settings/config.proto\x12\x11services.settings\x1a\x1bbuf/validate/validate.proto\x1a\x19codegen/perms/perms.proto\x1a\x1fresources/settings/config.proto\"\x15\n" +
 	"\x13GetAppConfigRequest\"M\n" +
 	"\x14GetAppConfigResponse\x125\n" +
-	"\x06config\x18\x01 \x01(\v2\x1d.resources.settings.AppConfigR\x06config\"O\n" +
-	"\x16UpdateAppConfigRequest\x125\n" +
-	"\x06config\x18\x01 \x01(\v2\x1d.resources.settings.AppConfigR\x06config\"P\n" +
+	"\x06config\x18\x01 \x01(\v2\x1d.resources.settings.AppConfigR\x06config\"W\n" +
+	"\x16UpdateAppConfigRequest\x12=\n" +
+	"\x06config\x18\x01 \x01(\v2\x1d.resources.settings.AppConfigB\x06\xbaH\x03\xc8\x01\x01R\x06config\"P\n" +
 	"\x17UpdateAppConfigResponse\x125\n" +
 	"\x06config\x18\x01 \x01(\v2\x1d.resources.settings.AppConfigR\x06config2\x84\x02\n" +
 	"\rConfigService\x12t\n" +

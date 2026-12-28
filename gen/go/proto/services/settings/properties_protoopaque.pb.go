@@ -9,6 +9,7 @@
 package settings
 
 import (
+	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	_ "github.com/fivenet-app/fivenet/v2026/gen/go/proto/codegen/perms"
 	properties "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/properties"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -1911,83 +1912,92 @@ var File_services_settings_properties_proto protoreflect.FileDescriptor
 
 const file_services_settings_properties_proto_rawDesc = "" +
 	"\n" +
-	"\"services/settings/properties.proto\x12\x11services.settings\x1a\x19codegen/perms/perms.proto\x1a%resources/properties/properties.proto\"\x1b\n" +
+	"\"services/settings/properties.proto\x12\x11services.settings\x1a\x1bbuf/validate/validate.proto\x1a\x19codegen/perms/perms.proto\x1a%resources/properties/properties.proto\"\x1b\n" +
 	"\x19ListPropertyScopesRequest\"Y\n" +
 	"\x1aListPropertyScopesResponse\x12;\n" +
-	"\x06scopes\x18\x01 \x03(\x0e2#.resources.properties.PropertyScopeR\x06scopes\"\x84\x01\n" +
-	"\x1eListPropertyDefinitionsRequest\x129\n" +
-	"\x05scope\x18\x01 \x01(\x0e2#.resources.properties.PropertyScopeR\x05scope\x12'\n" +
+	"\x06scopes\x18\x01 \x03(\x0e2#.resources.properties.PropertyScopeR\x06scopes\"\x90\x01\n" +
+	"\x1eListPropertyDefinitionsRequest\x12E\n" +
+	"\x05scope\x18\x01 \x01(\x0e2#.resources.properties.PropertyScopeB\n" +
+	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\x05scope\x12'\n" +
 	"\x0finclude_deleted\x18\x02 \x01(\bR\x0eincludeDeleted\"\xaa\x01\n" +
 	"\x1fListPropertyDefinitionsResponse\x12J\n" +
 	"\vdefinitions\x18\x01 \x03(\v2(.resources.properties.PropertyDefinitionR\vdefinitions\x12;\n" +
-	"\x06groups\x18\x02 \x03(\v2#.resources.properties.PropertyGroupR\x06groups\"W\n" +
-	"\x1aCreatePropertyGroupRequest\x129\n" +
-	"\x05group\x18\x01 \x01(\v2#.resources.properties.PropertyGroupR\x05group\"X\n" +
+	"\x06groups\x18\x02 \x03(\v2#.resources.properties.PropertyGroupR\x06groups\"_\n" +
+	"\x1aCreatePropertyGroupRequest\x12A\n" +
+	"\x05group\x18\x01 \x01(\v2#.resources.properties.PropertyGroupB\x06\xbaH\x03\xc8\x01\x01R\x05group\"X\n" +
 	"\x1bCreatePropertyGroupResponse\x129\n" +
-	"\x05group\x18\x01 \x01(\v2#.resources.properties.PropertyGroupR\x05group\"W\n" +
-	"\x1aUpdatePropertyGroupRequest\x129\n" +
-	"\x05group\x18\x01 \x01(\v2#.resources.properties.PropertyGroupR\x05group\"X\n" +
+	"\x05group\x18\x01 \x01(\v2#.resources.properties.PropertyGroupR\x05group\"_\n" +
+	"\x1aUpdatePropertyGroupRequest\x12A\n" +
+	"\x05group\x18\x01 \x01(\v2#.resources.properties.PropertyGroupB\x06\xbaH\x03\xc8\x01\x01R\x05group\"X\n" +
 	"\x1bUpdatePropertyGroupResponse\x129\n" +
-	"\x05group\x18\x01 \x01(\v2#.resources.properties.PropertyGroupR\x05group\"i\n" +
-	"\x1aDeletePropertyGroupRequest\x129\n" +
-	"\x05scope\x18\x01 \x01(\x0e2#.resources.properties.PropertyScopeR\x05scope\x12\x10\n" +
-	"\x03key\x18\x02 \x01(\tR\x03key\"\x1d\n" +
-	"\x1bDeletePropertyGroupResponse\"j\n" +
-	"\x1bRestorePropertyGroupRequest\x129\n" +
-	"\x05scope\x18\x01 \x01(\x0e2#.resources.properties.PropertyScopeR\x05scope\x12\x10\n" +
-	"\x03key\x18\x02 \x01(\tR\x03key\"Y\n" +
+	"\x05group\x18\x01 \x01(\v2#.resources.properties.PropertyGroupR\x05group\"\x95\x01\n" +
+	"\x1aDeletePropertyGroupRequest\x12E\n" +
+	"\x05scope\x18\x01 \x01(\x0e2#.resources.properties.PropertyScopeB\n" +
+	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\x05scope\x120\n" +
+	"\x03key\x18\x02 \x01(\tB\x1e\xbaH\x1br\x19\x10\x01\x18@2\x13^[a-z][a-z0-9_.-]*$R\x03key\"\x1d\n" +
+	"\x1bDeletePropertyGroupResponse\"\x96\x01\n" +
+	"\x1bRestorePropertyGroupRequest\x12E\n" +
+	"\x05scope\x18\x01 \x01(\x0e2#.resources.properties.PropertyScopeB\n" +
+	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\x05scope\x120\n" +
+	"\x03key\x18\x02 \x01(\tB\x1e\xbaH\x1br\x19\x10\x01\x18@2\x13^[a-z][a-z0-9_.-]*$R\x03key\"Y\n" +
 	"\x1cRestorePropertyGroupResponse\x129\n" +
-	"\x05group\x18\x01 \x01(\v2#.resources.properties.PropertyGroupR\x05group\"x\n" +
-	"\x1cReorderPropertyGroupsRequest\x129\n" +
-	"\x05scope\x18\x01 \x01(\x0e2#.resources.properties.PropertyScopeR\x05scope\x12\x1d\n" +
+	"\x05group\x18\x01 \x01(\v2#.resources.properties.PropertyGroupR\x05group\"\x99\x01\n" +
+	"\x1cReorderPropertyGroupsRequest\x12E\n" +
+	"\x05scope\x18\x01 \x01(\x0e2#.resources.properties.PropertyScopeB\n" +
+	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\x05scope\x122\n" +
 	"\n" +
-	"group_keys\x18\x02 \x03(\tR\tgroupKeys\"\x1f\n" +
-	"\x1dReorderPropertyGroupsResponse\"\xb8\x01\n" +
-	"!ReorderPropertyDefinitionsRequest\x129\n" +
-	"\x05scope\x18\x01 \x01(\x0e2#.resources.properties.PropertyScopeR\x05scope\x12\x1b\n" +
-	"\tgroup_key\x18\x02 \x01(\tR\bgroupKey\x12#\n" +
-	"\rproperty_keys\x18\x03 \x03(\tR\fpropertyKeys\x12\x16\n" +
+	"group_keys\x18\x02 \x03(\tB\x13\xbaH\x10\x92\x01\r\b\x01\x10\xc8\x01\"\x06r\x04\x10\x01\x18@R\tgroupKeys\"\x1f\n" +
+	"\x1dReorderPropertyGroupsResponse\"\xe2\x01\n" +
+	"!ReorderPropertyDefinitionsRequest\x12E\n" +
+	"\x05scope\x18\x01 \x01(\x0e2#.resources.properties.PropertyScopeB\n" +
+	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\x05scope\x12$\n" +
+	"\tgroup_key\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x18@R\bgroupKey\x128\n" +
+	"\rproperty_keys\x18\x03 \x03(\tB\x13\xbaH\x10\x92\x01\r\b\x01\x10\xc8\x01\"\x06r\x04\x10\x01\x18@R\fpropertyKeys\x12\x16\n" +
 	"\x06global\x18\x04 \x01(\bR\x06global\"$\n" +
-	"\"ReorderPropertyDefinitionsResponse\"k\n" +
-	"\x1fCreatePropertyDefinitionRequest\x12H\n" +
+	"\"ReorderPropertyDefinitionsResponse\"s\n" +
+	"\x1fCreatePropertyDefinitionRequest\x12P\n" +
 	"\n" +
-	"definition\x18\x01 \x01(\v2(.resources.properties.PropertyDefinitionR\n" +
+	"definition\x18\x01 \x01(\v2(.resources.properties.PropertyDefinitionB\x06\xbaH\x03\xc8\x01\x01R\n" +
 	"definition\"l\n" +
 	" CreatePropertyDefinitionResponse\x12H\n" +
 	"\n" +
 	"definition\x18\x01 \x01(\v2(.resources.properties.PropertyDefinitionR\n" +
-	"definition\"k\n" +
-	"\x1fUpdatePropertyDefinitionRequest\x12H\n" +
+	"definition\"s\n" +
+	"\x1fUpdatePropertyDefinitionRequest\x12P\n" +
 	"\n" +
-	"definition\x18\x01 \x01(\v2(.resources.properties.PropertyDefinitionR\n" +
+	"definition\x18\x01 \x01(\v2(.resources.properties.PropertyDefinitionB\x06\xbaH\x03\xc8\x01\x01R\n" +
 	"definition\"l\n" +
 	" UpdatePropertyDefinitionResponse\x12H\n" +
 	"\n" +
 	"definition\x18\x01 \x01(\v2(.resources.properties.PropertyDefinitionR\n" +
-	"definition\"n\n" +
-	"\x1fDeletePropertyDefinitionRequest\x129\n" +
-	"\x05scope\x18\x01 \x01(\x0e2#.resources.properties.PropertyScopeR\x05scope\x12\x10\n" +
-	"\x03key\x18\x02 \x01(\tR\x03key\"\"\n" +
-	" DeletePropertyDefinitionResponse\"o\n" +
-	" RestorePropertyDefinitionRequest\x129\n" +
-	"\x05scope\x18\x01 \x01(\x0e2#.resources.properties.PropertyScopeR\x05scope\x12\x10\n" +
-	"\x03key\x18\x02 \x01(\tR\x03key\"m\n" +
+	"definition\"\x9a\x01\n" +
+	"\x1fDeletePropertyDefinitionRequest\x12E\n" +
+	"\x05scope\x18\x01 \x01(\x0e2#.resources.properties.PropertyScopeB\n" +
+	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\x05scope\x120\n" +
+	"\x03key\x18\x02 \x01(\tB\x1e\xbaH\x1br\x19\x10\x01\x18@2\x13^[a-z][a-z0-9_.-]*$R\x03key\"\"\n" +
+	" DeletePropertyDefinitionResponse\"\x9b\x01\n" +
+	" RestorePropertyDefinitionRequest\x12E\n" +
+	"\x05scope\x18\x01 \x01(\x0e2#.resources.properties.PropertyScopeB\n" +
+	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\x05scope\x120\n" +
+	"\x03key\x18\x02 \x01(\tB\x1e\xbaH\x1br\x19\x10\x01\x18@2\x13^[a-z][a-z0-9_.-]*$R\x03key\"m\n" +
 	"!RestorePropertyDefinitionResponse\x12H\n" +
 	"\n" +
 	"definition\x18\x01 \x01(\v2(.resources.properties.PropertyDefinitionR\n" +
-	"definition\"\x88\x01\n" +
-	"\x1fSetSystemPropertyEnabledRequest\x129\n" +
-	"\x05scope\x18\x01 \x01(\x0e2#.resources.properties.PropertyScopeR\x05scope\x12\x10\n" +
-	"\x03key\x18\x02 \x01(\tR\x03key\x12\x18\n" +
+	"definition\"\xb4\x01\n" +
+	"\x1fSetSystemPropertyEnabledRequest\x12E\n" +
+	"\x05scope\x18\x01 \x01(\x0e2#.resources.properties.PropertyScopeB\n" +
+	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\x05scope\x120\n" +
+	"\x03key\x18\x02 \x01(\tB\x1e\xbaH\x1br\x19\x10\x01\x18@2\x13^[a-z][a-z0-9_.-]*$R\x03key\x12\x18\n" +
 	"\aenabled\x18\x03 \x01(\bR\aenabled\"l\n" +
 	" SetSystemPropertyEnabledResponse\x12H\n" +
 	"\n" +
 	"definition\x18\x01 \x01(\v2(.resources.properties.PropertyDefinitionR\n" +
-	"definition\"\xa0\x01\n" +
-	"!SetSystemPropertyPlacementRequest\x129\n" +
-	"\x05scope\x18\x01 \x01(\x0e2#.resources.properties.PropertyScopeR\x05scope\x12\x10\n" +
-	"\x03key\x18\x02 \x01(\tR\x03key\x12 \n" +
-	"\tgroup_key\x18\x03 \x01(\tH\x00R\bgroupKey\x88\x01\x01B\f\n" +
+	"definition\"\xed\x01\n" +
+	"!SetSystemPropertyPlacementRequest\x12E\n" +
+	"\x05scope\x18\x01 \x01(\x0e2#.resources.properties.PropertyScopeB\n" +
+	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\x05scope\x120\n" +
+	"\x03key\x18\x02 \x01(\tB\x1e\xbaH\x1br\x19\x10\x01\x18@2\x13^[a-z][a-z0-9_.-]*$R\x03key\x12A\n" +
+	"\tgroup_key\x18\x03 \x01(\tB\x1f\xbaH\x1cr\x1a\x18@2\x16^$|^[a-z][a-z0-9_.-]*$H\x00R\bgroupKey\x88\x01\x01B\f\n" +
 	"\n" +
 	"_group_key\"n\n" +
 	"\"SetSystemPropertyPlacementResponse\x12H\n" +
