@@ -14,9 +14,8 @@ type UserConditions struct {
 }
 
 func (c *UserConditions) GetFilter(alias string) mysql.BoolExpression {
-	condition := mysql.Bool(true)
-
 	tUser := table.FivenetUser.AS(alias)
+	condition := mysql.Bool(true).AND(tUser.DeletedAt.IS_NULL())
 	if c.FilterEmptyName {
 		condition = condition.AND(mysql.AND(
 			tUser.Firstname.NOT_EQ(mysql.String("")),

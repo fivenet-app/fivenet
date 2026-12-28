@@ -168,7 +168,10 @@ func (s *Store) bindUsersToAccount(ctx context.Context, accountID int64, license
 					mysql.Int64(accountID),
 				).
 				FROM(tUsers).
-				WHERE(tUsers.License.EQ(mysql.String(license))),
+				WHERE(mysql.AND(
+					tUsers.License.EQ(mysql.String(license)),
+					tUsers.DeletedAt.IS_NULL(),
+				)),
 		).
 		ON_DUPLICATE_KEY_UPDATE(
 			tUserAccounts.AccountID.SET(mysql.RawInt("VALUES(`account_id`)")),

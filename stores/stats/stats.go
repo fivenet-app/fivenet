@@ -60,7 +60,8 @@ func (s *Store) LoadPublicStats(ctx context.Context) (Stats, error) {
 		{
 			key: "citizens_total",
 			stmt: tUsers.
-				SELECT(mysql.COUNT(tUsers.ID).AS("value")),
+				SELECT(mysql.COUNT(tUsers.ID).AS("value")).
+				WHERE(tUsers.DeletedAt.IS_NULL()),
 		},
 	}
 

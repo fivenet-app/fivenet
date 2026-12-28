@@ -72,7 +72,7 @@ func (s *Store) CompleteCitizens(
 		).
 		OPTIMIZER_HINTS(mysql.OptimizerHint("idx_users_firstname_lastname_fulltext")).
 		FROM(tUsers).
-		WHERE(condition).
+		WHERE(mysql.AND(condition, tUsers.DeletedAt.IS_NULL())).
 		ORDER_BY(orderBys...).
 		LIMIT(20)
 

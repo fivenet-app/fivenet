@@ -6,6 +6,7 @@ import (
 
 	"github.com/DATA-DOG/go-sqlmock"
 	"github.com/fivenet-app/fivenet/v2026/pkg/config"
+	"github.com/go-jet/jet/v2/qrm"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -25,6 +26,7 @@ func TestStoreListCharacters(t *testing.T) {
 		`(?s).*` + regexp.QuoteMeta(`INNER JOIN fivenet_user_accounts AS user_accounts ON`) +
 		`(?s).*` + regexp.QuoteMeta(`LEFT JOIN fivenet_files AS profile_picture ON`) +
 		`(?s).*` + regexp.QuoteMeta(`user_accounts.account_id = ?`) +
+		`(?s).*` + regexp.QuoteMeta(`user.deleted_at IS NULL`) +
 		`(?s).*` + regexp.QuoteMeta(`ORDER BY user.id LIMIT ?;`)
 
 	mock.ExpectQuery(expectedQuery).
@@ -73,5 +75,18 @@ func TestStoreListCharacters(t *testing.T) {
 	require.NotNil(t, chars[0].GetChar())
 	assert.Equal(t, int32(11), chars[0].GetChar().GetUserId())
 	assert.Equal(t, "John", chars[0].GetChar().GetFirstname())
+	require.NoError(t, mock.ExpectationsWereMet())
+}
+
+func TestStoreGetCharacterExcludesDeleted(t *testing.T) {
+	t.Parallel()
+
+	store, mock := newTestStore(t)
+	mock.ExpectQuery(`(?s)FROM fivenet_user AS user.*user\.id = \?.*user\.deleted_at IS NULL.*LIMIT \?;`).
+		WithArgs(int32(11), int64(1)).
+		WillReturnRows(sqlmock.NewRows([]string{"user.id"}))
+
+	_, _, err := store.GetCharacter(t.Context(), 11)
+	require.ErrorIs(t, err, qrm.ErrNoRows)
 	require.NoError(t, mock.ExpectationsWereMet())
 }

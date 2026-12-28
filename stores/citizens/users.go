@@ -334,7 +334,10 @@ func (s *Store) GetUser(
 	stmt := tUser.
 		SELECT(tUser.ID, selectors.Get()...).
 		FROM(tUser).
-		WHERE(tUser.ID.EQ(mysql.Int32(req.GetUserId()))).
+		WHERE(mysql.AND(
+			tUser.ID.EQ(mysql.Int32(req.GetUserId())),
+			tUser.DeletedAt.IS_NULL(),
+		)).
 		LIMIT(1)
 
 	if err := stmt.QueryContext(ctx, s.db, resp.GetUser()); err != nil {

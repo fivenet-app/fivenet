@@ -101,6 +101,7 @@ func TestStoreActivateAndUpdatePassword(t *testing.T) {
 		`(?s).*` + regexp.QuoteMeta(`SELECT u.id AS "u.id", ?`) +
 		`(?s).*` + regexp.QuoteMeta(`FROM fivenet_user AS u`) +
 		`(?s).*` + regexp.QuoteMeta(`u.license = ?`) +
+		`(?s).*` + regexp.QuoteMeta(`u.deleted_at IS NULL`) +
 		`(?s).*` + regexp.QuoteMeta("ON DUPLICATE KEY UPDATE account_id = (VALUES(`account_id`));")
 	mock.ExpectExec(bindQuery).
 		WithArgs(int64(9), "license-123").

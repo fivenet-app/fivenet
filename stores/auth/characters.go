@@ -52,7 +52,10 @@ func (s *Store) ListCharacters(
 				tAvatar.ID.EQ(tUsers.AvatarFileID),
 			),
 		).
-		WHERE(tUserAccounts.AccountID.EQ(mysql.Int64(accountID))).
+		WHERE(mysql.AND(
+			tUserAccounts.AccountID.EQ(mysql.Int64(accountID)),
+			tUsers.DeletedAt.IS_NULL(),
+		)).
 		ORDER_BY(tUsers.ID).
 		LIMIT(10)
 
@@ -111,7 +114,10 @@ func (s *Store) GetCharacter(
 					tAvatar.ID.EQ(tUsers.AvatarFileID),
 				),
 		).
-		WHERE(tUsers.ID.EQ(mysql.Int32(charID))).
+		WHERE(mysql.AND(
+			tUsers.ID.EQ(mysql.Int32(charID)),
+			tUsers.DeletedAt.IS_NULL(),
+		)).
 		LIMIT(1)
 
 	var dest struct {

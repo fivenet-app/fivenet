@@ -649,7 +649,10 @@ func (b *Bot) DebugUser(
 			table.FivenetAccountsOauth2.
 				INNER_JOIN(tAccounts, tAccounts.ID.EQ(table.FivenetAccountsOauth2.AccountID)).
 				LEFT_JOIN(table.FivenetUserAccounts, table.FivenetUserAccounts.AccountID.EQ(tAccounts.ID)).
-				LEFT_JOIN(tUsers, tUsers.ID.EQ(table.FivenetUserAccounts.UserID)).
+				LEFT_JOIN(tUsers, mysql.AND(
+					tUsers.ID.EQ(table.FivenetUserAccounts.UserID),
+					tUsers.DeletedAt.IS_NULL(),
+				)).
 				LEFT_JOIN(tUserJobs,
 					mysql.AND(
 						tUserJobs.UserID.EQ(tUsers.ID),

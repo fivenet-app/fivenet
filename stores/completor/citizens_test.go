@@ -31,6 +31,7 @@ func TestStoreCompleteCitizensAppliesSearchAndCustomFilter(t *testing.T) {
 		`(?s).*` + regexp.QuoteMeta(`user_short.firstname != ?`) +
 		`(?s).*` + regexp.QuoteMeta(`user_short.lastname != ?`) +
 		`(?s).*` + regexp.QuoteMeta(`CONCAT(user_short.firstname, ?, user_short.lastname) LIKE ?`) +
+		`(?s).*` + regexp.QuoteMeta(`user_short.deleted_at IS NULL`) +
 		`(?s).*` + regexp.QuoteMeta(`ORDER BY user_short.lastname ASC LIMIT ?;`)
 
 	mock.ExpectQuery(expectedQuery).
@@ -71,6 +72,7 @@ func TestStoreCompleteCitizensAddsCurrentJobColumnsAndOrdering(t *testing.T) {
 		`(?s).*` + regexp.QuoteMeta(`user_short.lastname != ?`) +
 		`(?s).*` + regexp.QuoteMeta(`user_short.job = ?`) +
 		`(?s).*` + regexp.QuoteMeta(`OR (user_short.id IN (?, ?))`) +
+		`(?s).*` + regexp.QuoteMeta(`user_short.deleted_at IS NULL`) +
 		`(?s).*` + regexp.QuoteMeta(`ORDER BY user_short.id IN (?, ?) DESC, user_short.lastname ASC LIMIT ?;`)
 
 	mock.ExpectQuery(expectedQuery).
