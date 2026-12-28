@@ -10,7 +10,7 @@ ignore (
 )
 
 require (
-	buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go v1.36.12-20260825204119-511051f7f437.2
+	buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go v1.36.12-20261204210525-474a40234d2e.2
 	buf.build/go/protovalidate v1.4.1
 	github.com/DATA-DOG/go-sqlmock v1.5.2
 	github.com/DeRuina/timberjack v1.4.11
@@ -19,7 +19,7 @@ require (
 	github.com/adhocore/gronx v1.20.18
 	github.com/alecthomas/kong v1.17.0
 	github.com/blevesearch/bleve/v2 v2.6.4
-	github.com/brianvoe/gofakeit/v7 v7.20.3
+	github.com/brianvoe/gofakeit/v7 v7.20.5
 	github.com/cespare/xxhash/v2 v2.3.0
 	github.com/coder/websocket v1.8.17
 	github.com/creasty/defaults v1.11.1
@@ -28,11 +28,11 @@ require (
 	github.com/diamondburned/arikawa/v3 v3.6.0
 	github.com/fsnotify/fsnotify v1.10.1
 	github.com/galexrt/iconify-go v0.2.0
-	github.com/gin-contrib/cors v1.7.12
-	github.com/gin-contrib/pprof v1.5.9
-	github.com/gin-contrib/sessions v1.1.6
-	github.com/gin-contrib/static v1.1.11
-	github.com/gin-contrib/zap v1.1.12
+	github.com/gin-contrib/cors v1.7.13
+	github.com/gin-contrib/pprof v1.5.10
+	github.com/gin-contrib/sessions v1.1.7
+	github.com/gin-contrib/static v1.1.12
+	github.com/gin-contrib/zap v1.1.13
 	github.com/gin-gonic/gin v1.13.0
 	github.com/go-jet/jet/v2 v2.16.1
 	github.com/go-playground/validator/v10 v10.30.6
