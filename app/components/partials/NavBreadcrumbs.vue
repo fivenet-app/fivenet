@@ -1,9 +1,11 @@
 <script lang="ts" setup>
-const { t } = useI18n();
+const { t, te } = useI18n();
 
 const breadcrumbs = useBreadcrumbs();
 
-const links = computed(() => breadcrumbs.value.map((b) => ({ label: t(b.title), to: b.to, icon: b?.icon })));
+const links = computed(() =>
+    breadcrumbs.value.map((b) => ({ label: te(b.title) ? t(b.title) : b.title, to: b.to, icon: b?.icon })),
+);
 </script>
 
 <template>

@@ -620,29 +620,62 @@ const canDo = computed(() => ({
     public: attr('qualifications.QualificationsService/UpdateQualification', 'Fields', 'Public').value,
 }));
 
+const { invalidContainers, onError } = useFormNavigation(
+    schema,
+    () => state,
+    {
+        abbreviation: 'content',
+        title: 'content',
+        description: 'content',
+        content: 'content',
+        files: 'content',
+        access: 'access',
+        exam: 'exam',
+        examMode: 'exam',
+        examSettings: 'exam',
+        closed: 'details',
+        public: 'details',
+        draft: 'details',
+        discordSyncEnabled: 'details',
+        discordSettings: 'details',
+        labelSyncEnabled: 'details',
+        labelSyncFormat: 'details',
+        requirements: 'details',
+    },
+    (tab) => router.push({ query: { ...route.query, tab }, hash: '#control-active-item' }),
+);
+
 const items = computed(() => [
     {
         slot: 'content' as const,
-        label: t('common.edit'),
-        icon: 'i-mdi-pencil',
+        label: invalidContainers.value.has('content')
+            ? `${t('common.edit')} (${t('common.form_validation_error')})`
+            : t('common.edit'),
+        icon: invalidContainers.value.has('content') ? 'i-mdi-alert-circle' : 'i-mdi-pencil',
         value: 'content',
     },
     {
         slot: 'details' as const,
-        label: t('common.detail', 2),
-        icon: 'i-mdi-details',
+        label: invalidContainers.value.has('details')
+            ? `${t('common.detail', 2)} (${t('common.form_validation_error')})`
+            : t('common.detail', 2),
+        icon: invalidContainers.value.has('details') ? 'i-mdi-alert-circle' : 'i-mdi-details',
         value: 'details',
     },
     {
         slot: 'access' as const,
-        label: t('common.access'),
-        icon: 'i-mdi-key',
+        label: invalidContainers.value.has('access')
+            ? `${t('common.access')} (${t('common.form_validation_error')})`
+            : t('common.access'),
+        icon: invalidContainers.value.has('access') ? 'i-mdi-alert-circle' : 'i-mdi-key',
         value: 'access',
     },
     {
         slot: 'exam' as const,
-        label: t('common.exam', 1),
-        icon: 'i-mdi-school',
+        label: invalidContainers.value.has('exam')
+            ? `${t('common.exam', 1)} (${t('common.form_validation_error')})`
+            : t('common.exam', 1),
+        icon: invalidContainers.value.has('exam') ? 'i-mdi-alert-circle' : 'i-mdi-school',
         value: 'exam',
     },
 ]);
@@ -722,6 +755,7 @@ const formRef = useTemplateRef('formRef');
                 :schema="schema"
                 :state="state"
                 @submit="submit"
+                @error="onError"
             >
                 <DataPendingBlock
                     v-if="isRequestPending(status)"

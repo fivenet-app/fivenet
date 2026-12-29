@@ -141,7 +141,7 @@ func TestPropertyFilterConditionEscapesContainsValue(t *testing.T) {
 	t.Parallel()
 
 	value := &properties.PropertyValue{}
-	value.SetStringValue("50%_off")
+	value.SetStringValue("50%_off!\\path")
 	condition, err := propertyFilterCondition(&properties.PropertyFilter{
 		Key:       "vehicle.note",
 		Operation: properties.PropertyFilterOperation_PROPERTY_FILTER_OPERATION_CONTAINS,
@@ -153,8 +153,8 @@ func TestPropertyFilterConditionEscapesContainsValue(t *testing.T) {
 	stmt := vehicle.SELECT(vehicle.Plate).FROM(vehicle).WHERE(mysql.AND(condition))
 	sql, args := stmt.Sql()
 	assert.Contains(t, sql, "fivenet_vehicle_property_values AS property_filter_0")
-	assert.Contains(t, sql, "LIKE ? ESCAPE '\\\\'")
-	assert.Contains(t, args, "%50\\%\\_off%")
+	assert.Contains(t, sql, "LIKE ? ESCAPE '!'")
+	assert.Contains(t, args, "%50!%!_off!!\\path%")
 }
 
 func TestStoreIsSystemPropertyEnabledQRMMapping(t *testing.T) {

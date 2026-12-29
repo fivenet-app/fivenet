@@ -358,8 +358,6 @@ func (s *Store) resolveIntegerMathMutations(
 	return result, nil
 }
 
-const vehiclePropertyValuesTable = "fivenet_vehicle_property_values"
-
 var ErrInvalidProperty = errors.New("invalid vehicle property")
 
 type propertyValueType = properties.PropertyValueType
@@ -872,15 +870,14 @@ func propertyFilterCondition(
 	vehicleAlias string,
 	index int,
 ) (mysql.BoolExpression, error) {
-	return propertyregistry.FilterCondition(
-		filter,
-		propertyregistry.FilterConfig{
-			Scope:             properties.PropertyScope_PROPERTY_SCOPE_VEHICLE,
-			ScopeName:         "vehicle",
-			ValuesTable:       vehiclePropertyValuesTable,
-			ParentAlias:       vehicleAlias,
-			ValueParentColumn: "plate", ParentColumn: "plate",
-		},
-		index,
-	)
+	tValues := table.FivenetVehiclePropertyValues.AS(fmt.Sprintf("property_filter_%d", index))
+	tVehicle := table.FivenetVehicle.AS(vehicleAlias)
+	return propertyregistry.FilterCondition(filter, propertyregistry.FilterConfig{
+		Scope: properties.PropertyScope_PROPERTY_SCOPE_VEHICLE, ScopeName: "vehicle",
+		ValuesTable: tValues.Table, ParentMatch: tValues.Plate.EQ(tVehicle.Plate),
+		PropertyKey: tValues.PropertyKey, ValueType: tValues.ValueType,
+		ValueString: tValues.ValueString, ValueInteger: tValues.ValueInteger,
+		ValueNumber: tValues.ValueNumber, ValueBool: tValues.ValueBool,
+		ValueTimestamp: tValues.ValueTimestamp, ValueDate: tValues.ValueDate,
+	})
 }

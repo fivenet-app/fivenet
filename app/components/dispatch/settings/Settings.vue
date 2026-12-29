@@ -119,6 +119,9 @@ const state = reactive<Schema>({
     },
 });
 
+const { syncSnapshot } = useSnapshotChanges(state);
+let hydrated = false;
+
 async function updateSettings(values: Schema): Promise<void> {
     normalizeAccessEntryIds(values.access.jobs);
     normalizeAccessEntryIds(values.offeredAccess.jobs);
@@ -152,6 +155,7 @@ async function updateSettings(values: Schema): Promise<void> {
         });
 
         await refresh();
+        syncSnapshot();
 
         emit('close', false);
     } catch (e) {
@@ -164,6 +168,8 @@ function setSettingsValues(): void {
     if (!settings.value) return;
 
     state.enabled = settings.value.enabled;
+    state.type = settings.value.type;
+    state.public = settings.value.public;
     state.mode = settings.value.mode;
     state.fallbackMode = settings.value.fallbackMode;
     state.predefinedStatus = settings.value.predefinedStatus ?? {
@@ -182,37 +188,65 @@ function setSettingsValues(): void {
         deduplicationRadius: settings.value.configuration?.deduplicationRadius ?? 45,
         deduplicationDuration: settings.value.configuration?.deduplicationDuration ?? secondsToDuration(180),
     };
+    if (!hydrated) {
+        syncSnapshot();
+        hydrated = true;
+    }
 }
 
 watch(settings, () => setSettingsValues());
 setSettingsValues();
 
-const items: TabsItem[] = [
+const { invalidContainers, onError } = useFormNavigation(
+    schema,
+    () => state,
     {
-        slot: 'settings' as const,
-        label: t('common.settings'),
-        icon: 'i-mdi-settings',
-        value: 'settings',
+        enabled: 'settings',
+        type: 'settings',
+        public: 'settings',
+        mode: 'settings',
+        fallbackMode: 'settings',
+        configuration: 'settings',
+        predefinedStatus: 'predefined',
+        timings: 'timings',
+        access: 'access',
+        offeredAccess: 'access',
     },
-    {
-        slot: 'predefined' as const,
-        label: `${t('common.predefined', 2)} ${t('common.status', 2)}`,
-        icon: 'i-mdi-selection',
-        value: 'predefined',
-    },
-    {
-        slot: 'timings' as const,
-        label: t('common.timings'),
-        icon: 'i-mdi-access-time',
-        value: 'timings',
-    },
-    {
-        slot: 'access' as const,
-        label: t('common.access'),
-        icon: 'i-mdi-lock',
-        value: 'access',
-    },
-];
+    (tab) => router.push({ query: { ...route.query, tab }, hash: '#control-active-item' }),
+);
+
+const items = computed<TabsItem[]>(() =>
+    [
+        {
+            slot: 'settings' as const,
+            label: t('common.settings'),
+            icon: 'i-mdi-settings',
+            value: 'settings',
+        },
+        {
+            slot: 'predefined' as const,
+            label: `${t('common.predefined', 2)} ${t('common.status', 2)}`,
+            icon: 'i-mdi-selection',
+            value: 'predefined',
+        },
+        {
+            slot: 'timings' as const,
+            label: t('common.timings'),
+            icon: 'i-mdi-access-time',
+            value: 'timings',
+        },
+        {
+            slot: 'access' as const,
+            label: t('common.access'),
+            icon: 'i-mdi-lock',
+            value: 'access',
+        },
+    ].map((item) => ({
+        ...item,
+        label: invalidContainers.value.has(item.value) ? `${item.label} (${t('common.form_validation_error')})` : item.label,
+        icon: invalidContainers.value.has(item.value) ? 'i-mdi-alert-circle' : item.icon,
+    })),
+);
 
 const route = useRoute();
 const router = useRouter();
@@ -283,6 +317,7 @@ const formRef = useTemplateRef('formRef');
                 :schema="schema"
                 :state="state"
                 @submit="submit"
+                @error="onError"
             >
                 <UTabs
                     v-model="selectedTab"
@@ -432,7 +467,7 @@ const formRef = useTemplateRef('formRef');
                             <!-- Predefined Unit Status Reason -->
                             <UFormField
                                 class="grid grid-cols-2 items-center gap-2"
-                                name="unitStatus"
+                                name="predefinedStatus.unitStatus"
                                 :label="`${$t('common.unit')} ${$t('common.status')}`"
                             >
                                 <div class="flex flex-col gap-1">
@@ -441,7 +476,7 @@ const formRef = useTemplateRef('formRef');
                                         :key="idx"
                                         class="flex items-center gap-1"
                                     >
-                                        <UFormField class="flex-1" :name="`unitStatus.${idx}`">
+                                        <UFormField class="flex-1" :name="`predefinedStatus.unitStatus.${idx}`">
                                             <UInput
                                                 v-model="state.predefinedStatus.unitStatus[idx]"
                                                 class="w-full flex-1"
@@ -475,7 +510,7 @@ const formRef = useTemplateRef('formRef');
                             <!-- Predefined Dispatch Status Reason -->
                             <UFormField
                                 class="grid grid-cols-2 items-center gap-2"
-                                name="dispatchStatus"
+                                name="predefinedStatus.dispatchStatus"
                                 :label="`${$t('common.dispatches')} ${$t('common.status')}`"
                             >
                                 <div class="flex flex-col gap-1">
@@ -484,7 +519,7 @@ const formRef = useTemplateRef('formRef');
                                         :key="idx"
                                         class="flex items-center gap-1"
                                     >
-                                        <UFormField class="flex-1" :name="`dispatchStatus.${idx}`">
+                                        <UFormField class="flex-1" :name="`predefinedStatus.dispatchStatus.${idx}`">
                                             <UInput
                                                 v-model="state.predefinedStatus.dispatchStatus[idx]"
                                                 class="w-full flex-1"

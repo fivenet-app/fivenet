@@ -401,21 +401,41 @@ async function searchChannels() {
     }
 }
 
-const items = computed(() => [
+const { invalidContainers, onError } = useFormNavigation(
+    schema,
+    () => state,
     {
-        slot: 'jobprops' as const,
-        label: t('components.settings.job_props.job_properties'),
-        icon: 'i-mdi-settings',
-        value: 'jobprops',
+        livemapMarkerColor: 'jobprops',
+        quickButtons: 'jobprops',
+        radioFrequency: 'jobprops',
+        settings: 'jobprops',
+        discordGuildId: 'discord',
+        discordSyncSettings: 'discord',
     },
-    {
-        slot: 'discord' as const,
-        label: t('common.discord'),
-        icon: 'i-simple-icons-discord',
-        value: 'discord',
-        disabled: !appConfig.discord.botEnabled,
-    },
-]);
+    (tab) => router.push({ query: { ...route.query, tab }, hash: '#control-active-item' }),
+);
+
+const items = computed(() =>
+    [
+        {
+            slot: 'jobprops' as const,
+            label: t('components.settings.job_props.job_properties'),
+            icon: 'i-mdi-settings',
+            value: 'jobprops',
+        },
+        {
+            slot: 'discord' as const,
+            label: t('common.discord'),
+            icon: 'i-simple-icons-discord',
+            value: 'discord',
+            disabled: !appConfig.discord.botEnabled,
+        },
+    ].map((item) => ({
+        ...item,
+        label: invalidContainers.value.has(item.value) ? `${item.label} (${t('common.form_validation_error')})` : item.label,
+        icon: invalidContainers.value.has(item.value) ? 'i-mdi-alert-circle' : item.icon,
+    })),
+);
 
 const route = useRoute();
 const router = useRouter();
@@ -496,7 +516,7 @@ const confirmModal = overlay.create(ConfirmModal);
 
         <template #body>
             <StreamerModeAlert v-if="streamerMode" />
-            <UForm v-else ref="formRef" :schema="schema" :state="state" @submit="submit">
+            <UForm v-else ref="formRef" :schema="schema" :state="state" @submit="submit" @error="onError">
                 <DataErrorBlock
                     v-if="error"
                     :title="$t('common.unable_to_load', [$t('components.settings.job_props.job_properties')])"

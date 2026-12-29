@@ -170,7 +170,7 @@ func (c *Cache[T, U]) Start(ctx context.Context, wait bool) error {
 						c.handleWatcherPut(key, entry)
 
 					case jetstream.KeyValueDelete, jetstream.KeyValuePurge:
-						c.handleWatcherDelete(key)
+						c.data.Delete(key)
 
 					default:
 						c.logger.Error(
@@ -239,16 +239,18 @@ func (c *Cache[T, U]) Start(ctx context.Context, wait bool) error {
 // markers are absent from a later snapshot and would otherwise leave stale cache
 // entries after a watcher restart.
 func (c *Cache[T, U]) reconcileWatcherSnapshot(seen map[string]struct{}) {
-	for key := range c.data.All() {
-		if c.ignoredKeys != nil && slices.Contains(c.ignoredKeys, key) {
-			continue
-		}
-		if _, ok := seen[key]; ok {
-			continue
-		}
+	c.data.ComputeRange(
+		func(key string, value *EntryWrapper[T, U]) (newValue *EntryWrapper[T, U], op xsync.ComputeOp) {
+			if c.ignoredKeys != nil && slices.Contains(c.ignoredKeys, key) {
+				return value, xsync.CancelOp
+			}
+			if _, ok := seen[key]; ok {
+				return value, xsync.CancelOp
+			}
 
-		c.handleWatcherDelete(key)
-	}
+			return nil, xsync.DeleteOp
+		},
+	)
 }
 
 // handleWatcherPut handles a put/update event from the NATS KeyValue watcher.
@@ -264,11 +266,6 @@ func (c *Cache[T, U]) handleWatcherPut(key string, entry jetstream.KeyValueEntry
 		Data:    data,
 		Created: entry.Created(),
 	})
-}
-
-// handleWatcherDelete handles a delete event from the NATS KeyValue watcher.
-func (c *Cache[T, U]) handleWatcherDelete(key string) {
-	c.data.Delete(key)
 }
 
 // prefixed returns the full cache key with prefix and sanitized user key.
@@ -370,7 +367,7 @@ func (c *Cache[T, U]) Range(fn func(key string, value U) bool) {
 		}
 
 		if !fn(userKey, proto.Clone(value.Data).(U)) {
-			break
+			return
 		}
 	}
 }

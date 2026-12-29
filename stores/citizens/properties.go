@@ -21,8 +21,6 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-const userPropertyValuesTable = "fivenet_user_property_values"
-
 var ErrInvalidProperty = errors.New("invalid user property")
 
 // PropertyChange is an atomic canonical value update. File relations and
@@ -1131,15 +1129,16 @@ func userPropertyFilterCondition(
 			"`"+userAlias+"`.phone_number",
 		)
 	}
-	return propertyregistry.FilterCondition(
-		filter,
-		propertyregistry.FilterConfig{
-			Scope: properties.PropertyScope_PROPERTY_SCOPE_USER, ScopeName: "user",
-			ValuesTable: userPropertyValuesTable, ParentAlias: userAlias,
-			ValueParentColumn: "user_id", ParentColumn: "id",
-		},
-		index,
-	)
+	tValues := table.FivenetUserPropertyValues.AS(fmt.Sprintf("property_filter_%d", index))
+	tUser := table.FivenetUser.AS(userAlias)
+	return propertyregistry.FilterCondition(filter, propertyregistry.FilterConfig{
+		Scope: properties.PropertyScope_PROPERTY_SCOPE_USER, ScopeName: "user",
+		ValuesTable: tValues.Table, ParentMatch: tValues.UserID.EQ(tUser.ID),
+		PropertyKey: tValues.PropertyKey, ValueType: tValues.ValueType,
+		ValueString: tValues.ValueString, ValueInteger: tValues.ValueInteger,
+		ValueNumber: tValues.ValueNumber, ValueBool: tValues.ValueBool,
+		ValueTimestamp: tValues.ValueTimestamp, ValueDate: tValues.ValueDate,
+	})
 }
 
 func (s *Store) IsSystemPropertyEnabled(ctx context.Context, key string) (bool, error) {

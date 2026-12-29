@@ -825,7 +825,7 @@ func (s *Store[T, U]) Range(fn func(key string, value U) bool) {
 		//nolint:errcheck // We know that v is of type U as we only store U in the data map.
 		v = proto.Clone(v).(U)
 		if !fn(userKey, v) {
-			break
+			return
 		}
 	}
 }

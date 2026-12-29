@@ -1,9 +1,14 @@
 package zaputils
 
-import "go.uber.org/zap/zapcore"
+import (
+	"strings"
+
+	"go.uber.org/zap/zapcore"
+)
 
 // StringToLevel converts a string representation of a log level to zapcore.Level.
 func StringToLevel(level string) zapcore.Level {
+	level = strings.ToLower(level)
 	switch level {
 	case "debug":
 		return zapcore.DebugLevel

@@ -22,8 +22,8 @@ import (
 	"github.com/puzpuzpuz/xsync/v4"
 )
 
-// pair stores the user value together with TTL metadata.
-type pair[V any] struct {
+// ItemInfo stores the user value together with TTL metadata.
+type ItemInfo[V any] struct {
 	value     V
 	expiresAt time.Time // zero means no TTL / immortal until size eviction
 }
@@ -31,9 +31,9 @@ type pair[V any] struct {
 // LRUCache is a concurrency-safe, size-bounded cache with optional TTL per entry.
 // Eviction is random when over capacity; no recency is tracked.
 type LRUCache[K comparable, V any] struct {
-	_        utils.NoCopy            // disallow copying of LRUCache
-	capacity int                     // max items retained by cache
-	store    *xsync.Map[K, *pair[V]] // key -> *pair[V]
+	_        utils.NoCopy                // disallow copying of LRUCache
+	capacity int                         // max items retained by cache
+	store    *xsync.Map[K, *ItemInfo[V]] // key -> *pair[V]
 }
 
 // NewLRUCache constructs a cache with a fixed positive capacity. A panic is
@@ -44,7 +44,7 @@ func NewLRUCache[K comparable, V any](capacity int) *LRUCache[K, V] {
 	}
 	return &LRUCache[K, V]{
 		capacity: capacity,
-		store:    xsync.NewMap[K, *pair[V]](),
+		store:    xsync.NewMap[K, *ItemInfo[V]](),
 	}
 }
 
@@ -64,7 +64,7 @@ func (c *LRUCache[K, V]) Put(key K, value V, ttl time.Duration) {
 		return
 	}
 
-	c.store.Store(key, &pair[V]{value: value, expiresAt: exp})
+	c.store.Store(key, &ItemInfo[V]{value: value, expiresAt: exp})
 
 	if c.store.Size() > c.capacity {
 		c.evictLRU()
@@ -112,6 +112,20 @@ func (c *LRUCache[K, V]) Range(fn func(K, V) bool) {
 	}
 }
 
+// ComputeRange executes the given function for each key-value pair in the cache,
+// allowing atomic updates or deletions. The function receives the user key and
+// the corresponding EntryWrapper. The operation is determined by the returned
+// xsync.ComputeOp.
+func (c *LRUCache[K, V]) ComputeRange(
+	fn func(key K, value *ItemInfo[V]) (newValue *ItemInfo[V], op xsync.ComputeOp),
+) {
+	c.store.ComputeRange(
+		func(key K, value *ItemInfo[V]) (newValue *ItemInfo[V], op xsync.ComputeOp) {
+			return fn(key, value)
+		},
+	)
+}
+
 // Len reports the current number of items, including any yet-uncollected
 // expired ones (Cheap O(1)).
 func (c *LRUCache[K, V]) Len() int { return c.store.Size() }
@@ -141,11 +155,17 @@ func (c *LRUCache[K, V]) StartJanitor(ctx context.Context, sweepInterval time.Du
 // concurrently with other API methods.
 func (c *LRUCache[K, V]) cleanupExpired() {
 	now := time.Now()
-	for key, elem := range c.store.All() {
-		if !elem.expiresAt.IsZero() && elem.expiresAt.Before(now) {
-			c.store.Delete(key)
-		}
-	}
+	c.store.ComputeRange(
+		func(key K, value *ItemInfo[V]) (newValue *ItemInfo[V], op xsync.ComputeOp) {
+			if value == nil {
+				return nil, xsync.CancelOp
+			}
+			if !value.expiresAt.IsZero() && value.expiresAt.Before(now) {
+				return nil, xsync.DeleteOp
+			}
+			return value, xsync.CancelOp
+		},
+	)
 }
 
 // evictLRU drops a random element (since xsync.Map has no order).
@@ -154,7 +174,7 @@ func (c *LRUCache[K, V]) evictLRU() {
 	// xsync.Map does not track recency, so we evict a random element.
 	// For true LRU, a different data structure is needed.
 	var evicted bool
-	for key := range c.store.All() {
+	for key := range c.store.AllRelaxed() {
 		c.store.Delete(key)
 		evicted = true
 		break // Stop after one
@@ -163,6 +183,6 @@ func (c *LRUCache[K, V]) evictLRU() {
 }
 
 // isExpired returns true if the pair has a nonzero expiration and is expired.
-func (c *LRUCache[K, V]) isExpired(p *pair[V]) bool {
+func (c *LRUCache[K, V]) isExpired(p *ItemInfo[V]) bool {
 	return !p.expiresAt.IsZero() && time.Now().After(p.expiresAt)
 }

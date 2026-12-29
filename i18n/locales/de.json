@@ -945,6 +945,7 @@
     },
     "copyright": "Copyright © {year} Galexrt Alle Rechte vorbehalten.",
     "common": {
+        "form_validation_error": "Enthält Fehler",
         "login": "Anmelden",
         "logout": "Abmelden",
         "sign_out": "Abmelden",
@@ -1735,6 +1736,10 @@
             }
         },
         "documents": {
+            "access_loss": {
+                "title": "Möglicher Zugriffsverlust",
+                "description": "Durch das Speichern dieser Zugriffsrechte könntest du den Zugriff auf diesen Eintrag verlieren. Möchtest du fortfahren?"
+            },
             "ReminderDrawer": {
                 "reminder_time_description": "Wähle, wann die Dokumentenerinnerung gesendet werden soll."
             },

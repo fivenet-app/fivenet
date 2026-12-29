@@ -7,7 +7,7 @@ interface UserState {
     color: string;
 }
 
-export function useAwarenessUsers(awareness: Awareness) {
+export function useYAwarenessUsers(awareness: Awareness) {
     const users = ref<UserState[]>([]);
 
     const rebuild = () => {

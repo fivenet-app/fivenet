@@ -109,10 +109,10 @@ func (n *RichTextHtmlNode) populateFrom(htmlNode *html.Node) error {
 		// Either empty id or "broken" id tag
 		if n.GetId() == "" || isHeaderTag(n.GetId()) {
 			if n.GetText() != "" {
-				id := utils.SlugNoDots(fmt.Sprintf("%s-%s", n.GetTag(), n.GetText()))
+				id := utils.Slug(fmt.Sprintf("%s-%s", n.GetTag(), n.GetText()))
 				n.SetId(id)
 			} else if len(n.GetContent()) > 0 {
-				id := utils.SlugNoDots(
+				id := utils.Slug(
 					fmt.Sprintf("%s-%s", n.GetTag(), walkContentForText(n.GetContent())),
 				)
 				n.SetId(id)
@@ -154,10 +154,10 @@ func (n *RichTextHtmlNode) populateTo(htmlNode *html.Node) {
 			// Either empty id or "broken" id tag
 			if n.GetId() == "" || isHeaderTag(n.GetId()) {
 				if n.GetText() != "" {
-					id := utils.SlugNoDots(fmt.Sprintf("%s-%s", n.GetTag(), n.GetText()))
+					id := utils.Slug(fmt.Sprintf("%s-%s", n.GetTag(), n.GetText()))
 					n.SetId(id)
 				} else if len(n.GetContent()) > 0 {
-					id := utils.SlugNoDots(
+					id := utils.Slug(
 						fmt.Sprintf("%s-%s", n.GetTag(), walkContentForText(n.GetContent())),
 					)
 					n.SetId(id)

@@ -58,15 +58,15 @@ func (s *Server) generateEmailProposals(
 			return nil, nil, errorsmailer.ErrFailedQuery
 		}
 
-		domains = append(domains, fmt.Sprintf("%s.%s", utils.Slug(job.GetName()), defaultDomain))
-		domains = append(domains, fmt.Sprintf("%s.%s", utils.Slug(job.GetLabel()), defaultDomain))
+		domains = append(domains, fmt.Sprintf("%s.%s", utils.SlugWithDots(job.GetName()), defaultDomain))
+		domains = append(domains, fmt.Sprintf("%s.%s", utils.SlugWithDots(job.GetLabel()), defaultDomain))
 		if strings.Contains(job.GetLabel(), " ") {
 			labelSplit := strings.Split(job.GetLabel(), " ")
 			if len(labelSplit) < 3 {
 				for _, split := range labelSplit {
 					domains = append(
 						domains,
-						fmt.Sprintf("%s.%s", utils.Slug(split), defaultDomain),
+						fmt.Sprintf("%s.%s", utils.SlugWithDots(split), defaultDomain),
 					)
 				}
 			} else {
@@ -76,7 +76,7 @@ func (s *Server) generateEmailProposals(
 							domains,
 							fmt.Sprintf(
 								"%s.%s",
-								utils.Slug(split+"."+labelSplit[idx+1]),
+								utils.SlugWithDots(split+"."+labelSplit[idx+1]),
 								defaultDomain,
 							),
 						)
@@ -131,16 +131,16 @@ func (s *Server) generateEmailProposals(
 
 func getBasicNameEmails(firstname string, lastname string) []string {
 	return []string{ // User fullname: Erika Mustermann
-		utils.Slug(fmt.Sprintf("%s.%s", firstname, lastname)), // erika.mustermann
-		utils.Slug(firstname), // erika
-		utils.Slug(lastname),  // mustermann
-		utils.Slug(
+		utils.SlugWithDots(fmt.Sprintf("%s.%s", firstname, lastname)), // erika.mustermann
+		utils.SlugWithDots(firstname),                                 // erika
+		utils.SlugWithDots(lastname),                                  // mustermann
+		utils.SlugWithDots(
 			fmt.Sprintf("%s%s", utils.StringFirstN(firstname, 1), lastname),
 		), // emustermann
-		utils.Slug(
+		utils.SlugWithDots(
 			fmt.Sprintf("%s%s", firstname, utils.StringFirstN(lastname, 1)),
 		), // erikam
-		utils.Slug(
+		utils.SlugWithDots(
 			fmt.Sprintf("%s.%s", utils.StringFirstN(firstname, 1), utils.StringFirstN(lastname, 3)),
 		), // eri.mus
 	}

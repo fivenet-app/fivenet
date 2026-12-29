@@ -89,7 +89,7 @@ export function useBreadcrumbs(opts?: Partial<Opts>) {
                 let title = meta?.title;
                 if (!title) {
                     if (path === '/') {
-                        title = 'Home';
+                        title = 'common.home';
                         // pop last url segment and title case it
                     } else {
                         title = titleCase(withoutTrailingSlash(path).split('/').pop() || '');

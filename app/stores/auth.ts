@@ -4,7 +4,7 @@ import { parseQuery } from 'vue-router';
 import { revalidateCurrentRoutePermission } from '~/composables/auth/routePermission';
 import { useGRPCWebsocketTransport } from '~/composables/grpcws';
 import { webSocket } from '~/composables/grpcws/bridge';
-import { isSetupBypassRoute } from '~/composables/setup';
+import { isSetupBypassRoute } from '~/composables/isSetupBypassRoute';
 import { isUnauthenticatedError } from '~/utils/errors';
 import { getAuthAuthClient } from '~~/gen/ts/clients';
 import type { Job } from '~~/gen/ts/resources/jobs/jobs';

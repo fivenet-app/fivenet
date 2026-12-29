@@ -22,6 +22,7 @@ import (
 	citizenshydrator "github.com/fivenet-app/fivenet/v2026/stores/citizens/hydrator"
 	"github.com/go-jet/jet/v2/qrm"
 	"github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/logging"
+	"github.com/puzpuzpuz/xsync/v4"
 )
 
 func (s *Server) CreateOrUpdateMarker(
@@ -255,11 +256,14 @@ func (s *Server) refreshMarkers(ctx context.Context) error {
 		}
 	}
 
-	for key := range s.markersCache.All() {
-		if _, ok := markers[key]; !ok {
-			s.markersCache.Delete(key)
-		}
-	}
+	s.markersCache.ComputeRange(
+		func(key string, value []*livemapmarkers.MarkerMarker) (newValue []*livemapmarkers.MarkerMarker, op xsync.ComputeOp) {
+			if _, ok := markers[key]; !ok {
+				return nil, xsync.DeleteOp
+			}
+			return value, xsync.CancelOp
+		},
+	)
 
 	publicDeletedMarkers, err := s.refreshDeletedMarkers(ctx)
 	if err != nil {
@@ -302,11 +306,14 @@ func (s *Server) refreshDeletedMarkers(ctx context.Context) ([]int64, error) {
 		}
 	}
 
-	for key := range s.markersDeletedCache.All() {
-		if _, ok := deletedMarkers[key]; !ok {
-			s.markersDeletedCache.Delete(key)
-		}
-	}
+	s.markersDeletedCache.ComputeRange(
+		func(key string, value []int64) (newValue []int64, op xsync.ComputeOp) {
+			if _, ok := deletedMarkers[key]; !ok {
+				return nil, xsync.DeleteOp
+			}
+			return value, xsync.CancelOp
+		},
+	)
 
 	return publicDeletedMarkers, nil
 }

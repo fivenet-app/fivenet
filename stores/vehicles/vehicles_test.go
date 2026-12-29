@@ -48,10 +48,10 @@ func TestStoreCountAppliesListFilters(t *testing.T) {
 		`(?s).*` + regexp.QuoteMeta(`vehicle.model LIKE ?`) +
 		`(?s).*` + regexp.QuoteMeta(`vehicle.user_id IN (?, ?)`) +
 		`(?s).*` + regexp.QuoteMeta(`fivenet_vehicle_property_values AS property_filter_0`) +
-		`(?s).*` + regexp.QuoteMeta("property_filter_0.plate = `vehicle`.plate") +
+		`(?s).*` + regexp.QuoteMeta("property_filter_0.plate = vehicle.plate") +
 		`(?s).*` + regexp.QuoteMeta(`property_filter_0.value_type = ?`)
 	mock.ExpectQuery(expectedQuery).
-		WithArgs(true, "%ABC%", "%adder%", int32(3), int32(4), vehicleWantedPropertyKey, propertyValueTypeBool, true, "vehicle", vehicleWantedPropertyKey).
+		WithArgs(true, "%ABC%", "%adder%", int32(3), int32(4), 1, vehicleWantedPropertyKey, propertyValueTypeBool, true, 1, "vehicle", vehicleWantedPropertyKey).
 		WillReturnRows(sqlmock.NewRows([]string{"data_count.total"}).AddRow(int64(7)))
 
 	total, err := store.Count(t.Context(), query)

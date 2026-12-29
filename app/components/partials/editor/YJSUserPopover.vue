@@ -3,7 +3,7 @@ import type GrpcProvider from '~/composables/yjs/yjs';
 
 const yjsProvider = inject<GrpcProvider | undefined>('yjsProvider', undefined);
 
-const awareness = yjsProvider ? useAwarenessUsers(yjsProvider.awareness) : undefined;
+const awareness = yjsProvider ? useYAwarenessUsers(yjsProvider.awareness) : undefined;
 
 const users = computed(() => {
     return awareness?.users?.value.filter((u) => u !== undefined && u !== null) || [];

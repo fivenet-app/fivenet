@@ -1,6 +1,6 @@
 import { parseQuery, type RouteLocationNormalized } from 'vue-router';
 import { canAccessRoute, getRoutePermissionDeniedNotification } from '~/composables/auth/routePermission';
-import { isSetupBypassRoute } from '~/composables/setup';
+import { isSetupBypassRoute } from '~/composables/isSetupBypassRoute';
 
 export function getLoginRedirect(to: RouteLocationNormalized) {
     return {

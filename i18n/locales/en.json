@@ -945,6 +945,7 @@
     },
     "copyright": "Copyright © {year} Galexrt All rights reserved.",
     "common": {
+        "form_validation_error": "Contains errors",
         "login": "Login",
         "logout": "Logout",
         "sign_out": "Sign Out",
@@ -1735,6 +1736,10 @@
             }
         },
         "documents": {
+            "access_loss": {
+                "title": "Possible loss of access",
+                "description": "Saving these access settings may remove your access to this item. Do you want to continue?"
+            },
             "ReminderDrawer": {
                 "reminder_time_description": "Choose when the document reminder should be sent."
             },

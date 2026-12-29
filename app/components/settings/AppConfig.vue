@@ -444,24 +444,60 @@ function setSettingsValues(): void {
 
 watch(config, () => setSettingsValues());
 
-const items = computed<TabsItem[]>(() => [
-    { slot: 'auth' as const, label: t('components.settings.app_config.auth.title'), icon: 'i-mdi-account-key', value: 'auth' },
+const { invalidContainers, onError } = useFormNavigation(
+    schema,
+    () => state,
     {
-        slot: 'jobInfo' as const,
-        label: t('components.settings.app_config.jobs_users.tab'),
-        icon: 'i-mdi-briefcase-search',
-        value: 'jobInfo',
+        defaultLocale: 'website',
+        auth: 'auth',
+        perms: 'auth',
+        website: 'website',
+        jobInfo: 'jobInfo',
+        userTracker: 'jobInfo',
+        discord: 'discord',
+        system: 'system',
+        display: 'website',
+        quickButtons: 'game',
+        livemap: 'game',
+        game: 'game',
     },
-    { slot: 'discord' as const, label: t('common.discord'), icon: 'i-simple-icons-discord', value: 'discord' },
-    {
-        slot: 'game' as const,
-        label: t('components.settings.app_config.game.tab'),
-        icon: 'i-mdi-details',
-        value: 'game',
-    },
-    { slot: 'website' as const, label: t('components.settings.app_config.website.title'), icon: 'i-mdi-web', value: 'website' },
-    { slot: 'system' as const, label: t('common.system'), icon: 'i-mdi-cog', value: 'system' },
-]);
+    (tab) => router.push({ query: { ...route.query, tab }, hash: '#control-active-item' }),
+);
+
+const items = computed<TabsItem[]>(() =>
+    [
+        {
+            slot: 'auth' as const,
+            label: t('components.settings.app_config.auth.title'),
+            icon: 'i-mdi-account-key',
+            value: 'auth',
+        },
+        {
+            slot: 'jobInfo' as const,
+            label: t('components.settings.app_config.jobs_users.tab'),
+            icon: 'i-mdi-briefcase-search',
+            value: 'jobInfo',
+        },
+        { slot: 'discord' as const, label: t('common.discord'), icon: 'i-simple-icons-discord', value: 'discord' },
+        {
+            slot: 'game' as const,
+            label: t('components.settings.app_config.game.tab'),
+            icon: 'i-mdi-details',
+            value: 'game',
+        },
+        {
+            slot: 'website' as const,
+            label: t('components.settings.app_config.website.title'),
+            icon: 'i-mdi-web',
+            value: 'website',
+        },
+        { slot: 'system' as const, label: t('common.system'), icon: 'i-mdi-cog', value: 'system' },
+    ].map((item) => ({
+        ...item,
+        label: invalidContainers.value.has(item.value) ? `${item.label} (${t('common.form_validation_error')})` : item.label,
+        icon: invalidContainers.value.has(item.value) ? 'i-mdi-alert-circle' : item.icon,
+    })),
+);
 
 const route = useRoute();
 const router = useRouter();
@@ -510,7 +546,7 @@ const formRef = useTemplateRef('formRef');
         <template #body>
             <StreamerModeAlert v-if="streamerMode" />
 
-            <UForm v-else ref="formRef" :schema="schema" :state="state" @submit="submit">
+            <UForm v-else ref="formRef" :schema="schema" :state="state" @submit="submit" @error="onError">
                 <div v-if="isRequestPending(status)" class="space-y-1 px-4">
                     <USkeleton class="mb-6 h-11 w-full" />
                     <USkeleton v-for="idx in 5" :key="idx" class="h-20 w-full" />

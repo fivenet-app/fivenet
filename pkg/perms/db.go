@@ -266,11 +266,12 @@ func (ps *Perms) loadRolePermissions(ctx context.Context, roleId int64) error {
 			continue
 		}
 
-		for permId := range perms.All() {
+		perms.ComputeRange(func(permId int64, value bool) (newValue bool, op xsync.ComputeOp) {
 			if !slices.Contains(list, permId) {
-				perms.Delete(permId)
+				return false, xsync.DeleteOp
 			}
-		}
+			return value, xsync.CancelOp
+		})
 	}
 
 	ps.clearUserCanCache()
@@ -335,11 +336,14 @@ func (ps *Perms) loadRoleAttributes(ctx context.Context, roleId int64) error {
 			continue
 		}
 
-		for attrId := range attrRoleMap.All() {
-			if !slices.Contains(list, attrId) {
-				attrRoleMap.Delete(attrId)
-			}
-		}
+		attrRoleMap.ComputeRange(
+			func(attrId int64, value *cacheRoleAttr) (newValue *cacheRoleAttr, op xsync.ComputeOp) {
+				if !slices.Contains(list, attrId) {
+					return nil, xsync.DeleteOp
+				}
+				return value, xsync.CancelOp
+			},
+		)
 	}
 
 	return nil

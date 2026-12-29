@@ -231,7 +231,7 @@ function setFromProps(): void {
     state.meta.draft = input.meta?.draft ?? true;
     state.meta.public = input.meta?.public ?? false;
     state.meta.startpage = input.meta?.startpage ?? false;
-    state.access = input.access ?? { jobs: [], qualifications: [], users: [] };
+    state.access = input.access ? structuredClone(toRaw(input.access)) : { jobs: [], qualifications: [], users: [] };
     state.files = input.files;
 
     syncSnapshot();
@@ -342,23 +342,45 @@ const parentPages = computedAsync(() => {
     return pagesList;
 });
 
+const mayLoseAccess = computed(
+    () =>
+        !!page.value &&
+        checkPageAccess(page.value.access, page.value.meta?.creator, AccessLevel.VIEW, page.value.job) &&
+        !checkPageAccess(state.access, page.value.meta?.creator, AccessLevel.VIEW, page.value.job),
+);
+
+const { invalidContainers, onError } = useFormNavigation(
+    schema,
+    () => state,
+    { parentId: 'details', meta: 'details', content: 'content', files: 'content', access: 'access' },
+    (tab) => router.push({ query: { ...route.query, tab }, hash: '#control-active-item' }),
+);
+
 const items = computed(() => [
     {
         slot: 'details' as const,
-        label: t('common.details'),
-        icon: 'i-mdi-information-outline',
+        label: invalidContainers.value.has('details')
+            ? `${t('common.details')} (${t('common.form_validation_error')})`
+            : t('common.details'),
+        icon: invalidContainers.value.has('details') ? 'i-mdi-alert-circle' : 'i-mdi-information-outline',
         value: 'details',
     },
     {
         slot: 'content' as const,
-        label: t('common.content'),
-        icon: 'i-mdi-pencil',
+        label: invalidContainers.value.has('content')
+            ? `${t('common.content')} (${t('common.form_validation_error')})`
+            : t('common.content'),
+        icon: invalidContainers.value.has('content') ? 'i-mdi-alert-circle' : 'i-mdi-pencil',
         value: 'content',
     },
     {
         slot: 'access' as const,
-        label: t('common.access'),
-        icon: 'i-mdi-key',
+        label: invalidContainers.value.has('access')
+            ? `${t('common.access')} (${t('common.form_validation_error')})`
+            : mayLoseAccess.value
+              ? `${t('common.access')} (${t('components.documents.access_loss.title')})`
+              : t('common.access'),
+        icon: invalidContainers.value.has('access') ? 'i-mdi-alert-circle' : mayLoseAccess.value ? 'i-mdi-alert' : 'i-mdi-key',
         value: 'access',
     },
 ]);
@@ -396,6 +418,19 @@ onBeforeMount(() => {
 });
 
 const { submit, isSubmitting, canSubmit } = useSubmitGuard(async (event: FormSubmitEvent<Schema>) => {
+    if (event.submitter?.getAttribute('role') === 'tab') return;
+    if (mayLoseAccess.value) {
+        await router.push({ query: { ...route.query, tab: 'access' }, hash: '#control-active-item' });
+        confirmModal.open({
+            title: t('components.documents.access_loss.title'),
+            description: t('components.documents.access_loss.description'),
+            color: 'warning',
+            icon: 'i-mdi-alert',
+            iconClass: 'text-amber-500',
+            confirm: () => updatePage(event.data),
+        });
+        return;
+    }
     await updatePage(event.data);
 });
 
@@ -493,6 +528,7 @@ const formRef = useTemplateRef('formRef');
                 :schema="schema"
                 :state="state"
                 @submit="submit"
+                @error="onError"
             >
                 <DataPendingBlock v-if="isRequestPending(status)" :message="$t('common.loading', [$t('common.page', 1)])" />
                 <DataErrorBlock

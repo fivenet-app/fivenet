@@ -483,29 +483,58 @@ onBeforeMount(async () => {
     syncSnapshot();
 });
 
+const { invalidContainers, onError } = useFormNavigation(
+    schema,
+    () => state,
+    {
+        title: 'details',
+        description: 'details',
+        color: 'details',
+        icon: 'details',
+        jobAccess: 'details',
+        workflow: 'workflow',
+        requirements: 'details',
+        approval: 'approval',
+        contentTitle: 'content',
+        content: 'content',
+        contentState: 'content',
+        category: 'content',
+        contentAccess: 'content',
+    },
+    (tab) => router.push({ query: { ...route.query, tab }, hash: '#control-active-item' }),
+);
+
 const items = computed(() => [
     {
         slot: 'details' as const,
-        label: t('common.detail', 2),
-        icon: 'i-mdi-details',
+        label: invalidContainers.value.has('details')
+            ? `${t('common.detail', 2)} (${t('common.form_validation_error')})`
+            : t('common.detail', 2),
+        icon: invalidContainers.value.has('details') ? 'i-mdi-alert-circle' : 'i-mdi-details',
         value: 'details',
     },
     {
         slot: 'workflow' as const,
-        label: t('common.workflow'),
-        icon: 'i-mdi-workflow',
+        label: invalidContainers.value.has('workflow')
+            ? `${t('common.workflow')} (${t('common.form_validation_error')})`
+            : t('common.workflow'),
+        icon: invalidContainers.value.has('workflow') ? 'i-mdi-alert-circle' : 'i-mdi-workflow',
         value: 'workflow',
     },
     {
         slot: 'approval' as const,
-        label: t('common.approvals', 2),
-        icon: 'i-mdi-approval',
+        label: invalidContainers.value.has('approval')
+            ? `${t('common.approvals', 2)} (${t('common.form_validation_error')})`
+            : t('common.approvals', 2),
+        icon: invalidContainers.value.has('approval') ? 'i-mdi-alert-circle' : 'i-mdi-approval',
         value: 'approval',
     },
     {
         slot: 'content' as const,
-        label: t('common.content'),
-        icon: 'i-mdi-file-edit',
+        label: invalidContainers.value.has('content')
+            ? `${t('common.content')} (${t('common.form_validation_error')})`
+            : t('common.content'),
+        icon: invalidContainers.value.has('content') ? 'i-mdi-alert-circle' : 'i-mdi-file-edit',
         value: 'content',
     },
 ]);
@@ -558,6 +587,7 @@ const formRef = useTemplateRef('formRef');
                 :schema="schema"
                 :state="state"
                 @submit="submit"
+                @error="onError"
             >
                 <DataPendingBlock v-if="templateId && loading" :message="$t('common.loading', [$t('common.template', 2)])" />
                 <DataErrorBlock

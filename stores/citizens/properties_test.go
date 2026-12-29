@@ -154,7 +154,7 @@ func TestStoreListPropertiesBatchesUsers(t *testing.T) {
 func TestUserPropertyFilterConditionEscapesContainsValue(t *testing.T) {
 	t.Parallel()
 	value := &properties.PropertyValue{}
-	value.SetStringValue("50%_off")
+	value.SetStringValue("50%_off!\\path")
 	condition, err := userPropertyFilterCondition(&properties.PropertyFilter{
 		Key:       "user.note",
 		Operation: properties.PropertyFilterOperation_PROPERTY_FILTER_OPERATION_CONTAINS,
@@ -165,8 +165,8 @@ func TestUserPropertyFilterConditionEscapesContainsValue(t *testing.T) {
 	stmt := user.SELECT(user.ID).FROM(user).WHERE(mysql.AND(condition))
 	sql, args := stmt.Sql()
 	assert.Contains(t, sql, "fivenet_user_property_values AS property_filter_0")
-	assert.Contains(t, sql, "LIKE ? ESCAPE '\\\\'")
-	assert.Contains(t, args, "%50\\%\\_off%")
+	assert.Contains(t, sql, "LIKE ? ESCAPE '!'")
+	assert.Contains(t, args, "%50!%!_off!!\\path%")
 }
 
 func TestUserPropertyFilterConditionUsesPhoneColumn(t *testing.T) {

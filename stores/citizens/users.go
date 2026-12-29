@@ -246,10 +246,12 @@ func (s *Store) ListCitizens(
 				if opts.IncludeTrafficInfractionPoints {
 					column = tTrafficPoints.ValueInteger
 				}
+
 			case "openFines":
 				if opts.IncludeOpenFines {
 					column = tOpenFines.ValueInteger
 				}
+
 			case "name":
 				fallthrough
 			default:

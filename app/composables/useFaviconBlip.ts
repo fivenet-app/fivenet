@@ -3,7 +3,7 @@ import { isNUIEnabled } from '~/composables/nui';
 const faviconSource = '/favicon.webp';
 const faviconBlipSource = '/favicon-blip.webp';
 const faviconLinkId = 'fivenet-favicon';
-const blipDuration = 900;
+const blipDuration = 1750;
 
 let faviconLink: HTMLLinkElement | undefined;
 let resetTimer: ReturnType<typeof useTimeoutFn> | undefined;

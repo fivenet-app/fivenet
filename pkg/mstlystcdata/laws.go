@@ -196,7 +196,7 @@ func (c *Laws) loadLaws(ctx context.Context, lawBookId int64) (int, int, int, in
 		lawsLoaded += len(lawBook.GetLaws())
 	}
 
-	oldBooks := maps.Collect(c.lawBooks.All())
+	currentBooks := maps.Collect(c.lawBooks.All())
 
 	// Single lawbook update or lawbook deleted => not found, need to remove it
 	if len(dest) == 0 {
@@ -216,13 +216,16 @@ func (c *Laws) loadLaws(ctx context.Context, lawBookId int64) (int, int, int, in
 		}
 
 		// Delete non-existing law books, based on which are in the database
-		for key := range c.lawBooks.All() {
-			if !slices.ContainsFunc(found, func(in int64) bool {
-				return in == key
-			}) {
-				c.lawBooks.Delete(key)
-			}
-		}
+		c.lawBooks.ComputeRange(
+			func(key int64, value *laws.LawBook) (*laws.LawBook, xsync.ComputeOp) {
+				if !slices.ContainsFunc(found, func(in int64) bool {
+					return in == key
+				}) {
+					return nil, xsync.DeleteOp
+				}
+				return value, xsync.CancelOp
+			},
+		)
 	}
 
 	lawbooksRemoved := 0
@@ -249,7 +252,7 @@ func (c *Laws) loadLaws(ctx context.Context, lawBookId int64) (int, int, int, in
 	}
 
 	if lawBookId == 0 {
-		for id, oldBook := range oldBooks {
+		for id, oldBook := range currentBooks {
 			newBook, ok := newBooks[id]
 			if !ok {
 				lawbooksRemoved++
@@ -259,7 +262,7 @@ func (c *Laws) loadLaws(ctx context.Context, lawBookId int64) (int, int, int, in
 
 			lawsRemoved += countRemovedLaws(oldBook, newBook)
 		}
-	} else if oldBook, ok := oldBooks[lawBookId]; ok {
+	} else if oldBook, ok := currentBooks[lawBookId]; ok {
 		if newBook, ok := newBooks[lawBookId]; ok {
 			lawsRemoved = countRemovedLaws(oldBook, newBook)
 		} else {

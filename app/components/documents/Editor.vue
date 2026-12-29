@@ -90,8 +90,8 @@ function setFromProps(): void {
         ? Category.clone(document.value.document.category)
         : Category.clone(emptyCategory);
     if (document.value.access) {
-        state.access.jobs = document.value.access.jobs;
-        state.access.users = document.value.access.users;
+        state.access.jobs = structuredClone(toRaw(document.value.access.jobs));
+        state.access.users = structuredClone(toRaw(document.value.access.users));
     }
     state.files = document.value.document.files;
     state.data = normalizeDocumentData(document.value.document.data);
@@ -264,6 +264,19 @@ watchDebounced(
 );
 
 const { submit, isSubmitting, canSubmit } = useSubmitGuard(async (event: FormSubmitEvent<Schema>) => {
+    if (event.submitter?.getAttribute('role') === 'tab') return;
+    if (mayLoseAccess.value) {
+        await router.push({ query: { ...route.query, tab: 'access' }, hash: '#control-active-item' });
+        confirmModal.open({
+            title: t('components.documents.access_loss.title'),
+            description: t('components.documents.access_loss.description'),
+            color: 'warning',
+            icon: 'i-mdi-alert',
+            iconClass: 'text-amber-500',
+            confirm: () => updateDocument(props.documentId, event.data),
+        });
+        return;
+    }
     await updateDocument(props.documentId, event.data);
 });
 
@@ -362,14 +375,14 @@ const router = useRouter();
 
 const canDo = computed(() => ({
     edit: checkDocAccess(
-        state.access,
+        document.value?.access,
         document.value?.document?.creator,
         AccessLevel.EDIT,
         undefined,
         document.value?.document?.creatorJob,
     ),
     access: checkDocAccess(
-        state.access,
+        document.value?.access,
         document.value?.document?.creator,
         AccessLevel.ACCESS,
         undefined,
@@ -378,7 +391,7 @@ const canDo = computed(() => ({
     status:
         can('documents.DocumentsService/ToggleDocument').value &&
         checkDocAccess(
-            state.access,
+            document.value?.access,
             document.value?.document?.creator,
             AccessLevel.STATUS,
             'documents.DocumentsService/ToggleDocument',
@@ -386,31 +399,80 @@ const canDo = computed(() => ({
         ),
 }));
 
+const mayLoseAccess = computed(
+    () =>
+        !!document.value &&
+        checkDocAccess(
+            document.value.access,
+            document.value.document?.creator,
+            AccessLevel.VIEW,
+            undefined,
+            document.value.document?.creatorJob,
+        ) &&
+        !checkDocAccess(
+            state.access,
+            document.value.document?.creator,
+            AccessLevel.VIEW,
+            undefined,
+            document.value.document?.creatorJob,
+        ),
+);
+
 const canEditDocument = computed(() => canDo.value.edit);
+
+const { invalidContainers, onError } = useFormNavigation(
+    schema,
+    () => state,
+    {
+        title: 'content',
+        content: 'content',
+        state: 'content',
+        category: 'content',
+        closed: 'content',
+        draft: 'content',
+        public: 'content',
+        files: 'content',
+        data: 'content',
+        access: 'access',
+        references: 'references',
+        relations: 'relations',
+    },
+    (tab) => router.push({ query: { ...route.query, tab }, hash: '#control-active-item' }),
+);
 
 const items = computed<TabsItem[]>(() => [
     {
         slot: 'content' as const,
-        label: t('common.content'),
-        icon: 'i-mdi-pencil',
+        label: invalidContainers.value.has('content')
+            ? `${t('common.content')} (${t('common.form_validation_error')})`
+            : t('common.content'),
+        icon: invalidContainers.value.has('content') ? 'i-mdi-alert-circle' : 'i-mdi-pencil',
         value: 'content',
     },
     {
         slot: 'access' as const,
-        label: t('common.access', 1),
-        icon: 'i-mdi-key',
+        label: invalidContainers.value.has('access')
+            ? `${t('common.access', 1)} (${t('common.form_validation_error')})`
+            : mayLoseAccess.value
+              ? `${t('common.access', 1)} (${t('components.documents.access_loss.title')})`
+              : t('common.access', 1),
+        icon: invalidContainers.value.has('access') ? 'i-mdi-alert-circle' : mayLoseAccess.value ? 'i-mdi-alert' : 'i-mdi-key',
         value: 'access',
     },
     {
         slot: 'references' as const,
-        label: t('common.reference', 2),
-        icon: 'i-mdi-file-document',
+        label: invalidContainers.value.has('references')
+            ? `${t('common.reference', 2)} (${t('common.form_validation_error')})`
+            : t('common.reference', 2),
+        icon: invalidContainers.value.has('references') ? 'i-mdi-alert-circle' : 'i-mdi-file-document',
         value: 'references',
     },
     {
         slot: 'relations' as const,
-        label: t('common.relation', 2),
-        icon: 'i-mdi-account-multiple',
+        label: invalidContainers.value.has('relations')
+            ? `${t('common.relation', 2)} (${t('common.form_validation_error')})`
+            : t('common.relation', 2),
+        icon: invalidContainers.value.has('relations') ? 'i-mdi-alert-circle' : 'i-mdi-account-multiple',
         value: 'relations',
     },
 ]);
@@ -593,6 +655,7 @@ provide('yjsProvider', provider);
                 :schema="schema"
                 :state="state"
                 @submit="submit"
+                @error="onError"
             >
                 <DataPendingBlock
                     v-if="isRequestPending(status) && !document"

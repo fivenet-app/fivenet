@@ -5,20 +5,28 @@ import (
 	"fmt"
 	"math"
 	"strings"
+	"time"
 
 	propertypb "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/properties"
+	"github.com/fivenet-app/fivenet/v2026/query/fivenet/table"
 	"github.com/go-jet/jet/v2/mysql"
 )
 
 var ErrInvalidFilter = errors.New("invalid property filter")
 
 type FilterConfig struct {
-	Scope             propertypb.PropertyScope
-	ScopeName         string
-	ValuesTable       string
-	ParentAlias       string
-	ValueParentColumn string
-	ParentColumn      string
+	Scope          propertypb.PropertyScope
+	ScopeName      string
+	ValuesTable    mysql.Table
+	ParentMatch    mysql.BoolExpression
+	PropertyKey    mysql.StringExpression
+	ValueType      mysql.IntegerExpression
+	ValueString    mysql.StringExpression
+	ValueInteger   mysql.IntegerExpression
+	ValueNumber    mysql.FloatExpression
+	ValueBool      mysql.BoolExpression
+	ValueTimestamp mysql.TimestampExpression
+	ValueDate      mysql.DateExpression
 }
 
 // StringColumnFilterCondition compiles a logical property filter against a
@@ -76,9 +84,8 @@ func StringColumnFilterCondition(
 func FilterCondition(
 	filter *propertypb.PropertyFilter,
 	config FilterConfig,
-	index int,
 ) (mysql.BoolExpression, error) {
-	valueType, column, value, err := filterValue(filter.GetValue())
+	valueType, _, value, err := filterValue(filter.GetValue())
 	if err != nil ||
 		filter.GetOperation() == propertypb.PropertyFilterOperation_PROPERTY_FILTER_OPERATION_UNSPECIFIED {
 		return nil, ErrInvalidFilter
@@ -102,37 +109,59 @@ func FilterCondition(
 		if valueType != propertypb.PropertyValueType_PROPERTY_VALUE_TYPE_STRING {
 			return nil, ErrInvalidFilter
 		}
-		operator, escape = "LIKE", " ESCAPE '\\\\'"
-		value = "%" + strings.ReplaceAll(
-			strings.ReplaceAll(fmt.Sprint(value), "%", "\\%"),
-			"_",
-			"\\_",
-		) + "%"
+		operator, escape = "LIKE", " ESCAPE '!'"
+		value = "%" + strings.NewReplacer("!", "!!", "%", "!%", "_", "!_").Replace(fmt.Sprint(value)) + "%"
 	default:
 		return nil, ErrInvalidFilter
 	}
 
-	definitionCheck := "EXISTS (SELECT 1 FROM fivenet_property_definitions AS property_definition WHERE property_definition.scope = $scope AND property_definition.property_key = $key AND property_definition.deleted_at IS NULL AND property_definition.enabled IS TRUE AND property_definition.searchable IS TRUE)"
+	tDefinitions := table.FivenetPropertyDefinitions
+	var definitionCheck mysql.BoolExpression = mysql.EXISTS(
+		mysql.SELECT(mysql.Int(1)).FROM(tDefinitions).WHERE(
+			tDefinitions.Scope.EQ(mysql.String(config.ScopeName)).
+				AND(tDefinitions.PropertyKey.EQ(mysql.String(filter.GetKey()))).
+				AND(tDefinitions.DeletedAt.IS_NULL()).
+				AND(tDefinitions.Enabled.IS_TRUE()).
+				AND(tDefinitions.Searchable.IS_TRUE()),
+		),
+	)
 	if definition, ok := SystemPropertyDefinition(config.Scope, filter.GetKey()); ok {
 		if !definition.GetSearchable() || definition.GetValueType() != valueType {
 			return nil, ErrInvalidFilter
 		}
-		definitionCheck = "NOT EXISTS (SELECT 1 FROM fivenet_property_system_overrides AS property_override WHERE property_override.scope = $scope AND property_override.property_key = $key AND property_override.enabled IS FALSE)"
+		tOverrides := table.FivenetPropertySystemOverrides
+		definitionCheck = mysql.NOT(mysql.EXISTS(
+			mysql.SELECT(mysql.Int(1)).FROM(tOverrides).WHERE(
+				tOverrides.Scope.EQ(mysql.String(config.ScopeName)).
+					AND(tOverrides.PropertyKey.EQ(mysql.String(filter.GetKey()))).
+					AND(tOverrides.Enabled.IS_FALSE()),
+			),
+		))
 	}
-	alias := fmt.Sprintf("property_filter_%d", index)
-	parentColumn := config.ParentColumn
-	if parentColumn == "" {
-		parentColumn = "id"
+	var column, literal mysql.Expression
+	switch valueType {
+	case propertypb.PropertyValueType_PROPERTY_VALUE_TYPE_STRING:
+		column, literal = config.ValueString, mysql.String(value.(string))
+	case propertypb.PropertyValueType_PROPERTY_VALUE_TYPE_INTEGER:
+		column, literal = config.ValueInteger, mysql.Int(value.(int64))
+	case propertypb.PropertyValueType_PROPERTY_VALUE_TYPE_NUMBER:
+		column, literal = config.ValueNumber, mysql.Float(value.(float64))
+	case propertypb.PropertyValueType_PROPERTY_VALUE_TYPE_BOOL:
+		column, literal = config.ValueBool, mysql.Bool(value.(bool))
+	case propertypb.PropertyValueType_PROPERTY_VALUE_TYPE_TIMESTAMP:
+		column, literal = config.ValueTimestamp, mysql.TimestampT(value.(time.Time))
+	case propertypb.PropertyValueType_PROPERTY_VALUE_TYPE_DATE:
+		column, literal = config.ValueDate, mysql.DateT(value.(time.Time))
+	default:
+		return nil, ErrInvalidFilter
 	}
-	return mysql.RawBool(
-		"EXISTS (SELECT 1 FROM "+config.ValuesTable+" AS "+alias+" WHERE "+alias+"."+config.ValueParentColumn+" = `"+config.ParentAlias+"`."+parentColumn+" AND "+alias+".property_key = $key AND "+alias+".value_type = $type AND "+alias+"."+column+" "+operator+" $value"+escape+" AND "+definitionCheck+")",
-		mysql.RawArgs{
-			"$key":   filter.GetKey(),
-			"$scope": config.ScopeName,
-			"$type":  int32(valueType),
-			"$value": value,
-		},
-	), nil
+	comparison := mysql.BoolExp(mysql.CustomExpression(column, mysql.Token(" "+operator+" "), literal, mysql.Token(escape)))
+	return mysql.EXISTS(
+		mysql.SELECT(mysql.Int(1)).FROM(config.ValuesTable).WHERE(
+			config.ParentMatch.AND(config.PropertyKey.EQ(mysql.String(filter.GetKey()))).
+				AND(config.ValueType.EQ(mysql.Int(int64(valueType)))).AND(comparison),
+		),
+	).AND(definitionCheck), nil
 }
 
 func filterValue(

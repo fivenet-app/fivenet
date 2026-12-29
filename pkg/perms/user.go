@@ -5,7 +5,9 @@ import (
 
 	permissionspermissions "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/permissions/permissions"
 	"github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/userinfo"
+	"github.com/fivenet-app/fivenet/v2026/pkg/utils/cache"
 	"github.com/pkg/errors"
+	"github.com/puzpuzpuz/xsync/v4"
 )
 
 func (p *Perms) GetPermissionsOfUser(
@@ -180,10 +182,12 @@ func (ps *Perms) clearUserCanCacheForJob(job string) {
 		return
 	}
 
-	ps.userCanCache.Range(func(key userCacheKey, _ bool) bool {
-		if key.job == job {
-			ps.userCanCache.Delete(key)
-		}
-		return true
-	})
+	ps.userCanCache.ComputeRange(
+		func(key userCacheKey, _ *cache.ItemInfo[bool]) (newValue *cache.ItemInfo[bool], op xsync.ComputeOp) {
+			if key.job == job {
+				return nil, xsync.DeleteOp
+			}
+			return nil, xsync.CancelOp
+		},
+	)
 }
