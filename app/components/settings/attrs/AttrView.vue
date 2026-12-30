@@ -642,11 +642,13 @@ const actionItems = computed<ResponsiveActionEntry[]>(() => {
 
         <div v-else class="flex flex-col gap-2">
             <UAccordion
+                class="-mx-4 -mt-4 w-[calc(100%+2rem)] sm:-mx-6 sm:-mt-6 sm:w-[calc(100%+3rem)]"
                 :items="accordionCategories"
                 type="multiple"
                 :ui="{
-                    trigger: 'data-[state=open]:border-l data-[state=open]:border-primary data-[state=open]:text-primary pl-2',
-                    content: 'data-[state=open]:border-l data-[state=open]:border-primary',
+                    trigger:
+                        'relative px-4 data-[state=open]:text-primary data-[state=open]:after:absolute data-[state=open]:after:bottom-0 data-[state=open]:after:left-0 data-[state=open]:after:h-full data-[state=open]:after:w-4 data-[state=open]:after:rounded-bl-lg data-[state=open]:after:border-b data-[state=open]:after:border-l data-[state=open]:after:border-primary sm:px-6',
+                    content: 'ml-4 data-[state=open]:border-l data-[state=open]:border-primary',
                 }"
             >
                 <template #content="{ item: namespace }">
@@ -654,7 +656,7 @@ const actionItems = computed<ResponsiveActionEntry[]>(() => {
                         <div
                             v-for="perm in getPermissionsForService(namespace.singleService)"
                             :key="perm.id"
-                            class="flex flex-col gap-1 py-1 pl-4"
+                            class="flex flex-col gap-1 px-4 py-1 sm:px-6"
                         >
                             <UFormField
                                 class="flex flex-1 flex-row items-center gap-2"
@@ -694,12 +696,12 @@ const actionItems = computed<ResponsiveActionEntry[]>(() => {
 
                     <UAccordion
                         v-else
-                        class="p-1"
+                        class="mr-4 ml-4 sm:mr-6"
                         :items="namespace.services"
                         type="multiple"
                         :ui="{
-                            trigger: 'data-[state=open]:text-primary pl-4',
-                            content: 'pl-4 pb-2',
+                            trigger: 'px-4 data-[state=open]:text-primary',
+                            content: 'px-4 pb-2',
                         }"
                     >
                         <template #content="{ item: service }">
