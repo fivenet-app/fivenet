@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 import { isPast } from 'date-fns';
-import { emojiBlasts } from 'emoji-blast';
 import DataErrorBlock from '~/components/partials/data/DataErrorBlock.vue';
 import DataNoDataBlock from '~/components/partials/data/DataNoDataBlock.vue';
 import DataPendingBlock from '~/components/partials/data/DataPendingBlock.vue';
@@ -117,8 +116,13 @@ const celebratedResultId = ref<number>();
 
 watch(
     result,
-    (value) => {
+    async (value, _oldValue, onCleanup) => {
         if (import.meta.server || value?.status !== ResultStatus.SUCCESSFUL || value.id === celebratedResultId.value) return;
+
+        let invalidated = false;
+        onCleanup(() => (invalidated = true));
+        const { emojiBlasts } = await import('emoji-blast');
+        if (invalidated) return;
 
         celebratedResultId.value = value.id;
         const { cancel } = emojiBlasts({

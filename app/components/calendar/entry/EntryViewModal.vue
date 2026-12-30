@@ -25,7 +25,7 @@ import { CalendarEntryRecurringEvery, type CalendarEntry } from '~~/gen/ts/resou
 import { AccessLevel } from '~~/gen/ts/resources/calendar/access/access';
 import EntryRSVPList from './EntryRSVPList.vue';
 import EntryActionButtons from './EntryActionButtons.vue';
-import { emojiBlast } from 'emoji-blast';
+import { emojiBlast } from '~/utils/emojiBlast';
 
 const props = defineProps<{
     entryId?: number;

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { emojiBlast } from 'emoji-blast';
+import { emojiBlast } from '~/utils/emojiBlast';
 import { useCookiesStore } from '~/stores/cookies';
 
 const cookiesStore = useCookiesStore();
