@@ -19,15 +19,24 @@ async function mountIconSelect(props: { modelValue?: string; fallbackIconName?: 
 describe('IconSelectMenu fallback icon', () => {
     it('shows the global fallback when there is no selection', async () => {
         const wrapper = await mountIconSelect({});
-        expect(wrapper.find('[data-icon]').attributes('data-icon')).toBe('i-mdi-map-marker-question');
+        expect(wrapper.find('[data-icon]').attributes('data-icon')).toBe('i-mdi-help');
     });
 
     it('uses the supplied fallback until an icon is selected', async () => {
-        const wrapper = await mountIconSelect({ fallbackIconName: 'ShapeIcon' });
-        expect(wrapper.find('[data-icon]').attributes('data-icon')).toBe('i-mdi-shape');
+        const wrapper = await mountIconSelect({ fallbackIconName: 'MapMarkerIcon' });
+        expect(wrapper.find('[data-icon]').attributes('data-icon')).toBe('i-mdi-map-marker');
         await wrapper.setProps({ modelValue: '' });
-        expect(wrapper.find('[data-icon]').attributes('data-icon')).toBe('i-mdi-shape');
+        expect(wrapper.find('[data-icon]').attributes('data-icon')).toBe('i-mdi-map-marker');
         await wrapper.setProps({ modelValue: 'FileOutlineIcon' });
         expect(wrapper.find('[data-icon]').attributes('data-icon')).toBe('i-mdi-file-outline');
+    });
+
+    it('labels both dynamic and component icon names without their prefixes or suffixes', async () => {
+        const wrapper = await mountIconSelect({ modelValue: 'i-mdi-help' });
+        expect(wrapper.text()).toContain('Help');
+        expect(wrapper.text()).not.toContain('Mdi');
+
+        await wrapper.setProps({ modelValue: 'MapMarkerDownIcon' });
+        expect(wrapper.text()).toContain('Map Marker Down');
     });
 });

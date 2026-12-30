@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 import type { PointExpression } from 'leaflet';
-import { MapMarkerDownIcon } from 'mdi-vue3';
 import { useLivemapStore } from '~/stores/livemap';
 import { useSettingsStore } from '~/stores/settings';
 
@@ -36,7 +35,7 @@ watch(showLocationMarker, () => {
                 pmIgnore: true,
             }"
         >
-            <MapMarkerDownIcon class="size-full animate-pulse text-primary-500" />
+            <UIcon class="animate-pulse text-primary-500" name="i-mdi-map-marker-down" mode="svg" :size="livemap.markerSize" />
         </LIcon>
     </LMarker>
 </template>

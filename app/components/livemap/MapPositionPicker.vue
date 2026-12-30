@@ -1,7 +1,6 @@
 <script lang="ts" setup>
 import type { HTMLAttributes } from 'vue';
 import type { PointExpression } from 'leaflet';
-import { MapMarkerDownIcon } from 'mdi-vue3';
 import { mapTileLayers } from '~/composables/livemap/useMapProjection';
 import { overlayCayoPericoBounds, tileLayers, type TileLayerKeys } from '~/types/livemap';
 import LivemapMapShell from './LivemapMapShell.vue';
@@ -110,7 +109,12 @@ watch(currentZoom, (value) => {
                     class-name="pointer-events-none!"
                     :options="{ pmIgnore: true }"
                 >
-                    <MapMarkerDownIcon class="size-full text-primary-500 drop-shadow-sm" />
+                    <UIcon
+                        name="i-mdi-map-marker-down"
+                        mode="svg"
+                        :size="livemap.markerSize"
+                        class="text-primary-500 drop-shadow-sm"
+                    />
                 </LIcon>
 
                 <LPopup :options="{ closeButton: false }">

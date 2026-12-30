@@ -1,7 +1,7 @@
 import type { RpcError } from '@protobuf-ts/runtime-rpc';
 import { defineStore } from 'pinia';
 import { reconnectingServerStream, type ReconnectingStreamState } from '~/composables/grpcws/reconnectingServerStream';
-import { restartForAuthContext as restartAuthContextStream } from '~/utils/authContextStream';
+import { createAuthContextRestartHandler, restartForAuthContext as restartAuthContextStream } from '~/utils/authContextStream';
 import { getStreamErrorDetails, type StreamErrorDetails } from '~/utils/stream-error';
 import { getLivemapLivemapClient } from '~~/gen/ts/clients';
 import type { Job } from '~~/gen/ts/resources/jobs/jobs';
@@ -523,6 +523,13 @@ export const useLivemapStore = defineStore(
 
             await restartAuthContextStream({ abort: abort.value, isStopping: () => stopping.value }, stopStream, startStream);
         };
+
+        const auth = useAuth();
+        watch(
+            [() => auth.keys.userState.value, () => auth.isQueryTransitioning.value],
+            createAuthContextRestartHandler(auth.keys.userState.value, () => void restartForAuthContext()),
+            { flush: 'sync' },
+        );
 
         // Misc Actions
         /**
