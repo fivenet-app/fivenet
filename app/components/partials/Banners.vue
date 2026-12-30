@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 import { useResizeObserver } from '@vueuse/core';
-import ImpersonatingBanner from '~/components/auth/ImpersonatingBanner.vue';
 import BannerMessage from '~/components/partials/BannerMessage.vue';
 
 const appConfig = useAppConfig();
@@ -54,6 +53,10 @@ onMounted(() => (sidebarEl.value = document.getElementById('dashboard-sidebar-de
             @close="() => (bannerMessageClosed = true)"
         />
 
-        <ImpersonatingBanner v-if="impersonatingBannerVisible && userInfo" :job="userInfo.job" :job-grade="userInfo.jobGrade" />
+        <LazyAuthImpersonatingBanner
+            v-if="impersonatingBannerVisible && userInfo"
+            :job="userInfo.job"
+            :job-grade="userInfo.jobGrade"
+        />
     </div>
 </template>

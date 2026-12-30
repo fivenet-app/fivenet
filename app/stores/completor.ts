@@ -1,5 +1,6 @@
 import type { RpcOptions } from '@protobuf-ts/runtime-rpc';
 import { defineStore } from 'pinia';
+import { useLawBookCacheStore } from '~/stores/lawBookCache';
 import {
     getCitizensLabelsClient,
     getCompletorCompletorClient,
@@ -32,13 +33,8 @@ export const useCompletorStore = defineStore(
         /**
          * Cached law books list.
          */
-        const lawBooks = ref<
-            | {
-                  refreshedAt: number;
-                  data: LawBook[];
-              }
-            | undefined
-        >(undefined);
+        const lawBookCache = useLawBookCacheStore();
+        const { lawBooks } = storeToRefs(lawBookCache);
 
         /**
          * Cached citizen labels list.
@@ -250,15 +246,13 @@ export const useCompletorStore = defineStore(
             )
                 return lawBooks.value.data;
 
+            const requestGeneration = lawBookCache.getGeneration();
             const completorCompletorClient = await getCompletorCompletorClient();
             try {
                 const call = completorCompletorClient.listLawBooks({}, options);
                 const { response } = await call;
 
-                lawBooks.value = {
-                    refreshedAt: Date.now(),
-                    data: response.books,
-                };
+                lawBookCache.cache(response.books, requestGeneration);
                 return response.books;
             } catch (e) {
                 handleGRPCError(e as RpcError);
@@ -270,9 +264,7 @@ export const useCompletorStore = defineStore(
          * Invalidate law books cache (if any data is cached).
          */
         const invalidateLawBooksCache = (): void => {
-            if (!lawBooks.value) return;
-
-            lawBooks.value = undefined;
+            lawBookCache.invalidate();
         };
 
         /**

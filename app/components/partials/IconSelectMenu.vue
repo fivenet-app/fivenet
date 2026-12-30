@@ -1,5 +1,6 @@
 <script lang="ts" setup>
-import { availableIcons, fallbackIconName as globalFallbackIconName } from './icons';
+import { fallbackIconName as globalFallbackIconName } from './icons';
+import { availableIcons } from './mdi-icons';
 import { titleCase } from 'scule';
 
 const props = withDefaults(
@@ -25,7 +26,8 @@ const { t } = useI18n();
 
 const icon = defineModel<string | undefined>('modelValue', {
     default: undefined,
-    set: (value) => value ?? undefined,
+    get: (value) => (value ? convertComponentIconNameToDynamic(value) : value),
+    set: (value) => (value ? convertComponentIconNameToDynamic(value) : undefined),
 });
 
 function getItemName(item: unknown): string | undefined {

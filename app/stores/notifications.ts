@@ -16,6 +16,7 @@ import {
 import type { AccountGroupsChanged, UserInfoChanged } from '~~/gen/ts/resources/userinfo/userinfo';
 import type { MarkNotificationsRequest, StreamRequest, StreamResponse } from '~~/gen/ts/services/notifications/notifications';
 import { useCalendarStore } from './calendar';
+import { useLawBookCacheStore } from './lawBookCache';
 import { useMailerStore } from './mailer';
 
 export const logger = useLogger('📣 Notificator');
@@ -458,7 +459,7 @@ export const useNotificationsStore = defineStore(
                             $applyClientConfig(resp.data.systemEvent.data.clientConfig);
                         } else if (resp.data.systemEvent.data.oneofKind === 'lawsChanged') {
                             logger.info('Law books/Laws changed, invalidating cache');
-                            useCompletorStore().invalidateLawBooksCache();
+                            useLawBookCacheStore().invalidate();
                         } else {
                             logger.warn('Unknown systemEvent event data received - oneofKind:', resp.data.oneofKind, resp.data);
                         }

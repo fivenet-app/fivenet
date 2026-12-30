@@ -3,7 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { defineComponent } from 'vue';
 import IconSelectMenu from '~/components/partials/IconSelectMenu.vue';
 
-const SelectStub = defineComponent({ template: '<div><slot /></div>' });
+const SelectStub = defineComponent({
+    props: { items: { type: Array, default: () => [] }, modelValue: { type: String, default: undefined } },
+    emits: ['update:modelValue'],
+    template: '<div><slot /></div>',
+});
 const IconStub = defineComponent({
     props: { name: { type: String, default: '' } },
     template: '<span :data-icon="name" />',
@@ -38,5 +42,14 @@ describe('IconSelectMenu fallback icon', () => {
 
         await wrapper.setProps({ modelValue: 'MapMarkerDownIcon' });
         expect(wrapper.text()).toContain('Map Marker Down');
+    });
+
+    it('offers Iconify names and emits the selected name', async () => {
+        const wrapper = await mountIconSelect({ modelValue: 'MapMarkerIcon' });
+        const select = wrapper.findComponent(SelectStub);
+        expect(select.props('modelValue')).toBe('i-mdi-map-marker');
+        expect(select.props('items')).toContainEqual({ name: 'i-mdi-map-marker', label: 'Map Marker' });
+        select.vm.$emit('update:modelValue', 'i-mdi-bell');
+        expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['i-mdi-bell']);
     });
 });

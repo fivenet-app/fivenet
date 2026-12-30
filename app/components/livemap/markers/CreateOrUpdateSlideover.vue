@@ -1087,7 +1087,6 @@ onBeforeUnmount(() => {
                         </dt>
                         <dd class="mt-1 text-sm leading-6 sm:col-span-2 sm:mt-0">
                             <UFormField name="icon" :description="$t('components.livemap.create_marker.icon_description')">
-                                {{ state.icon }}
                                 <IconSelectMenu
                                     v-model="state.icon"
                                     class="w-full"
