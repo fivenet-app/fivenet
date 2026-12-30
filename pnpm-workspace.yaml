@@ -64,3 +64,5 @@ minimumReleaseAgeExclude:
 permissions:
   "@nuxtjs/robots":
     skills: false
+  vue-router:
+    skills: false
