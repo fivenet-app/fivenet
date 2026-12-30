@@ -1,12 +1,34 @@
 import type { Extensions } from '@tiptap/core';
 import { Blockquote } from '@tiptap/extension-blockquote';
 import Document from '@tiptap/extension-document';
+import { Heading } from '@tiptap/extension-heading';
 import { Paragraph } from '@tiptap/extension-paragraph';
 import Text from '@tiptap/extension-text';
+import UniqueID from '@tiptap/extension-unique-id';
+import { renderToString } from '@vue/server-renderer';
 import { describe, expect, it } from 'vitest';
+import { createSSRApp, h } from 'vue';
 import { Struct } from '~~/gen/ts/google/protobuf/struct';
 import { NodeType, type RichTextHtmlNode } from '~~/gen/ts/resources/common/content/content';
-import { isEmptyDoc, isEmptyRichContentDoc, isSameDoc, tiptapTextPreview } from './tiptap';
+import { isEmptyDoc, isEmptyRichContentDoc, isSameDoc, renderToVueVNode, tiptapTextPreview } from './tiptap';
+
+describe('renderToVueVNode', () => {
+    it('renders stored heading IDs as both HTML and Tiptap anchors', async () => {
+        const vnode = renderToVueVNode({
+            extensions: [Document, Text, Heading, UniqueID.configure({ types: ['heading'] })],
+            content: {
+                type: 'doc',
+                content: [
+                    { type: 'heading', attrs: { level: 2, id: 'heading-123' }, content: [{ type: 'text', text: 'Title' }] },
+                ],
+            },
+        });
+        const html = await renderToString(createSSRApp({ render: () => h('div', null, [vnode]) }));
+        expect(html).toContain('data-id="heading-123"');
+        expect(html).toMatch(/\sid="heading-123"/);
+        expect(html).toContain('<h2');
+    });
+});
 
 describe('isSameDoc', () => {
     it('should return true for identical documents', () => {
