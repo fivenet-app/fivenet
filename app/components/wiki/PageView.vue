@@ -2,7 +2,7 @@
 import type { AsyncDataRequestStatus } from '#app';
 import type { NavigationMenuItem } from '@nuxt/ui';
 import type { ContentSurroundLink } from '@nuxt/ui/runtime/components/content/ContentSurround.vue.js';
-import { emojiBlast } from 'emoji-blast';
+import { emojiBlast } from '~/utils/emojiBlast';
 import AccessBadges from '~/components/partials/access/AccessBadges.vue';
 import ConfirmModal from '~/components/partials/ConfirmModal.vue';
 import DataErrorBlock from '~/components/partials/data/DataErrorBlock.vue';

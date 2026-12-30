@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 import { isToday, parse } from 'date-fns';
-import { emojiBlasts } from 'emoji-blast';
 import SelfServiceAbsenceDateModal from '~/components/jobs/colleagues/SelfServiceAbsenceDateModal.vue';
 import SelfServiceAvatarModal from '~/components/jobs/colleagues/SelfServiceAvatarModal.vue';
 import { getJobsColleaguesClient } from '~~/gen/ts/clients';
@@ -23,13 +22,19 @@ const { data: colleagueSelf } = useAuthedLazyAsyncData('userState', 'jobs-selfco
     }
 });
 
-onBeforeMount(() => {
+let unmounted = false;
+onBeforeUnmount(() => (unmounted = true));
+
+onBeforeMount(async () => {
     if (!colleagueSelf.value?.colleague?.dateofbirth) return;
 
     const birthday = parse(colleagueSelf.value?.colleague?.dateofbirth, 'dd.MM.yyyy', new Date());
     birthday.setFullYear(new Date().getFullYear());
 
     if (isToday(birthday)) {
+        const { emojiBlasts } = await import('emoji-blast');
+        if (unmounted) return;
+
         const { cancel } = emojiBlasts({
             emojis: ['🎂', '🎁', '🍰', '🎈', '🎉', '🥳', '🎊', '✨'],
         });

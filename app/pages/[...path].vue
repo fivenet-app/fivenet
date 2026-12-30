@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { emojiBlast } from 'emoji-blast';
+import { emojiBlast } from '~/utils/emojiBlast';
 import { useAuthStore } from '~/stores/auth';
 
 useHead({
