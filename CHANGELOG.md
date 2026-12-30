@@ -2,6 +2,38 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2026.12.2] - 2026-12-30
+
+### 🚀 Features
+
+- *(settings)* Split discord settings from job props
+- *(attrs)* Improve attr/perms category view
+
+### 🐛 Bug Fixes
+
+- *(query)* Correct go-jet query result mappings
+- *(access)* Normalize and validate resource ACLs
+- *(citizens)* Issues with mugshot and user props handling
+- *(audit)* Increase meta column to 384 chars
+- *(citizens)* Map hydrated mugshots and licenses
+- *(audit)* Identify failed audit writes
+- Use nuxt's useRoute composables
+- *(centrum)* Reconcile dispatch projections and preserve assignments
+- *(centrum)* Coordinate dispatch deletion and recovery
+- Sanitize file extensions and document icon proxy safety
+- *(centrum)* Harden dispatch recovery and expiration
+- Validate synced jobs and filter expired dispatch offers
+- Some formatter and linter issue
+- *(grpc)* Validation not working as expected
+- Remove unused /diagnostics page
+- *(snowflakes)* Update markdown formatting
+- *(users)* Check for deleted_at of chars/users
+- Cleanup code and rename funcs/files
+- *(i18n)* Use `$t` in vue templates
+- Frontend linter complaints
+- *(ui)* Cleanup class names, props, etc.
+- *(content)* Nest wiki table of contents headings
+
 ## [2026.12.1] - 2026-12-17
 
 ### 🚀 Features
