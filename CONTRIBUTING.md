@@ -47,6 +47,16 @@ When writing code, please follow the following guidelines:
 - Use consistent indentation and spacing.
 - Avoid using magic numbers or hard-coded values; use constants or configuration files instead.
 
+For project-specific design guidance, see:
+
+- [Forms](docs/form-design.md)
+- [Access control](docs/access-control.md)
+- [Data fetching and mutations](docs/data-fetching.md)
+- [Modals, drawers, and navigation](docs/overlays-navigation.md)
+- [Protobuf and generated code](docs/protobuf-generation.md)
+- [Localization and notifications](docs/localization-notifications.md)
+- [Testing](docs/testing.md)
+
 ## Common Development Commands
 
 Install frontend dependencies:
