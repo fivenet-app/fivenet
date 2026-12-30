@@ -461,6 +461,16 @@ async function searchChannels() {
     }
 }
 
+const route = useRoute();
+const router = useRouter();
+
+const selectedTab = computed({
+    get: () => (route.query.tab === 'changes' ? 'changes' : 'settings'),
+    set: (tab: string) => {
+        router.push({ query: { ...route.query, tab }, hash: '#control-active-item' });
+    },
+});
+
 const { onError } = useFormNavigation(
     schema,
     () => state,
@@ -472,7 +482,9 @@ const { onError } = useFormNavigation(
         discordGuildId: 'discord',
         discordSyncSettings: 'discord',
     },
-    () => {},
+    () => {
+        if (props.discord) selectedTab.value = 'settings';
+    },
 );
 
 const { resizeAndUpload } = useFileUploader((opts) => settingsSettingsClient.uploadJobLogo(opts), 'jobprops', 0);
@@ -563,7 +575,7 @@ const confirmModal = overlay.create(ConfirmModal);
                 />
 
                 <template v-else-if="isRequestPending(status) || jobProps">
-                    <div class="mx-auto flex max-w-(--ui-container) flex-col gap-4 p-4">
+                    <div :class="props.discord ? 'w-full' : 'mx-auto flex max-w-(--ui-container) flex-col gap-4 p-4'">
                         <template v-if="!props.discord">
                             <div v-if="isRequestPending(status)" class="space-y-1 px-4">
                                 <USkeleton v-for="idx in 5" :key="idx" class="h-20 w-full" />
@@ -723,776 +735,836 @@ const confirmModal = overlay.create(ConfirmModal);
                         </template>
 
                         <template v-else-if="appConfig.discord.botEnabled">
-                            <div v-if="isRequestPending(status)" class="space-y-1 px-4">
-                                <USkeleton v-for="idx in 10" :key="idx" class="h-20 w-full" />
-                            </div>
-
-                            <UPageCard
-                                v-else-if="jobProps.discordSyncSettings"
-                                :title="$t('components.settings.job_props.discord_sync_settings.title')"
-                                :description="$t('components.settings.job_props.discord_sync_settings.subtitle')"
+                            <UTabs
+                                v-model="selectedTab"
+                                class="w-full"
+                                :items="[
+                                    {
+                                        label: $t('common.setting', 2),
+                                        slot: 'settings' as const,
+                                        value: 'settings',
+                                        icon: 'i-mdi-cog',
+                                    },
+                                    {
+                                        label: $t('components.settings.job_props.discord_sync_settings.sync_changes'),
+                                        slot: 'changes' as const,
+                                        value: 'changes',
+                                        icon: 'i-mdi-difference-left',
+                                    },
+                                ]"
+                                variant="link"
+                                :unmount-on-hide="false"
+                                :ui="{ content: 'p-4 flex flex-col gap-4 max-w-(--ui-container) mx-auto' }"
                             >
-                                <template v-if="appConfig.discord.botEnabled" #links>
-                                    <NotSupportedTabletBlock v-if="nuiEnabled" />
-                                    <UButton
-                                        v-else-if="canEdit"
-                                        class="mt-1"
-                                        block
-                                        color="neutral"
-                                        trailing-icon="i-mdi-robot"
-                                        :disabled="!canSubmit || !canEdit"
-                                        to="/api/discord/invite-bot"
-                                        external
-                                        :label="$t('components.settings.job_props.discord_sync_settings.invite_bot')"
-                                    />
-                                </template>
+                                <template #settings>
+                                    <div v-if="isRequestPending(status)" class="space-y-1 px-4">
+                                        <USkeleton v-for="idx in 10" :key="idx" class="h-20 w-full" />
+                                    </div>
 
-                                <UFormField
-                                    class="grid grid-cols-2 items-center gap-2"
-                                    name="discordGuildId"
-                                    :label="$t('components.settings.job_props.discord_sync_settings.discord_guild_id')"
-                                    :description="
-                                        $t('components.settings.job_props.discord_sync_settings.discord_guild_id_description')
-                                    "
-                                >
-                                    <template v-if="nuiEnabled || dcConnectRequired">
-                                        <NotSupportedTabletBlock v-if="nuiEnabled" />
-                                        <UButton
-                                            v-else-if="dcConnectRequired"
-                                            icon="i-mdi-connection"
-                                            :label="$t('common.connect')"
-                                            @click="
-                                                async () => {
-                                                    await navigateTo(
-                                                        generateDiscordConnectURL('discord', '/settings/props?tab=discord#'),
-                                                        { external: true },
-                                                    );
-                                                }
-                                            "
-                                        />
-
-                                        <div v-if="state.discordGuildId" class="mt-2">{{ state.discordGuildId }}</div>
-                                    </template>
-                                    <USelectMenu
-                                        v-else
-                                        v-model="state.discordGuildId"
-                                        class="w-full"
-                                        :items="userGuilds"
-                                        :filter-fields="['name', 'id']"
-                                        :placeholder="
-                                            $t('components.settings.job_props.discord_sync_settings.discord_guild_id')
-                                        "
-                                        value-key="id"
-                                        :disabled="!canSubmit || !canEdit || userGuilds?.length === 0"
-                                        size="lg"
+                                    <UPageCard
+                                        v-else-if="jobProps.discordSyncSettings"
+                                        :title="$t('components.settings.job_props.discord_sync_settings.title')"
+                                        :description="$t('components.settings.job_props.discord_sync_settings.subtitle')"
                                     >
-                                        <template #default>
-                                            <div class="inline-flex items-center gap-2">
-                                                <UAvatar
-                                                    :src="userGuilds?.find((g) => g.id === state.discordGuildId)?.icon"
-                                                    :alt="userGuilds?.find((g) => g.id === state.discordGuildId)?.name"
+                                        <template v-if="appConfig.discord.botEnabled" #links>
+                                            <NotSupportedTabletBlock v-if="nuiEnabled" />
+                                            <UButton
+                                                v-else-if="canEdit"
+                                                class="mt-1"
+                                                block
+                                                color="neutral"
+                                                trailing-icon="i-mdi-robot"
+                                                :disabled="!canSubmit || !canEdit"
+                                                to="/api/discord/invite-bot"
+                                                external
+                                                :label="$t('components.settings.job_props.discord_sync_settings.invite_bot')"
+                                            />
+                                        </template>
+
+                                        <UFormField
+                                            class="grid grid-cols-2 items-center gap-2"
+                                            name="discordGuildId"
+                                            :label="$t('components.settings.job_props.discord_sync_settings.discord_guild_id')"
+                                            :description="
+                                                $t(
+                                                    'components.settings.job_props.discord_sync_settings.discord_guild_id_description',
+                                                )
+                                            "
+                                        >
+                                            <template v-if="nuiEnabled || dcConnectRequired">
+                                                <NotSupportedTabletBlock v-if="nuiEnabled" />
+                                                <UButton
+                                                    v-else-if="dcConnectRequired"
+                                                    icon="i-mdi-connection"
+                                                    :label="$t('common.connect')"
+                                                    @click="
+                                                        async () => {
+                                                            await navigateTo(
+                                                                generateDiscordConnectURL(
+                                                                    'discord',
+                                                                    '/settings/props?tab=discord#',
+                                                                ),
+                                                                { external: true },
+                                                            );
+                                                        }
+                                                    "
                                                 />
 
-                                                <span class="truncate">{{
-                                                    userGuilds?.find((g) => g.id === state.discordGuildId)?.name ??
-                                                    (state.discordGuildId !== '' ? state.discordGuildId : '&nbsp;')
-                                                }}</span>
-                                            </div>
-                                        </template>
-
-                                        <template #item-label="{ item }">
-                                            <div class="inline-flex items-center gap-2">
-                                                <UAvatar :src="item.icon" :alt="item.name" />
-
-                                                <span class="truncate">{{ item.name }}</span>
-                                            </div>
-                                        </template>
-
-                                        <template #empty>
-                                            {{ $t('common.not_found', [$t('common.discord_guild', 2)]) }}
-                                        </template>
-                                    </USelectMenu>
-                                    <p v-if="jobProps.discordLastSync" class="mt-2 text-xs">
-                                        {{ $t('components.settings.job_props.discord_sync_settings.last_sync') }}:
-                                        <GenericTime :value="jobProps.discordLastSync" />
-                                    </p>
-                                </UFormField>
-
-                                <UFormField
-                                    class="grid grid-cols-2 items-center gap-2"
-                                    name="discordSyncSettings.dryRun"
-                                    :label="$t('components.settings.job_props.discord_sync_settings.dry_run')"
-                                    :description="$t('components.settings.job_props.discord_sync_settings.dry_run_description')"
-                                >
-                                    <USwitch v-model="state.discordSyncSettings.dryRun" :disabled="!canSubmit || !canEdit" />
-                                </UFormField>
-
-                                <UFormField
-                                    class="grid grid-cols-2 items-center gap-2"
-                                    name="discordSyncSettings.statusLog"
-                                    :label="$t('components.settings.job_props.discord_sync_settings.status_log')"
-                                    :description="
-                                        $t('components.settings.job_props.discord_sync_settings.status_log_description')
-                                    "
-                                >
-                                    <USwitch v-model="state.discordSyncSettings.statusLog" :disabled="!canSubmit || !canEdit" />
-                                </UFormField>
-
-                                <UFormField
-                                    class="grid grid-cols-2 items-center gap-2"
-                                    name="discordSyncSettings.statusLogSettings.channelId"
-                                    :label="
-                                        $t('components.settings.job_props.discord_sync_settings.status_log_settings.channel_id')
-                                    "
-                                    :description="
-                                        $t(
-                                            'components.settings.job_props.discord_sync_settings.status_log_settings.channel_id_description',
-                                        )
-                                    "
-                                >
-                                    <SelectMenu
-                                        v-model="state.discordSyncSettings.statusLogSettings!.channelId"
-                                        class="w-full"
-                                        name="discordSyncSettings.statusLogSettings.channelId"
-                                        :disabled="
-                                            !state.discordGuildId ||
-                                            !state.discordSyncSettings.statusLog ||
-                                            !canSubmit ||
-                                            !canEdit
-                                        "
-                                        :searchable="
-                                            async () =>
-                                                searchChannels().then((channels) =>
-                                                    channels.map((c) => ({
-                                                        id: c.id,
-                                                        type: 'item' as const,
-                                                        label: `${c.name} (${c.id})`,
-                                                        item: c,
-                                                    })),
-                                                )
-                                        "
-                                        searchable-key="settings-jobprops-discord-channels"
-                                        :filter-fields="['name']"
-                                        :search-input="{ placeholder: $t('common.search_field') }"
-                                        value-key="id"
-                                        nullable
-                                        :placeholder="
-                                            $t(
-                                                'components.settings.job_props.discord_sync_settings.status_log_settings.channel_id',
-                                            )
-                                        "
-                                    >
-                                        <template #empty>
-                                            {{ $t('common.not_found', [$t('common.channel', 1)]) }}
-                                        </template>
-                                    </SelectMenu>
-                                </UFormField>
-
-                                <UAlert
-                                    :ui="{
-                                        icon: 'size-6',
-                                    }"
-                                    icon="i-mdi-information-outline"
-                                    :description="
-                                        $t(
-                                            'components.settings.job_props.discord_sync_settings.discord_sync_command_info.description',
-                                        )
-                                    "
-                                    variant="subtle"
-                                />
-                            </UPageCard>
-
-                            <UPageCard
-                                :title="$t('components.settings.job_props.discord_sync_features.title')"
-                                :description="$t('components.settings.job_props.discord_sync_features.subtitle')"
-                            >
-                                <UFormField
-                                    class="grid grid-cols-2 items-center gap-2"
-                                    name="discordSyncSettings.userInfoSync"
-                                    :label="$t('components.settings.job_props.discord_sync_settings.user_info_sync')"
-                                    :description="
-                                        $t('components.settings.job_props.discord_sync_settings.user_info_sync_description')
-                                    "
-                                >
-                                    <USwitch
-                                        v-model="state.discordSyncSettings.userInfoSync"
-                                        :disabled="!canSubmit || !canEdit"
-                                    />
-                                </UFormField>
-
-                                <template v-if="jobProps.discordSyncSettings?.userInfoSyncSettings">
-                                    <UFormField
-                                        class="grid grid-cols-2 items-center gap-2"
-                                        name="discordSyncSettings.userInfoSyncSettings.gradeRoleFormat"
-                                        :label="
-                                            $t(
-                                                'components.settings.job_props.discord_sync_settings.user_info_sync_settings.grade_role_format.title',
-                                            )
-                                        "
-                                        :description="
-                                            $t(
-                                                'components.settings.job_props.discord_sync_settings.user_info_sync_settings.grade_role_format.description',
-                                            )
-                                        "
-                                    >
-                                        <FormatBuilder
-                                            v-model="state.discordSyncSettings.userInfoSyncSettings.gradeRoleFormat"
-                                            :disabled="!canSubmit || !canEdit"
-                                            :extensions="[
-                                                {
-                                                    label: $t(
-                                                        'components.settings.job_props.discord_sync_settings.user_info_sync_settings.grade_role_format.grade_single',
-                                                    ),
-                                                    value: 'grade_single',
-                                                },
-                                                {
-                                                    label: $t(
-                                                        'components.settings.job_props.discord_sync_settings.user_info_sync_settings.grade_role_format.grade',
-                                                    ),
-                                                    value: 'grade',
-                                                },
-                                                {
-                                                    label: $t(
-                                                        'components.settings.job_props.discord_sync_settings.user_info_sync_settings.grade_role_format.grade_label',
-                                                    ),
-                                                    value: 'grade_label',
-                                                },
-                                            ]"
-                                        />
-                                    </UFormField>
-
-                                    <UFormField
-                                        class="grid grid-cols-2 items-center gap-2"
-                                        name="discordSyncSettings.userInfoSyncSettings.employeeRoleEnabled"
-                                        :label="
-                                            $t(
-                                                'components.settings.job_props.discord_sync_settings.user_info_sync_settings.employee_role_enabled',
-                                            )
-                                        "
-                                        :description="
-                                            $t(
-                                                'components.settings.job_props.discord_sync_settings.user_info_sync_settings.employee_role_enabled_description',
-                                            )
-                                        "
-                                    >
-                                        <USwitch
-                                            v-model="state.discordSyncSettings.userInfoSyncSettings.employeeRoleEnabled"
-                                            :disabled="!state.discordSyncSettings.userInfoSync || !canSubmit || !canEdit"
-                                        />
-                                    </UFormField>
-
-                                    <UFormField
-                                        class="grid grid-cols-2 items-center gap-2"
-                                        name="discordSyncSettings.userInfoSyncSettings.employeeRoleFormat"
-                                        :label="
-                                            $t(
-                                                'components.settings.job_props.discord_sync_settings.user_info_sync_settings.employee_role_format',
-                                            )
-                                        "
-                                        :description="
-                                            $t(
-                                                'components.settings.job_props.discord_sync_settings.user_info_sync_settings.employee_role_format_description',
-                                            )
-                                        "
-                                    >
-                                        <FormatBuilder
-                                            v-model="state.discordSyncSettings.userInfoSyncSettings!.employeeRoleFormat"
-                                            :disabled="
-                                                !state.discordSyncSettings.userInfoSync ||
-                                                !state.discordSyncSettings.userInfoSyncSettings?.employeeRoleEnabled ||
-                                                !canSubmit ||
-                                                !canEdit
-                                            "
-                                            :extensions="[{ label: $t('common.job_name'), value: 'job' }]"
-                                        />
-                                    </UFormField>
-
-                                    <UFormField
-                                        class="grid grid-cols-2 items-center gap-2"
-                                        name="discordSyncSettings.userInfoSyncSettings.unemployedEnabled"
-                                        :label="
-                                            $t(
-                                                'components.settings.job_props.discord_sync_settings.user_info_sync_settings.unemployed_enabled',
-                                            )
-                                        "
-                                        :description="
-                                            $t(
-                                                'components.settings.job_props.discord_sync_settings.user_info_sync_settings.unemployed_enabled_description',
-                                            )
-                                        "
-                                    >
-                                        <USwitch
-                                            v-model="state.discordSyncSettings.userInfoSyncSettings.unemployedEnabled"
-                                            :disabled="!state.discordSyncSettings.userInfoSync"
-                                        />
-                                    </UFormField>
-
-                                    <UFormField
-                                        class="grid grid-cols-2 items-center gap-2"
-                                        name="discordSyncSettings.userInfoSyncSettings.unemployedMode"
-                                        :label="
-                                            $t(
-                                                'components.settings.job_props.discord_sync_settings.user_info_sync_settings.unemployed_mode',
-                                            )
-                                        "
-                                        :description="
-                                            $t(
-                                                'components.settings.job_props.discord_sync_settings.user_info_sync_settings.unemployed_mode_description',
-                                            )
-                                        "
-                                    >
-                                        <ClientOnly>
+                                                <div v-if="state.discordGuildId" class="mt-2">{{ state.discordGuildId }}</div>
+                                            </template>
                                             <USelectMenu
-                                                v-model="state.discordSyncSettings.userInfoSyncSettings.unemployedMode"
+                                                v-else
+                                                v-model="state.discordGuildId"
                                                 class="w-full"
-                                                :disabled="
-                                                    !state.discordSyncSettings.userInfoSync ||
-                                                    !state.discordSyncSettings.userInfoSyncSettings.unemployedEnabled ||
-                                                    !canSubmit ||
-                                                    !canEdit
+                                                :items="userGuilds"
+                                                :filter-fields="['name', 'id']"
+                                                :placeholder="
+                                                    $t('components.settings.job_props.discord_sync_settings.discord_guild_id')
                                                 "
-                                                value-key="value"
-                                                :items="[
-                                                    {
-                                                        label: $t('enums.settings.UserInfoSyncUnemployedMode.GIVE_ROLE'),
-                                                        value: UserInfoSyncUnemployedMode.GIVE_ROLE,
-                                                    },
-                                                    {
-                                                        label: $t('enums.settings.UserInfoSyncUnemployedMode.GIVE_ROLE'),
-                                                        value: UserInfoSyncUnemployedMode.KICK,
-                                                    },
-                                                ]"
-                                                :search-input="{ placeholder: $t('common.search_field') }"
+                                                value-key="id"
+                                                :disabled="!canSubmit || !canEdit || userGuilds?.length === 0"
+                                                size="lg"
                                             >
                                                 <template #default>
-                                                    {{
-                                                        $t(
-                                                            `enums.settings.UserInfoSyncUnemployedMode.${
-                                                                UserInfoSyncUnemployedMode[
-                                                                    state.discordSyncSettings.userInfoSyncSettings
-                                                                        .unemployedMode ?? 0
-                                                                ]
-                                                            }`,
-                                                        )
-                                                    }}
+                                                    <div class="inline-flex items-center gap-2">
+                                                        <UAvatar
+                                                            :src="userGuilds?.find((g) => g.id === state.discordGuildId)?.icon"
+                                                            :alt="userGuilds?.find((g) => g.id === state.discordGuildId)?.name"
+                                                        />
+
+                                                        <span class="truncate">{{
+                                                            userGuilds?.find((g) => g.id === state.discordGuildId)?.name ??
+                                                            (state.discordGuildId !== '' ? state.discordGuildId : '&nbsp;')
+                                                        }}</span>
+                                                    </div>
                                                 </template>
 
                                                 <template #item-label="{ item }">
-                                                    {{
-                                                        $t(
-                                                            `enums.settings.UserInfoSyncUnemployedMode.${UserInfoSyncUnemployedMode[item.value]}`,
-                                                        )
-                                                    }}
+                                                    <div class="inline-flex items-center gap-2">
+                                                        <UAvatar :src="item.icon" :alt="item.name" />
+
+                                                        <span class="truncate">{{ item.name }}</span>
+                                                    </div>
+                                                </template>
+
+                                                <template #empty>
+                                                    {{ $t('common.not_found', [$t('common.discord_guild', 2)]) }}
                                                 </template>
                                             </USelectMenu>
-                                        </ClientOnly>
-                                    </UFormField>
+                                            <p v-if="jobProps.discordLastSync" class="mt-2 text-xs">
+                                                {{ $t('components.settings.job_props.discord_sync_settings.last_sync') }}:
+                                                <GenericTime :value="jobProps.discordLastSync" />
+                                            </p>
+                                        </UFormField>
 
-                                    <UFormField
-                                        class="grid grid-cols-2 items-center gap-2"
-                                        name="discordSyncSettings.userInfoSyncSettings.unemployedRoleName"
-                                        :label="
-                                            $t(
-                                                'components.settings.job_props.discord_sync_settings.user_info_sync_settings.unemployed_role_name',
-                                            )
-                                        "
-                                        :description="
-                                            $t(
-                                                'components.settings.job_props.discord_sync_settings.user_info_sync_settings.unemployed_role_name_description',
-                                            )
-                                        "
-                                    >
-                                        <UInput
-                                            v-model="state.discordSyncSettings.userInfoSyncSettings.unemployedRoleName"
-                                            class="w-full"
-                                            type="text"
-                                            name="unemployedRoleName"
-                                            :disabled="
-                                                !state.discordSyncSettings.userInfoSync ||
-                                                !state.discordSyncSettings.userInfoSyncSettings.unemployedEnabled ||
-                                                !canSubmit ||
-                                                !canEdit
-                                            "
-                                            :placeholder="
-                                                $t(
-                                                    'components.settings.job_props.discord_sync_settings.user_info_sync_settings.unemployed_role_name',
-                                                )
-                                            "
-                                        />
-                                    </UFormField>
-
-                                    <UFormField
-                                        class="grid grid-cols-2 items-center gap-2"
-                                        name="discordSyncSettings.userInfoSyncSettings.syncNicknames"
-                                        :label="
-                                            $t(
-                                                'components.settings.job_props.discord_sync_settings.user_info_sync_settings.sync_nicknames',
-                                            )
-                                        "
-                                        :description="
-                                            $t(
-                                                'components.settings.job_props.discord_sync_settings.user_info_sync_settings.sync_nicknames_description',
-                                            )
-                                        "
-                                    >
-                                        <USwitch
-                                            v-model="state.discordSyncSettings.userInfoSyncSettings.syncNicknames"
-                                            :disabled="!canSubmit || !canEdit"
-                                        />
-                                    </UFormField>
-
-                                    <UFormField
-                                        class="grid grid-cols-2 items-center gap-2"
-                                        name="discordSyncSettings.userInfoSyncSettings.groupMapping"
-                                        :label="
-                                            $t(
-                                                'components.settings.job_props.discord_sync_settings.user_info_sync_settings.group_mapping.title',
-                                            )
-                                        "
-                                        :description="
-                                            $t(
-                                                'components.settings.job_props.discord_sync_settings.user_info_sync_settings.group_mapping.description',
-                                            )
-                                        "
-                                    >
-                                        <div class="flex flex-col gap-1">
-                                            <div
-                                                v-for="(_, idx) in state.discordSyncSettings.userInfoSyncSettings.groupMapping"
-                                                :key="idx"
-                                                class="flex items-center gap-1"
-                                            >
-                                                <div class="flex flex-col gap-1">
-                                                    <UFormField
-                                                        class="flex-1"
-                                                        :name="`discordSyncSettings.userInfoSyncSettings.groupMapping.${idx}.name`"
-                                                        :label="
-                                                            $t(
-                                                                'components.settings.job_props.discord_sync_settings.user_info_sync_settings.group_mapping.name',
-                                                            )
-                                                        "
-                                                    >
-                                                        <UInput
-                                                            v-model="
-                                                                state.discordSyncSettings.userInfoSyncSettings.groupMapping[
-                                                                    idx
-                                                                ]!.name
-                                                            "
-                                                            class="w-full"
-                                                            :name="`userInfoSyncSettings.${idx}.name`"
-                                                            type="text"
-                                                            :disabled="
-                                                                !state.discordSyncSettings.userInfoSync ||
-                                                                !canSubmit ||
-                                                                !canEdit
-                                                            "
-                                                            :placeholder="
-                                                                $t(
-                                                                    'components.settings.job_props.discord_sync_settings.user_info_sync_settings.group_mapping.name',
-                                                                )
-                                                            "
-                                                        />
-                                                    </UFormField>
-
-                                                    <div class="flex flex-row gap-1">
-                                                        <UFormField
-                                                            class="flex-1"
-                                                            :name="`discordSyncSettings.userInfoSyncSettings.groupMapping.${idx}.fromGrade`"
-                                                            :label="
-                                                                $t(
-                                                                    'components.settings.job_props.discord_sync_settings.user_info_sync_settings.group_mapping.from_grade',
-                                                                )
-                                                            "
-                                                        >
-                                                            <UInputNumber
-                                                                v-model="
-                                                                    state.discordSyncSettings.userInfoSyncSettings.groupMapping[
-                                                                        idx
-                                                                    ]!.fromGrade
-                                                                "
-                                                                class="w-full"
-                                                                :name="`discordSyncSettings.userInfoSyncSettings.${idx}.fromGrade`"
-                                                                :min="appConfig.game.startJobGrade"
-                                                                :disabled="
-                                                                    !state.discordSyncSettings.userInfoSync ||
-                                                                    !canSubmit ||
-                                                                    !canEdit
-                                                                "
-                                                                :placeholder="
-                                                                    $t(
-                                                                        'components.settings.job_props.discord_sync_settings.user_info_sync_settings.group_mapping.from_grade',
-                                                                    )
-                                                                "
-                                                            />
-                                                        </UFormField>
-
-                                                        <UFormField
-                                                            class="flex-1"
-                                                            :name="`discordSyncSettings.userInfoSyncSettings.groupMapping.${idx}.toGrade`"
-                                                            :label="
-                                                                $t(
-                                                                    'components.settings.job_props.discord_sync_settings.user_info_sync_settings.group_mapping.to_grade',
-                                                                )
-                                                            "
-                                                        >
-                                                            <UInputNumber
-                                                                v-model="
-                                                                    state.discordSyncSettings.userInfoSyncSettings.groupMapping[
-                                                                        idx
-                                                                    ]!.toGrade
-                                                                "
-                                                                class="w-full"
-                                                                :name="`userInfoSyncSettings.${idx}.toGrade`"
-                                                                :min="appConfig.game.startJobGrade"
-                                                                :disabled="
-                                                                    !state.discordSyncSettings.userInfoSync ||
-                                                                    !canSubmit ||
-                                                                    !canEdit
-                                                                "
-                                                                :placeholder="
-                                                                    $t(
-                                                                        'components.settings.job_props.discord_sync_settings.user_info_sync_settings.group_mapping.to_grade',
-                                                                    )
-                                                                "
-                                                            />
-                                                        </UFormField>
-                                                    </div>
-                                                </div>
-
-                                                <UButton
-                                                    v-if="canEdit"
-                                                    :disabled="!canSubmit"
-                                                    color="error"
-                                                    icon="i-mdi-remove"
-                                                    @click="
-                                                        () =>
-                                                            state.discordSyncSettings?.userInfoSyncSettings.groupMapping.splice(
-                                                                idx,
-                                                                1,
-                                                            )
-                                                    "
-                                                />
-                                            </div>
-                                        </div>
-
-                                        <UButton
-                                            v-if="canEdit"
-                                            :class="
-                                                state.discordSyncSettings?.userInfoSyncSettings.groupMapping.length
-                                                    ? 'mt-2'
-                                                    : ''
-                                            "
-                                            :disabled="!canSubmit"
-                                            icon="i-mdi-plus"
-                                            @click="
-                                                () =>
-                                                    state.discordSyncSettings?.userInfoSyncSettings.groupMapping.push({
-                                                        name: '',
-                                                        fromGrade: appConfig.game.startJobGrade,
-                                                        toGrade: appConfig.game.startJobGrade,
-                                                    })
-                                            "
-                                        />
-                                    </UFormField>
-
-                                    <UFormField
-                                        class="grid grid-cols-2 items-center gap-2"
-                                        name="discordSyncSettings.jobsAbsence"
-                                        :label="
-                                            $t(
-                                                'components.settings.job_props.discord_sync_settings.jobs_absence_settings.jobs_absence_role_enabled',
-                                            )
-                                        "
-                                        :description="
-                                            $t(
-                                                'components.settings.job_props.discord_sync_settings.jobs_absence_settings.jobs_absence_role_enabled_description',
-                                            )
-                                        "
-                                    >
-                                        <USwitch
-                                            v-model="state.discordSyncSettings.jobsAbsence"
-                                            :disabled="!state.discordSyncSettings.userInfoSync || !canSubmit || !canEdit"
-                                        />
-                                    </UFormField>
-
-                                    <template v-if="jobProps.discordSyncSettings.jobsAbsenceSettings">
                                         <UFormField
                                             class="grid grid-cols-2 items-center gap-2"
-                                            name="discordSyncSettings.jobsAbsenceSettings.absenceRole"
+                                            name="discordSyncSettings.dryRun"
+                                            :label="$t('components.settings.job_props.discord_sync_settings.dry_run')"
+                                            :description="
+                                                $t('components.settings.job_props.discord_sync_settings.dry_run_description')
+                                            "
+                                        >
+                                            <USwitch
+                                                v-model="state.discordSyncSettings.dryRun"
+                                                :disabled="!canSubmit || !canEdit"
+                                            />
+                                        </UFormField>
+
+                                        <UFormField
+                                            class="grid grid-cols-2 items-center gap-2"
+                                            name="discordSyncSettings.statusLog"
+                                            :label="$t('components.settings.job_props.discord_sync_settings.status_log')"
+                                            :description="
+                                                $t('components.settings.job_props.discord_sync_settings.status_log_description')
+                                            "
+                                        >
+                                            <USwitch
+                                                v-model="state.discordSyncSettings.statusLog"
+                                                :disabled="!canSubmit || !canEdit"
+                                            />
+                                        </UFormField>
+
+                                        <UFormField
+                                            class="grid grid-cols-2 items-center gap-2"
+                                            name="discordSyncSettings.statusLogSettings.channelId"
                                             :label="
                                                 $t(
-                                                    'components.settings.job_props.discord_sync_settings.jobs_absence_settings.jobs_absence_role_name',
+                                                    'components.settings.job_props.discord_sync_settings.status_log_settings.channel_id',
                                                 )
                                             "
                                             :description="
                                                 $t(
-                                                    'components.settings.job_props.discord_sync_settings.jobs_absence_settings.jobs_absence_role_name_description',
+                                                    'components.settings.job_props.discord_sync_settings.status_log_settings.channel_id_description',
                                                 )
                                             "
                                         >
-                                            <UInput
-                                                v-model="state.discordSyncSettings.jobsAbsenceSettings.absenceRole"
+                                            <SelectMenu
+                                                v-model="state.discordSyncSettings.statusLogSettings!.channelId"
                                                 class="w-full"
-                                                type="text"
-                                                name="discordSyncSettings.jobsAbsenceSettings.absenceRole"
+                                                name="discordSyncSettings.statusLogSettings.channelId"
                                                 :disabled="
-                                                    !state.discordSyncSettings.userInfoSync ||
-                                                    !state.discordSyncSettings.jobsAbsence ||
+                                                    !state.discordGuildId ||
+                                                    !state.discordSyncSettings.statusLog ||
                                                     !canSubmit ||
                                                     !canEdit
                                                 "
+                                                :searchable="
+                                                    async () =>
+                                                        searchChannels().then((channels) =>
+                                                            channels.map((c) => ({
+                                                                id: c.id,
+                                                                type: 'item' as const,
+                                                                label: `${c.name} (${c.id})`,
+                                                                item: c,
+                                                            })),
+                                                        )
+                                                "
+                                                searchable-key="settings-jobprops-discord-channels"
+                                                :filter-fields="['name']"
+                                                :search-input="{ placeholder: $t('common.search_field') }"
+                                                value-key="id"
+                                                nullable
                                                 :placeholder="
                                                     $t(
-                                                        'components.settings.job_props.discord_sync_settings.jobs_absence_settings.jobs_absence_role_name',
+                                                        'components.settings.job_props.discord_sync_settings.status_log_settings.channel_id',
                                                     )
                                                 "
+                                            >
+                                                <template #empty>
+                                                    {{ $t('common.not_found', [$t('common.channel', 1)]) }}
+                                                </template>
+                                            </SelectMenu>
+                                        </UFormField>
+
+                                        <UAlert
+                                            :ui="{
+                                                icon: 'size-6',
+                                            }"
+                                            icon="i-mdi-information-outline"
+                                            :description="
+                                                $t(
+                                                    'components.settings.job_props.discord_sync_settings.discord_sync_command_info.description',
+                                                )
+                                            "
+                                            variant="subtle"
+                                        />
+                                    </UPageCard>
+
+                                    <UPageCard
+                                        :title="$t('components.settings.job_props.discord_sync_features.title')"
+                                        :description="$t('components.settings.job_props.discord_sync_features.subtitle')"
+                                    >
+                                        <UFormField
+                                            class="grid grid-cols-2 items-center gap-2"
+                                            name="discordSyncSettings.userInfoSync"
+                                            :label="$t('components.settings.job_props.discord_sync_settings.user_info_sync')"
+                                            :description="
+                                                $t(
+                                                    'components.settings.job_props.discord_sync_settings.user_info_sync_description',
+                                                )
+                                            "
+                                        >
+                                            <USwitch
+                                                v-model="state.discordSyncSettings.userInfoSync"
+                                                :disabled="!canSubmit || !canEdit"
                                             />
                                         </UFormField>
-                                    </template>
 
-                                    <UFormField
-                                        class="grid grid-cols-2 items-center gap-2"
-                                        name="discordSyncSettings.qualificationsRoleFormat"
-                                        :label="
-                                            $t(
-                                                'components.settings.job_props.discord_sync_settings.qualifications_role_format.title',
-                                            )
-                                        "
-                                        :description="
-                                            $t(
-                                                'components.settings.job_props.discord_sync_settings.qualifications_role_format.description',
-                                            )
-                                        "
-                                    >
-                                        <FormatBuilder
-                                            v-model="state.discordSyncSettings.qualificationsRoleFormat"
-                                            :disabled="!canSubmit || !canEdit"
-                                            :extensions="[
-                                                { label: $t('common.qualification_name'), value: 'name' },
-                                                { label: $t('common.abbreviation'), value: 'abbr' },
-                                            ]"
-                                        />
-                                    </UFormField>
-                                </template>
-                            </UPageCard>
-
-                            <UPageCard v-if="jobProps.discordSyncChanges">
-                                <UAccordion
-                                    :items="[
-                                        { label: $t('common.diff'), slot: 'diff' as const, icon: 'i-mdi-difference-left' },
-                                    ]"
-                                >
-                                    <template #diff>
-                                        <ClientOnly>
-                                            <USelectMenu
-                                                v-model="selectedChange"
-                                                :items="jobProps.discordSyncChanges.changes"
-                                                :search-input="{ placeholder: $t('common.search_field') }"
-                                            >
-                                                <template #default>
-                                                    {{ $d(toDate(selectedChange?.time), 'short') }}
-                                                </template>
-
-                                                <template #item-label="{ item }">
-                                                    {{ $d(toDate(item.time), 'short') }}
-                                                </template>
-                                            </USelectMenu>
-                                        </ClientOnly>
-
-                                        <LazyPartialsCodeDiff
-                                            class="codediff"
-                                            theme="dark"
-                                            :old-string="jobProps.discordSyncChanges.changes[0]?.plan ?? ''"
-                                            :new-string="selectedChange?.plan ?? ''"
-                                            :filename="$d(toDate(jobProps.discordSyncChanges.changes[0]?.time), 'short')"
-                                            :new-filename="$d(toDate(selectedChange?.time), 'short')"
-                                            output-format="side-by-side"
-                                            trim
-                                        >
-                                            <template #stat="{ stat }">
-                                                <span class="diff-stat-added"
-                                                    >+{{ stat.additionsNum }} {{ $t('common.additions') }}</span
-                                                >
-                                                <span class="diff-stat-deleted"
-                                                    >-{{ stat.deletionsNum }} {{ $t('common.deletions') }}</span
-                                                >
-                                            </template>
-                                        </LazyPartialsCodeDiff>
-                                    </template>
-                                </UAccordion>
-                            </UPageCard>
-
-                            <UPageCard
-                                v-if="jobProps.discordSyncSettings?.groupSyncSettings"
-                                :title="$t('components.settings.job_props.discord_sync_settings.group_sync_settings.title')"
-                                :description="
-                                    $t('components.settings.job_props.discord_sync_settings.group_sync_settings.subtitle')
-                                "
-                            >
-                                <UFormField
-                                    class="grid grid-cols-2 items-center gap-2"
-                                    name="groupSyncSettingsIgnoredIds"
-                                    :label="
-                                        $t(
-                                            'components.settings.job_props.discord_sync_settings.group_sync_settings.ignored_role_ids.title',
-                                        )
-                                    "
-                                    :description="
-                                        $t(
-                                            'components.settings.job_props.discord_sync_settings.group_sync_settings.ignored_role_ids.description',
-                                        )
-                                    "
-                                >
-                                    <div class="flex flex-col gap-1">
-                                        <div
-                                            v-for="(_, idx) in state.discordSyncSettings.groupSyncSettings.ignoredRoleIds"
-                                            :key="idx"
-                                            class="flex items-center gap-1"
-                                        >
+                                        <template v-if="jobProps.discordSyncSettings?.userInfoSyncSettings">
                                             <UFormField
-                                                class="flex-1"
-                                                :name="`discordSyncSettings.groupSyncSettings.ignoredRoleIds.${idx}.name`"
+                                                class="grid grid-cols-2 items-center gap-2"
+                                                name="discordSyncSettings.userInfoSyncSettings.gradeRoleFormat"
+                                                :label="
+                                                    $t(
+                                                        'components.settings.job_props.discord_sync_settings.user_info_sync_settings.grade_role_format.title',
+                                                    )
+                                                "
+                                                :description="
+                                                    $t(
+                                                        'components.settings.job_props.discord_sync_settings.user_info_sync_settings.grade_role_format.description',
+                                                    )
+                                                "
+                                            >
+                                                <FormatBuilder
+                                                    v-model="state.discordSyncSettings.userInfoSyncSettings.gradeRoleFormat"
+                                                    :disabled="!canSubmit || !canEdit"
+                                                    :extensions="[
+                                                        {
+                                                            label: $t(
+                                                                'components.settings.job_props.discord_sync_settings.user_info_sync_settings.grade_role_format.grade_single',
+                                                            ),
+                                                            value: 'grade_single',
+                                                        },
+                                                        {
+                                                            label: $t(
+                                                                'components.settings.job_props.discord_sync_settings.user_info_sync_settings.grade_role_format.grade',
+                                                            ),
+                                                            value: 'grade',
+                                                        },
+                                                        {
+                                                            label: $t(
+                                                                'components.settings.job_props.discord_sync_settings.user_info_sync_settings.grade_role_format.grade_label',
+                                                            ),
+                                                            value: 'grade_label',
+                                                        },
+                                                    ]"
+                                                />
+                                            </UFormField>
+
+                                            <UFormField
+                                                class="grid grid-cols-2 items-center gap-2"
+                                                name="discordSyncSettings.userInfoSyncSettings.employeeRoleEnabled"
+                                                :label="
+                                                    $t(
+                                                        'components.settings.job_props.discord_sync_settings.user_info_sync_settings.employee_role_enabled',
+                                                    )
+                                                "
+                                                :description="
+                                                    $t(
+                                                        'components.settings.job_props.discord_sync_settings.user_info_sync_settings.employee_role_enabled_description',
+                                                    )
+                                                "
+                                            >
+                                                <USwitch
+                                                    v-model="state.discordSyncSettings.userInfoSyncSettings.employeeRoleEnabled"
+                                                    :disabled="
+                                                        !state.discordSyncSettings.userInfoSync || !canSubmit || !canEdit
+                                                    "
+                                                />
+                                            </UFormField>
+
+                                            <UFormField
+                                                class="grid grid-cols-2 items-center gap-2"
+                                                name="discordSyncSettings.userInfoSyncSettings.employeeRoleFormat"
+                                                :label="
+                                                    $t(
+                                                        'components.settings.job_props.discord_sync_settings.user_info_sync_settings.employee_role_format',
+                                                    )
+                                                "
+                                                :description="
+                                                    $t(
+                                                        'components.settings.job_props.discord_sync_settings.user_info_sync_settings.employee_role_format_description',
+                                                    )
+                                                "
+                                            >
+                                                <FormatBuilder
+                                                    v-model="state.discordSyncSettings.userInfoSyncSettings!.employeeRoleFormat"
+                                                    :disabled="
+                                                        !state.discordSyncSettings.userInfoSync ||
+                                                        !state.discordSyncSettings.userInfoSyncSettings?.employeeRoleEnabled ||
+                                                        !canSubmit ||
+                                                        !canEdit
+                                                    "
+                                                    :extensions="[{ label: $t('common.job_name'), value: 'job' }]"
+                                                />
+                                            </UFormField>
+
+                                            <UFormField
+                                                class="grid grid-cols-2 items-center gap-2"
+                                                name="discordSyncSettings.userInfoSyncSettings.unemployedEnabled"
+                                                :label="
+                                                    $t(
+                                                        'components.settings.job_props.discord_sync_settings.user_info_sync_settings.unemployed_enabled',
+                                                    )
+                                                "
+                                                :description="
+                                                    $t(
+                                                        'components.settings.job_props.discord_sync_settings.user_info_sync_settings.unemployed_enabled_description',
+                                                    )
+                                                "
+                                            >
+                                                <USwitch
+                                                    v-model="state.discordSyncSettings.userInfoSyncSettings.unemployedEnabled"
+                                                    :disabled="!state.discordSyncSettings.userInfoSync"
+                                                />
+                                            </UFormField>
+
+                                            <UFormField
+                                                class="grid grid-cols-2 items-center gap-2"
+                                                name="discordSyncSettings.userInfoSyncSettings.unemployedMode"
+                                                :label="
+                                                    $t(
+                                                        'components.settings.job_props.discord_sync_settings.user_info_sync_settings.unemployed_mode',
+                                                    )
+                                                "
+                                                :description="
+                                                    $t(
+                                                        'components.settings.job_props.discord_sync_settings.user_info_sync_settings.unemployed_mode_description',
+                                                    )
+                                                "
+                                            >
+                                                <ClientOnly>
+                                                    <USelectMenu
+                                                        v-model="state.discordSyncSettings.userInfoSyncSettings.unemployedMode"
+                                                        class="w-full"
+                                                        :disabled="
+                                                            !state.discordSyncSettings.userInfoSync ||
+                                                            !state.discordSyncSettings.userInfoSyncSettings.unemployedEnabled ||
+                                                            !canSubmit ||
+                                                            !canEdit
+                                                        "
+                                                        value-key="value"
+                                                        :items="[
+                                                            {
+                                                                label: $t(
+                                                                    'enums.settings.UserInfoSyncUnemployedMode.GIVE_ROLE',
+                                                                ),
+                                                                value: UserInfoSyncUnemployedMode.GIVE_ROLE,
+                                                            },
+                                                            {
+                                                                label: $t(
+                                                                    'enums.settings.UserInfoSyncUnemployedMode.GIVE_ROLE',
+                                                                ),
+                                                                value: UserInfoSyncUnemployedMode.KICK,
+                                                            },
+                                                        ]"
+                                                        :search-input="{ placeholder: $t('common.search_field') }"
+                                                    >
+                                                        <template #default>
+                                                            {{
+                                                                $t(
+                                                                    `enums.settings.UserInfoSyncUnemployedMode.${
+                                                                        UserInfoSyncUnemployedMode[
+                                                                            state.discordSyncSettings.userInfoSyncSettings
+                                                                                .unemployedMode ?? 0
+                                                                        ]
+                                                                    }`,
+                                                                )
+                                                            }}
+                                                        </template>
+
+                                                        <template #item-label="{ item }">
+                                                            {{
+                                                                $t(
+                                                                    `enums.settings.UserInfoSyncUnemployedMode.${UserInfoSyncUnemployedMode[item.value]}`,
+                                                                )
+                                                            }}
+                                                        </template>
+                                                    </USelectMenu>
+                                                </ClientOnly>
+                                            </UFormField>
+
+                                            <UFormField
+                                                class="grid grid-cols-2 items-center gap-2"
+                                                name="discordSyncSettings.userInfoSyncSettings.unemployedRoleName"
+                                                :label="
+                                                    $t(
+                                                        'components.settings.job_props.discord_sync_settings.user_info_sync_settings.unemployed_role_name',
+                                                    )
+                                                "
+                                                :description="
+                                                    $t(
+                                                        'components.settings.job_props.discord_sync_settings.user_info_sync_settings.unemployed_role_name_description',
+                                                    )
+                                                "
                                             >
                                                 <UInput
-                                                    v-model="state.discordSyncSettings.groupSyncSettings.ignoredRoleIds[idx]"
+                                                    v-model="state.discordSyncSettings.userInfoSyncSettings.unemployedRoleName"
                                                     class="w-full"
-                                                    :name="`groupSyncSettingsIgnoredIds.${idx}`"
                                                     type="text"
-                                                    :disabled="!canSubmit || !canEdit"
+                                                    name="unemployedRoleName"
+                                                    :disabled="
+                                                        !state.discordSyncSettings.userInfoSync ||
+                                                        !state.discordSyncSettings.userInfoSyncSettings.unemployedEnabled ||
+                                                        !canSubmit ||
+                                                        !canEdit
+                                                    "
                                                     :placeholder="
                                                         $t(
-                                                            'components.settings.job_props.discord_sync_settings.group_sync_settings.ignored_role_ids.field',
+                                                            'components.settings.job_props.discord_sync_settings.user_info_sync_settings.unemployed_role_name',
                                                         )
                                                     "
                                                 />
                                             </UFormField>
 
+                                            <UFormField
+                                                class="grid grid-cols-2 items-center gap-2"
+                                                name="discordSyncSettings.userInfoSyncSettings.syncNicknames"
+                                                :label="
+                                                    $t(
+                                                        'components.settings.job_props.discord_sync_settings.user_info_sync_settings.sync_nicknames',
+                                                    )
+                                                "
+                                                :description="
+                                                    $t(
+                                                        'components.settings.job_props.discord_sync_settings.user_info_sync_settings.sync_nicknames_description',
+                                                    )
+                                                "
+                                            >
+                                                <USwitch
+                                                    v-model="state.discordSyncSettings.userInfoSyncSettings.syncNicknames"
+                                                    :disabled="!canSubmit || !canEdit"
+                                                />
+                                            </UFormField>
+
+                                            <UFormField
+                                                class="grid grid-cols-2 items-center gap-2"
+                                                name="discordSyncSettings.userInfoSyncSettings.groupMapping"
+                                                :label="
+                                                    $t(
+                                                        'components.settings.job_props.discord_sync_settings.user_info_sync_settings.group_mapping.title',
+                                                    )
+                                                "
+                                                :description="
+                                                    $t(
+                                                        'components.settings.job_props.discord_sync_settings.user_info_sync_settings.group_mapping.description',
+                                                    )
+                                                "
+                                            >
+                                                <div class="flex flex-col gap-1">
+                                                    <div
+                                                        v-for="(_, idx) in state.discordSyncSettings.userInfoSyncSettings
+                                                            .groupMapping"
+                                                        :key="idx"
+                                                        class="flex items-center gap-1"
+                                                    >
+                                                        <div class="flex flex-col gap-1">
+                                                            <UFormField
+                                                                class="flex-1"
+                                                                :name="`discordSyncSettings.userInfoSyncSettings.groupMapping.${idx}.name`"
+                                                                :label="
+                                                                    $t(
+                                                                        'components.settings.job_props.discord_sync_settings.user_info_sync_settings.group_mapping.name',
+                                                                    )
+                                                                "
+                                                            >
+                                                                <UInput
+                                                                    v-model="
+                                                                        state.discordSyncSettings.userInfoSyncSettings
+                                                                            .groupMapping[idx]!.name
+                                                                    "
+                                                                    class="w-full"
+                                                                    :name="`userInfoSyncSettings.${idx}.name`"
+                                                                    type="text"
+                                                                    :disabled="
+                                                                        !state.discordSyncSettings.userInfoSync ||
+                                                                        !canSubmit ||
+                                                                        !canEdit
+                                                                    "
+                                                                    :placeholder="
+                                                                        $t(
+                                                                            'components.settings.job_props.discord_sync_settings.user_info_sync_settings.group_mapping.name',
+                                                                        )
+                                                                    "
+                                                                />
+                                                            </UFormField>
+
+                                                            <div class="flex flex-row gap-1">
+                                                                <UFormField
+                                                                    class="flex-1"
+                                                                    :name="`discordSyncSettings.userInfoSyncSettings.groupMapping.${idx}.fromGrade`"
+                                                                    :label="
+                                                                        $t(
+                                                                            'components.settings.job_props.discord_sync_settings.user_info_sync_settings.group_mapping.from_grade',
+                                                                        )
+                                                                    "
+                                                                >
+                                                                    <UInputNumber
+                                                                        v-model="
+                                                                            state.discordSyncSettings.userInfoSyncSettings
+                                                                                .groupMapping[idx]!.fromGrade
+                                                                        "
+                                                                        class="w-full"
+                                                                        :name="`discordSyncSettings.userInfoSyncSettings.${idx}.fromGrade`"
+                                                                        :min="appConfig.game.startJobGrade"
+                                                                        :disabled="
+                                                                            !state.discordSyncSettings.userInfoSync ||
+                                                                            !canSubmit ||
+                                                                            !canEdit
+                                                                        "
+                                                                        :placeholder="
+                                                                            $t(
+                                                                                'components.settings.job_props.discord_sync_settings.user_info_sync_settings.group_mapping.from_grade',
+                                                                            )
+                                                                        "
+                                                                    />
+                                                                </UFormField>
+
+                                                                <UFormField
+                                                                    class="flex-1"
+                                                                    :name="`discordSyncSettings.userInfoSyncSettings.groupMapping.${idx}.toGrade`"
+                                                                    :label="
+                                                                        $t(
+                                                                            'components.settings.job_props.discord_sync_settings.user_info_sync_settings.group_mapping.to_grade',
+                                                                        )
+                                                                    "
+                                                                >
+                                                                    <UInputNumber
+                                                                        v-model="
+                                                                            state.discordSyncSettings.userInfoSyncSettings
+                                                                                .groupMapping[idx]!.toGrade
+                                                                        "
+                                                                        class="w-full"
+                                                                        :name="`userInfoSyncSettings.${idx}.toGrade`"
+                                                                        :min="appConfig.game.startJobGrade"
+                                                                        :disabled="
+                                                                            !state.discordSyncSettings.userInfoSync ||
+                                                                            !canSubmit ||
+                                                                            !canEdit
+                                                                        "
+                                                                        :placeholder="
+                                                                            $t(
+                                                                                'components.settings.job_props.discord_sync_settings.user_info_sync_settings.group_mapping.to_grade',
+                                                                            )
+                                                                        "
+                                                                    />
+                                                                </UFormField>
+                                                            </div>
+                                                        </div>
+
+                                                        <UButton
+                                                            v-if="canEdit"
+                                                            :disabled="!canSubmit"
+                                                            color="error"
+                                                            icon="i-mdi-remove"
+                                                            @click="
+                                                                () =>
+                                                                    state.discordSyncSettings?.userInfoSyncSettings.groupMapping.splice(
+                                                                        idx,
+                                                                        1,
+                                                                    )
+                                                            "
+                                                        />
+                                                    </div>
+                                                </div>
+
+                                                <UButton
+                                                    v-if="canEdit"
+                                                    :class="
+                                                        state.discordSyncSettings?.userInfoSyncSettings.groupMapping.length
+                                                            ? 'mt-2'
+                                                            : ''
+                                                    "
+                                                    :disabled="!canSubmit"
+                                                    icon="i-mdi-plus"
+                                                    @click="
+                                                        () =>
+                                                            state.discordSyncSettings?.userInfoSyncSettings.groupMapping.push({
+                                                                name: '',
+                                                                fromGrade: appConfig.game.startJobGrade,
+                                                                toGrade: appConfig.game.startJobGrade,
+                                                            })
+                                                    "
+                                                />
+                                            </UFormField>
+
+                                            <UFormField
+                                                class="grid grid-cols-2 items-center gap-2"
+                                                name="discordSyncSettings.jobsAbsence"
+                                                :label="
+                                                    $t(
+                                                        'components.settings.job_props.discord_sync_settings.jobs_absence_settings.jobs_absence_role_enabled',
+                                                    )
+                                                "
+                                                :description="
+                                                    $t(
+                                                        'components.settings.job_props.discord_sync_settings.jobs_absence_settings.jobs_absence_role_enabled_description',
+                                                    )
+                                                "
+                                            >
+                                                <USwitch
+                                                    v-model="state.discordSyncSettings.jobsAbsence"
+                                                    :disabled="
+                                                        !state.discordSyncSettings.userInfoSync || !canSubmit || !canEdit
+                                                    "
+                                                />
+                                            </UFormField>
+
+                                            <template v-if="jobProps.discordSyncSettings.jobsAbsenceSettings">
+                                                <UFormField
+                                                    class="grid grid-cols-2 items-center gap-2"
+                                                    name="discordSyncSettings.jobsAbsenceSettings.absenceRole"
+                                                    :label="
+                                                        $t(
+                                                            'components.settings.job_props.discord_sync_settings.jobs_absence_settings.jobs_absence_role_name',
+                                                        )
+                                                    "
+                                                    :description="
+                                                        $t(
+                                                            'components.settings.job_props.discord_sync_settings.jobs_absence_settings.jobs_absence_role_name_description',
+                                                        )
+                                                    "
+                                                >
+                                                    <UInput
+                                                        v-model="state.discordSyncSettings.jobsAbsenceSettings.absenceRole"
+                                                        class="w-full"
+                                                        type="text"
+                                                        name="discordSyncSettings.jobsAbsenceSettings.absenceRole"
+                                                        :disabled="
+                                                            !state.discordSyncSettings.userInfoSync ||
+                                                            !state.discordSyncSettings.jobsAbsence ||
+                                                            !canSubmit ||
+                                                            !canEdit
+                                                        "
+                                                        :placeholder="
+                                                            $t(
+                                                                'components.settings.job_props.discord_sync_settings.jobs_absence_settings.jobs_absence_role_name',
+                                                            )
+                                                        "
+                                                    />
+                                                </UFormField>
+                                            </template>
+
+                                            <UFormField
+                                                class="grid grid-cols-2 items-center gap-2"
+                                                name="discordSyncSettings.qualificationsRoleFormat"
+                                                :label="
+                                                    $t(
+                                                        'components.settings.job_props.discord_sync_settings.qualifications_role_format.title',
+                                                    )
+                                                "
+                                                :description="
+                                                    $t(
+                                                        'components.settings.job_props.discord_sync_settings.qualifications_role_format.description',
+                                                    )
+                                                "
+                                            >
+                                                <FormatBuilder
+                                                    v-model="state.discordSyncSettings.qualificationsRoleFormat"
+                                                    :disabled="!canSubmit || !canEdit"
+                                                    :extensions="[
+                                                        { label: $t('common.qualification_name'), value: 'name' },
+                                                        { label: $t('common.abbreviation'), value: 'abbr' },
+                                                    ]"
+                                                />
+                                            </UFormField>
+                                        </template>
+                                    </UPageCard>
+
+                                    <UPageCard
+                                        v-if="jobProps.discordSyncSettings?.groupSyncSettings"
+                                        :title="
+                                            $t('components.settings.job_props.discord_sync_settings.group_sync_settings.title')
+                                        "
+                                        :description="
+                                            $t(
+                                                'components.settings.job_props.discord_sync_settings.group_sync_settings.subtitle',
+                                            )
+                                        "
+                                    >
+                                        <UFormField
+                                            class="grid grid-cols-2 items-center gap-2"
+                                            name="groupSyncSettingsIgnoredIds"
+                                            :label="
+                                                $t(
+                                                    'components.settings.job_props.discord_sync_settings.group_sync_settings.ignored_role_ids.title',
+                                                )
+                                            "
+                                            :description="
+                                                $t(
+                                                    'components.settings.job_props.discord_sync_settings.group_sync_settings.ignored_role_ids.description',
+                                                )
+                                            "
+                                        >
+                                            <div class="flex flex-col gap-1">
+                                                <div
+                                                    v-for="(_, idx) in state.discordSyncSettings.groupSyncSettings
+                                                        .ignoredRoleIds"
+                                                    :key="idx"
+                                                    class="flex items-center gap-1"
+                                                >
+                                                    <UFormField
+                                                        class="flex-1"
+                                                        :name="`discordSyncSettings.groupSyncSettings.ignoredRoleIds.${idx}.name`"
+                                                    >
+                                                        <UInput
+                                                            v-model="
+                                                                state.discordSyncSettings.groupSyncSettings.ignoredRoleIds[idx]
+                                                            "
+                                                            class="w-full"
+                                                            :name="`groupSyncSettingsIgnoredIds.${idx}`"
+                                                            type="text"
+                                                            :disabled="!canSubmit || !canEdit"
+                                                            :placeholder="
+                                                                $t(
+                                                                    'components.settings.job_props.discord_sync_settings.group_sync_settings.ignored_role_ids.field',
+                                                                )
+                                                            "
+                                                        />
+                                                    </UFormField>
+
+                                                    <UButton
+                                                        v-if="canEdit"
+                                                        :disabled="!canSubmit"
+                                                        icon="i-mdi-remove"
+                                                        color="error"
+                                                        @click="
+                                                            () =>
+                                                                state.discordSyncSettings?.groupSyncSettings.ignoredRoleIds.splice(
+                                                                    idx,
+                                                                    1,
+                                                                )
+                                                        "
+                                                    />
+                                                </div>
+                                            </div>
+
                                             <UButton
                                                 v-if="canEdit"
+                                                :class="
+                                                    state.discordSyncSettings?.groupSyncSettings.ignoredRoleIds.length
+                                                        ? 'mt-2'
+                                                        : ''
+                                                "
                                                 :disabled="!canSubmit"
-                                                icon="i-mdi-remove"
-                                                color="error"
+                                                icon="i-mdi-plus"
                                                 @click="
-                                                    () =>
-                                                        state.discordSyncSettings?.groupSyncSettings.ignoredRoleIds.splice(
-                                                            idx,
-                                                            1,
-                                                        )
+                                                    () => state.discordSyncSettings?.groupSyncSettings.ignoredRoleIds.push('')
                                                 "
                                             />
-                                        </div>
-                                    </div>
-
-                                    <UButton
-                                        v-if="canEdit"
-                                        :class="
-                                            state.discordSyncSettings?.groupSyncSettings.ignoredRoleIds.length ? 'mt-2' : ''
+                                        </UFormField>
+                                    </UPageCard>
+                                </template>
+                                <template #changes>
+                                    <UPageCard
+                                        v-if="jobProps.discordSyncChanges"
+                                        :title="$t('components.settings.job_props.discord_sync_settings.sync_changes')"
+                                        :description="
+                                            $t('components.settings.job_props.discord_sync_settings.sync_changes_description')
                                         "
-                                        :disabled="!canSubmit"
-                                        icon="i-mdi-plus"
-                                        @click="() => state.discordSyncSettings?.groupSyncSettings.ignoredRoleIds.push('')"
-                                    />
-                                </UFormField>
-                            </UPageCard>
+                                    >
+                                        <div>
+                                            <ClientOnly>
+                                                <USelectMenu
+                                                    v-model="selectedChange"
+                                                    class="w-full"
+                                                    :items="jobProps.discordSyncChanges.changes"
+                                                    :search-input="{ placeholder: $t('common.search_field') }"
+                                                >
+                                                    <template #default>
+                                                        {{ $d(toDate(selectedChange?.time), 'short') }}
+                                                    </template>
+
+                                                    <template #item-label="{ item }">
+                                                        {{ $d(toDate(item.time), 'short') }}
+                                                    </template>
+                                                </USelectMenu>
+                                            </ClientOnly>
+
+                                            <LazyPartialsCodeDiff
+                                                class="codediff"
+                                                theme="dark"
+                                                :old-string="jobProps.discordSyncChanges.changes[0]?.plan ?? ''"
+                                                :new-string="selectedChange?.plan ?? ''"
+                                                :filename="$d(toDate(jobProps.discordSyncChanges.changes[0]?.time), 'short')"
+                                                :new-filename="$d(toDate(selectedChange?.time), 'short')"
+                                                output-format="side-by-side"
+                                                trim
+                                            >
+                                                <template #stat="{ stat }">
+                                                    <span class="diff-stat-added"
+                                                        >+{{ stat.additionsNum }} {{ $t('common.additions') }}</span
+                                                    >
+                                                    <span class="diff-stat-deleted"
+                                                        >-{{ stat.deletionsNum }} {{ $t('common.deletions') }}</span
+                                                    >
+                                                </template>
+                                            </LazyPartialsCodeDiff>
+                                        </div>
+                                    </UPageCard>
+                                </template>
+                            </UTabs>
                         </template>
                     </div>
                 </template>

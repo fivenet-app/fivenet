@@ -3068,6 +3068,8 @@
                     "discord_guild_id": "Discord Guild/Server ID",
                     "discord_guild_id_description": "Discord-Server, auf dem die Rollen und Statusmeldungen dieses Jobs synchronisiert werden.",
                     "invite_bot": "Bot einladen",
+                    "sync_changes": "Synchronisierungsänderungen",
+                    "sync_changes_description": "Vergleiche einen ausgewählten Discord-Synchronisierungsplan mit dem ersten aufgezeichneten Plan, um die Änderungen zu sehen.",
                     "last_sync": "Letzte Synchronisation",
                     "user_info_sync": "Mitarbeiter Sync (Namen und Ränge-Rollen)",
                     "user_info_sync_description": "Mitarbeiternamen und Rangrollen mit Discord synchronisieren.",
