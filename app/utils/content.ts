@@ -23,12 +23,33 @@ export function contentToEditorValue(content?: Content | null): JSONContent | st
 
 export function jsonNodeToTocLinks(n: Content): TocLink[] {
     if (n.content) {
-        return richTextHTMLNodeToTocLinks(n.content);
+        return nestTocLinks(richTextHTMLNodeToTocLinks(n.content));
     }
 
     if (!n.tiptapJson) return [];
 
-    return tiptapJSONNodeToTocLinks(Struct.toJson(n.tiptapJson) as JSONContent);
+    return nestTocLinks(tiptapJSONNodeToTocLinks(Struct.toJson(n.tiptapJson) as JSONContent));
+}
+
+function nestTocLinks(links: TocLink[]): TocLink[] {
+    const roots: TocLink[] = [];
+    const ancestors: TocLink[] = [];
+
+    for (const link of links) {
+        while (ancestors.length > 0 && ancestors[ancestors.length - 1]!.depth >= link.depth) {
+            ancestors.pop();
+        }
+
+        const parent = ancestors[ancestors.length - 1];
+        if (parent) {
+            (parent.children ??= []).push(link);
+        } else {
+            roots.push(link);
+        }
+        ancestors.push(link);
+    }
+
+    return roots;
 }
 
 function richTextHTMLNodeToTocLinks(n: RichTextHtmlNode): TocLink[] {

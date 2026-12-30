@@ -80,12 +80,27 @@ describe('jsonNodeToTocLinks', () => {
                 id: 'intro',
                 depth: 2,
                 text: 'Introduction',
+                children: [{ id: 'h3', depth: 3, text: 'Nested Heading' }],
             },
-            {
-                id: 'h3',
-                depth: 3,
-                text: 'Nested Heading',
-            },
+        ]);
+    });
+
+    it('nests headings under the nearest preceding lower-level heading', () => {
+        const levels = [3, 5, 4, 4, 2, 4, 1, 2];
+        const content = tiptapContent({
+            type: 'doc',
+            content: levels.map((level, index) => ({
+                type: 'heading',
+                attrs: { id: `heading-${index}`, level },
+                content: [{ type: 'text', text: `Heading ${index}` }],
+            })),
+        });
+        const link = (index: number) => ({ id: `heading-${index}`, depth: levels[index], text: `Heading ${index}` });
+
+        expect(jsonNodeToTocLinks(content)).toEqual([
+            { ...link(0), children: [link(1), link(2), link(3)] },
+            { ...link(4), children: [link(5)] },
+            { ...link(6), children: [link(7)] },
         ]);
     });
 
@@ -144,11 +159,7 @@ describe('jsonNodeToTocLinks', () => {
                 id: 'setup',
                 depth: 2,
                 text: 'Project Setup',
-            },
-            {
-                id: 'h3-api-reference',
-                depth: 3,
-                text: 'API Reference',
+                children: [{ id: 'h3-api-reference', depth: 3, text: 'API Reference' }],
             },
         ]);
     });
