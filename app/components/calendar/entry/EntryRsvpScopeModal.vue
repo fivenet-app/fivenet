@@ -16,8 +16,6 @@ const emit = defineEmits<{
     (e: 'confirm', scope: RsvpScope): void;
 }>();
 
-const { t } = useI18n();
-
 const scope = ref<RsvpScope>('occurrence');
 
 const isOpen = computed({

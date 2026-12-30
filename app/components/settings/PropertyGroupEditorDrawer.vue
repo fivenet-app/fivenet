@@ -11,7 +11,6 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{ (e: 'close', value: boolean): void }>();
-const { t } = useI18n();
 const isEditing = computed(() => props.group !== undefined);
 
 const schema = z.object({
