@@ -62,7 +62,7 @@ async function close(): Promise<void> {
         <template #header>
             <div class="flex w-full items-center justify-between gap-1.5">
                 <h3 class="font-semibold text-highlighted">
-                    {{ t('components.settings.property_definitions.group_editor_title') }}
+                    {{ $t('components.settings.property_definitions.group_editor_title') }}
                 </h3>
                 <UButton
                     color="neutral"

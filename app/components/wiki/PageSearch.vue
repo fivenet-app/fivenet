@@ -117,7 +117,7 @@ const groups = computed<CommandPaletteGroup[]>(() => [
                                     variant="subtle"
                                     @click="scope = 'all'"
                                 >
-                                    {{ t('components.wiki.PageSearch.all_wikis') }}
+                                    {{ $t('components.wiki.PageSearch.all_wikis') }}
                                 </UButton>
                                 <UButton
                                     v-if="canScopeToPage"
@@ -126,7 +126,7 @@ const groups = computed<CommandPaletteGroup[]>(() => [
                                     variant="subtle"
                                     @click="scope = 'wiki'"
                                 >
-                                    {{ t('components.wiki.PageSearch.this_wiki') }}
+                                    {{ $t('components.wiki.PageSearch.this_wiki') }}
                                 </UButton>
                                 <template v-if="canScopeToPage && scope !== 'all'">
                                     <UButton
@@ -135,7 +135,7 @@ const groups = computed<CommandPaletteGroup[]>(() => [
                                         variant="subtle"
                                         @click="scope = 'wiki'"
                                     >
-                                        {{ t('components.wiki.PageSearch.whole_wiki') }}
+                                        {{ $t('components.wiki.PageSearch.whole_wiki') }}
                                     </UButton>
                                     <UButton
                                         size="xs"
@@ -143,7 +143,7 @@ const groups = computed<CommandPaletteGroup[]>(() => [
                                         variant="subtle"
                                         @click="scope = 'page'"
                                     >
-                                        {{ t('components.wiki.PageSearch.current_page') }}
+                                        {{ $t('components.wiki.PageSearch.current_page') }}
                                     </UButton>
                                     <UButton
                                         size="xs"
@@ -151,13 +151,13 @@ const groups = computed<CommandPaletteGroup[]>(() => [
                                         variant="subtle"
                                         @click="scope = 'subpages'"
                                     >
-                                        {{ t('components.wiki.PageSearch.current_page_subpages') }}
+                                        {{ $t('components.wiki.PageSearch.current_page_subpages') }}
                                     </UButton>
                                 </template>
                             </div>
 
                             <div class="ms-auto px-2">
-                                <UCheckbox v-model="wholeWordsOnly" :label="t('components.wiki.PageSearch.whole_words')" />
+                                <UCheckbox v-model="wholeWordsOnly" :label="$t('components.wiki.PageSearch.whole_words')" />
                             </div>
                         </div>
                     </template>

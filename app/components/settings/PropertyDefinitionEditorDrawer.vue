@@ -527,8 +527,8 @@ const { submit: restoreDefaultPlacement, isSubmitting: isRestoringDefaultPlaceme
                 <h3 class="font-semibold text-highlighted">
                     {{
                         placementOnly
-                            ? t('components.settings.property_definitions.move_to_group')
-                            : t('components.settings.property_definitions.editor_title')
+                            ? $t('components.settings.property_definitions.move_to_group')
+                            : $t('components.settings.property_definitions.editor_title')
                     }}
                 </h3>
                 <UButton
@@ -554,7 +554,7 @@ const { submit: restoreDefaultPlacement, isSubmitting: isRestoringDefaultPlaceme
                     <USeparator :label="$t('components.settings.property_definitions.section_identity')" />
                     <div class="rounded-md bg-elevated px-3 py-2">
                         <div class="font-semibold text-highlighted">
-                            {{ definition?.displayKey ? t(definition.displayKey) : definition?.label || definition?.key }}
+                            {{ definition?.displayKey ? $t(definition.displayKey) : definition?.label || definition?.key }}
                         </div>
                         <div class="font-mono text-sm text-muted">{{ definition?.key }}</div>
                     </div>

@@ -666,14 +666,14 @@ async function restoreCustomDefinition(definition: PropertyDefinition): Promise<
                                             />
                                             <div class="font-semibold text-highlighted">
                                                 {{
-                                                    definition.label || (definition.displayKey ? t(definition.displayKey) : '')
+                                                    definition.label || (definition.displayKey ? $t(definition.displayKey) : '')
                                                 }}
                                             </div>
                                         </div>
                                         <div class="text-sm text-muted">
                                             <span class="font-mono">{{ definition.key }}</span> ·
                                             {{
-                                                t(
+                                                $t(
                                                     `enums.properties.PropertyValueType.${PropertyValueType[definition.valueType]}`,
                                                 )
                                             }}

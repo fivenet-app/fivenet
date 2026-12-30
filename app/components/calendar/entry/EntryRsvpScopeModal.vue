@@ -61,11 +61,11 @@ function confirm(): void {
                     :items="[
                         {
                             value: 'occurrence',
-                            label: t('components.calendar.rsvp_scope.occurrence_only'),
+                            label: $t('components.calendar.rsvp_scope.occurrence_only'),
                         },
                         {
                             value: 'series',
-                            label: t('components.calendar.rsvp_scope.series'),
+                            label: $t('components.calendar.rsvp_scope.series'),
                         },
                     ]"
                     value-key="value"
