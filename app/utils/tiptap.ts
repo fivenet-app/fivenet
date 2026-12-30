@@ -120,6 +120,9 @@ function domSpecToVNode(spec: DOMOutputSpec, children: VNodeChild | VNodeChild[]
         maybeAttrs && typeof maybeAttrs === 'object' && !Array.isArray(maybeAttrs) && !(maybeAttrs as any).nodeType;
 
     const attrs = (hasAttrs ? maybeAttrs : null) as Record<string, any> | null;
+    if (typeof tag === 'string' && /^h[1-6]$/.test(tag) && attrs?.['data-id']) {
+        attrs.id = attrs['data-id'];
+    }
     const content = (hasAttrs ? rest : [maybeAttrs, ...rest]) as any[];
 
     const renderedChildren: VNodeChild[] = [];

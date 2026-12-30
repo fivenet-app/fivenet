@@ -126,7 +126,16 @@ async function deletePage(id: number): Promise<void> {
 
 const wikiService = await useWikiWiki();
 
-const tocLinks = computedAsync(async () => props.page?.content && jsonNodeToTocLinks(props.page?.content));
+const tocLinks = computed(() => props.page?.content && jsonNodeToTocLinks(props.page.content));
+
+// UContentToc discovers headings on this Nuxt hook, including after async page data changes.
+const nuxtApp = useNuxtApp();
+async function refreshTocHeadings() {
+    await nextTick();
+    await nuxtApp.callHook('page:loading:end');
+}
+onMounted(refreshTocHeadings);
+watch(tocLinks, refreshTocHeadings, { flush: 'post' });
 
 const canDo = computed(() => ({
     activity:
@@ -524,6 +533,7 @@ const scrollRef = useTemplateRef('scrollRef');
                     >
                         <UContentToc
                             class="lg:col-span-2 print:hidden"
+                            highlight
                             :title="$t('common.toc')"
                             :links="tocLinks"
                             :ui="{ root: 'top-0 lg:px-0 lg:pe-4', container: 'lg:py-4' }"
