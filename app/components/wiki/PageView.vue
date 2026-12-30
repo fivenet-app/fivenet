@@ -534,9 +534,10 @@ const scrollRef = useTemplateRef('scrollRef');
                         <UContentToc
                             class="lg:col-span-2 print:hidden"
                             highlight
+                            highlight-variant="circuit"
                             :title="$t('common.toc')"
                             :links="tocLinks"
-                            :ui="{ root: 'top-0 lg:px-0 lg:pe-4', container: 'lg:py-4' }"
+                            :ui="{ root: 'top-0 lg:px-0 lg:pe-4', container: 'lg:py-4', title: 'font-bold' }"
                         />
                     </template>
                 </UPage>
