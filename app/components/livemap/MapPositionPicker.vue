@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { HTMLAttributes } from 'vue';
 import type { PointExpression } from 'leaflet';
 import { MapMarkerDownIcon } from 'mdi-vue3';
 import { mapTileLayers } from '~/composables/livemap/useMapProjection';
@@ -15,7 +16,7 @@ const props = withDefaults(
         layer?: TileLayerKeys;
         disabled?: boolean;
         showControls?: boolean;
-        containerClass?: string;
+        containerClass?: HTMLAttributes['class'];
     }>(),
     {
         layer: 'satellite',
@@ -82,7 +83,6 @@ watch(currentZoom, (value) => {
             v-model:center="center"
             v-model:zoom="currentZoom"
             :container-class="containerClass"
-            map-class="absolute inset-0 block h-full w-full"
             :background-layer="activeLayer.key"
             :show-cayo-perico="game.livemap?.enableCayoPerico"
             :cayo-tile-layer="livemapTileLayer"

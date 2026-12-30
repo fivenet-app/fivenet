@@ -130,7 +130,7 @@ const dispatchStatusUpdateModal = overlay.create(DispatchStatusUpdateModal);
                         <div class="space-y-1 sm:col-span-2">
                             <p class="text-xs font-medium tracking-wide text-muted uppercase">{{ $t('common.reason') }}</p>
                             <p class="text-sm break-words text-highlighted">
-                                {{ dispatch?.status?.reason ?? $t('common.na') }}
+                                {{ dispatch?.status?.reason || $t('common.na') }}
                             </p>
                         </div>
 
@@ -139,7 +139,7 @@ const dispatchStatusUpdateModal = overlay.create(DispatchStatusUpdateModal);
                             <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
                                 <span>
                                     {{ $t('common.postal') }}:
-                                    {{ dispatch?.status?.postal ?? $t('common.na') }}
+                                    {{ dispatch?.status?.postal || $t('common.na') }}
                                 </span>
 
                                 <UButton
@@ -194,7 +194,7 @@ const dispatchStatusUpdateModal = overlay.create(DispatchStatusUpdateModal);
                             <dd class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-highlighted">
                                 <span>
                                     {{ $t('common.postal') }}:
-                                    {{ dispatch?.postal ?? $t('common.na') }}
+                                    {{ dispatch?.postal || $t('common.na') }}
                                 </span>
                                 <UButton
                                     v-if="dispatch"
@@ -212,7 +212,7 @@ const dispatchStatusUpdateModal = overlay.create(DispatchStatusUpdateModal);
                                 {{ $t('common.description') }}
                             </dt>
                             <dd class="text-sm break-words whitespace-pre-wrap text-highlighted">
-                                {{ dispatch?.description ?? $t('common.na') }}
+                                {{ dispatch?.description || $t('common.na') }}
                             </dd>
                         </div>
 

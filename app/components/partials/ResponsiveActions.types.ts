@@ -1,4 +1,5 @@
 import type { ButtonProps } from '@nuxt/ui';
+import type { HTMLAttributes } from 'vue';
 import type { RouteLocationRaw } from 'vue-router';
 
 export type ResponsiveActionItem = {
@@ -7,7 +8,7 @@ export type ResponsiveActionItem = {
     tooltip?: string;
     kbds?: string[];
     icon?: string;
-    class?: string;
+    class?: HTMLAttributes['class'];
     color?: ButtonProps['color'];
     variant?: ButtonProps['variant'];
     disabled?: boolean;

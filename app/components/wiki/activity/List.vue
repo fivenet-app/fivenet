@@ -57,7 +57,7 @@ async function listPageActivity(signal: AbortSignal): Promise<ListPageActivityRe
             :message="$t('common.not_found', [$t('common.activity')])"
         />
 
-        <UTimeline v-else class="mb-1" :items="timelineItems" size="md" :ui="{ wrapper: '!mt-0 !pb-2' }">
+        <UTimeline v-else class="mb-1" :items="timelineItems" size="md" :ui="{ wrapper: 'mt-0! pb-2!' }">
             <template #indicator="{ item }">
                 <UIcon :name="item.icon" class="size-6" />
             </template>

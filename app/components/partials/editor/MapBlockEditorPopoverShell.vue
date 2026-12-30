@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { HTMLAttributes } from 'vue';
 const open = defineModel<boolean>('open', {
     required: true,
 });
@@ -6,7 +7,7 @@ const open = defineModel<boolean>('open', {
 const props = withDefaults(
     defineProps<{
         title: string;
-        contentWidthClass?: string;
+        contentWidthClass?: HTMLAttributes['class'];
     }>(),
     {
         contentWidthClass: 'w-[28rem]',

@@ -226,8 +226,8 @@ function getShapeDragPoints(marker: MarkerMarker, kind: PointShapeKind): { x: nu
             :name="marker.name"
             :lat-lng="[marker.y, marker.x]"
             :radius="marker.data?.data.circle.radius"
-            :color="marker.color ?? livemap.markerMarkers.fallbackColor"
-            :fill-color="marker.color ?? livemap.markerMarkers.fallbackColor"
+            :color="marker.color || livemap.markerMarkers.fallbackColor"
+            :fill-color="marker.color || livemap.markerMarkers.fallbackColor"
             :fill-opacity="(marker.data.data.circle.opacity ?? 15) / 100"
             :stroke="marker.data.data.circle.stroke === undefined ? true : marker.data.data.circle.stroke"
             :weight="marker.data.data.circle.strokeWidth ?? 3"
@@ -240,7 +240,7 @@ function getShapeDragPoints(marker: MarkerMarker, kind: PointShapeKind): { x: nu
             v-if="marker.data.data.circle.blink"
             :key="`${marker.id}-circle-blink`"
             :lat-lng="[marker.y, marker.x]"
-            :color="marker.color ?? livemap.markerMarkers.fallbackColor"
+            :color="marker.color || livemap.markerMarkers.fallbackColor"
             :zoom="zoom"
         />
     </template>
@@ -263,8 +263,8 @@ function getShapeDragPoints(marker: MarkerMarker, kind: PointShapeKind): { x: nu
             [marker.y, marker.x],
             [marker.data.data.rectangle.endY, marker.data.data.rectangle.endX],
         ]"
-        :color="marker.color ?? livemap.markerMarkers.fallbackColor"
-        :fill-color="marker.color ?? livemap.markerMarkers.fallbackColor"
+        :color="marker.color || livemap.markerMarkers.fallbackColor"
+        :fill-color="marker.color || livemap.markerMarkers.fallbackColor"
         :fill-opacity="(marker.data.data.rectangle.opacity ?? 15) / 100"
         :options="{ bubblingMouseEvents: true, markerMarker: marker }"
     >
@@ -300,8 +300,8 @@ function getShapeDragPoints(marker: MarkerMarker, kind: PointShapeKind): { x: nu
             [marker.y, marker.x],
             ...marker.data.data.polygon.points.map((point) => [point.y, point.x] satisfies LatLngTuple),
         ]"
-        :color="marker.color ?? livemap.markerMarkers.fallbackColor"
-        :fill-color="marker.color ?? livemap.markerMarkers.fallbackColor"
+        :color="marker.color || livemap.markerMarkers.fallbackColor"
+        :fill-color="marker.color || livemap.markerMarkers.fallbackColor"
         :fill-opacity="(marker.data.data.polygon.opacity ?? 15) / 100"
         :options="{ bubblingMouseEvents: true, markerMarker: marker }"
     >
@@ -327,7 +327,7 @@ function getShapeDragPoints(marker: MarkerMarker, kind: PointShapeKind): { x: nu
             [marker.y, marker.x],
             ...marker.data.data.polyline.points.map((point) => [point.y, point.x] satisfies LatLngTuple),
         ]"
-        :color="marker.color ?? livemap.markerMarkers.fallbackColor"
+        :color="marker.color || livemap.markerMarkers.fallbackColor"
         :options="{ bubblingMouseEvents: true, markerMarker: marker }"
     >
         <MarkerMarkerPopup :marker="marker" />
@@ -361,7 +361,7 @@ function getShapeDragPoints(marker: MarkerMarker, kind: PointShapeKind): { x: nu
                 :name="convertComponentIconNameToDynamic(marker.data?.data.icon.icon)"
                 mode="svg"
                 :size="size"
-                :style="{ color: marker.color ?? 'currentColor' }"
+                :style="{ color: marker.color || 'currentColor' }"
             />
         </LIcon>
 
@@ -391,7 +391,7 @@ function getShapeDragPoints(marker: MarkerMarker, kind: PointShapeKind): { x: nu
                 :name="convertComponentIconNameToDynamic(fallbackIconName)"
                 mode="svg"
                 :size="size"
-                :style="{ color: marker.color ?? 'currentColor' }"
+                :style="{ color: marker.color || 'currentColor' }"
             />
         </LIcon>
 

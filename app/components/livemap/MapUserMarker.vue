@@ -49,12 +49,12 @@ const { units } = storeToRefs(centrumStore);
 const markerColor = computed(() =>
     activeChar.value !== null && props.marker.userId === activeChar.value?.userId
         ? livemap.userMarkers.activeCharColor
-        : (props.marker.color ?? livemap.userMarkers.fallbackColor),
+        : props.marker.color || livemap.userMarkers.fallbackColor,
 );
 
 const unit = computed(() => (props.marker.unitId !== undefined ? units.value.get(props.marker.unitId) : undefined));
 const hasUnit = computed(() => props.showUnitNames && props.marker.unitId !== undefined);
-const unitInverseColor = computed(() => hexToRgb(unit.value?.color ?? livemap.userMarkers.fallbackColor, rgbBlack)!);
+const unitInverseColor = computed(() => hexToRgb(unit.value?.color || livemap.userMarkers.fallbackColor, rgbBlack)!);
 
 const iconAnchor = computed<PointExpression | undefined>(() => [props.size / 2, props.size * (hasUnit.value ? 1.8 : 0.95)]);
 const popupAnchor = computed<PointExpression>(() => (hasUnit.value ? [0, -(props.size * 1.7)] : [0, -(props.size * 0.8)]));
@@ -90,7 +90,7 @@ const unitDetailsSlideover = overlay.create(UnitDetailsSlideover);
                     v-if="showUnitNames && unit"
                     class="inset-0 rounded-md border border-black/20 bg-clip-padding whitespace-nowrap"
                     :class="isColorBright(unitInverseColor) ? 'text-black' : 'text-white'"
-                    :style="{ backgroundColor: unit?.color ?? livemap.userMarkers.fallbackColor }"
+                    :style="{ backgroundColor: unit?.color || livemap.userMarkers.fallbackColor }"
                 >
                     {{ unit?.initials }}
                 </span>
@@ -122,7 +122,7 @@ const unitDetailsSlideover = overlay.create(UnitDetailsSlideover);
                     :ui="{ header: 'p-1 sm:px-2', body: 'p-1 sm:p-2 xl:mx-auto', footer: 'p-1 sm:px-2' }"
                 >
                     <template #header>
-                        <div class="grid grid-cols-1 gap-2 !text-primary md:grid-cols-2 xl:grid-cols-3">
+                        <div class="grid grid-cols-1 gap-2 text-primary! md:grid-cols-2 xl:grid-cols-3">
                             <UButton
                                 v-if="marker.x !== undefined && marker.y !== undefined"
                                 variant="link"

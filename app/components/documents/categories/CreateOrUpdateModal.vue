@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 import type { FormSubmitEvent } from '@nuxt/ui';
-import { ShapeIcon } from 'mdi-vue3';
 import { z } from 'zod';
 import ColorPickerTW from '~/components/partials/ColorPickerTW.vue';
 import IconSelectMenu from '~/components/partials/IconSelectMenu.vue';
@@ -216,7 +215,7 @@ async function closeModal(): Promise<void> {
                             class="flex-1"
                             :color="state.color"
                             :disabled="!canEdit"
-                            :fallback-icon="ShapeIcon"
+                            fallback-icon-name="ShapeIcon"
                         />
 
                         <UButton v-if="canEdit" color="error" icon="i-mdi-backspace" @click="state.icon = undefined" />

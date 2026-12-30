@@ -55,7 +55,7 @@ const { propertyLabel } = usePropertyRenderer();
                         <WantedBadge :wanted="true" variant="short" />
 
                         <span class="line-clamp-3 font-semibold">{{ $t('common.reason') }}:</span>
-                        {{ vehicle.props?.wantedReason ?? $t('common.na') }}
+                        {{ vehicle.props?.wantedReason || $t('common.na') }}
                     </li>
                 </ul>
             </div>

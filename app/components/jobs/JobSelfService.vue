@@ -5,10 +5,6 @@ import SelfServiceAbsenceDateModal from '~/components/jobs/colleagues/SelfServic
 import SelfServiceAvatarModal from '~/components/jobs/colleagues/SelfServiceAvatarModal.vue';
 import { getJobsColleaguesClient } from '~~/gen/ts/clients';
 
-defineProps<{
-    userId: number;
-}>();
-
 const overlay = useOverlay();
 
 const { can, activeChar } = useAuth();

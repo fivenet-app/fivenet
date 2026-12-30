@@ -159,9 +159,11 @@ function openRenameJob(): void {
                         </div>
                     </template>
                 </UTable>
-
-                <Pagination :status="status" :refresh="refresh" hide-buttons hide-text />
             </template>
+        </template>
+
+        <template #footer>
+            <Pagination :disabled="streamerMode" :status="status" :refresh="refresh" hide-buttons hide-text />
         </template>
     </UDashboardPanel>
 </template>

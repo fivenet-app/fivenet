@@ -568,7 +568,6 @@ const isLinkOpen = ref<boolean>(false);
         <ImageSelectPopover
             v-if="!disableImages || (enableImagesJobAssets && canListJobAssets)"
             :editor="editor"
-            :files="files"
             :file-limit="fileLimit"
             :disable-images="disableImages"
             :enable-images-job-assets="enableImagesJobAssets"

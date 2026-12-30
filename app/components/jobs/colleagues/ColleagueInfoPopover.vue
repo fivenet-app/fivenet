@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { HTMLAttributes } from 'vue';
 import { isFuture } from 'date-fns';
 import EmailBlock from '~/components/partials/citizens/EmailBlock.vue';
 import PhoneNumberBlock from '~/components/partials/citizens/PhoneNumberBlock.vue';
@@ -13,9 +14,7 @@ const props = withDefaults(
     defineProps<{
         userId?: number;
         user?: Colleague;
-        // Class attribute is "untyped" so use any here
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        textClass?: any;
+        textClass?: HTMLAttributes['class'];
         hideAvatar?: boolean;
         trailing?: boolean;
     }>(),

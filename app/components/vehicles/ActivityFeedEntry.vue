@@ -12,10 +12,10 @@ const { t } = useI18n();
 
 const reasonHtml = computed(() => {
     if (props.activity.data?.data.oneofKind !== 'wantedChange') {
-        return props.activity.reason ?? t('common.na');
+        return props.activity.reason || t('common.na');
     }
 
-    return props.activity.reason ?? props.activity.data.data.wantedChange.wantedReason ?? t('common.na');
+    return props.activity.reason || props.activity.data.data.wantedChange.wantedReason || t('common.na');
 });
 </script>
 

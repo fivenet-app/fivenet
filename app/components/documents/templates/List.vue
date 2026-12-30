@@ -95,8 +95,8 @@ const items = computed<CardElement[]>(() =>
     visibleTemplates.value.map((v) => ({
         label: v.title,
         description: v.description,
-        icon: v.icon ?? 'i-mdi-file-outline',
-        color: v.color ?? 'primary',
+        icon: v.icon || 'i-mdi-file-outline',
+        color: v.color || 'primary',
         to: props.link ? `/documents/templates/${v.id}` : undefined,
         deletedAt: v.deletedAt,
     })),
@@ -290,7 +290,7 @@ watch(movingTemplateId, (movingId) => {
                     <UIcon
                         v-if="template.icon"
                         class="h-10 w-10 shrink-0"
-                        :class="`text-${template.color ?? 'primary'}`"
+                        :class="`text-${template.color || 'primary'}`"
                         :name="convertComponentIconNameToDynamic(template.icon)"
                     />
                 </template>

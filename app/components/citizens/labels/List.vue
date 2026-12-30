@@ -214,7 +214,7 @@ const columns = computed(
                               class: 'size-5',
                               name: convertComponentIconNameToDynamic(row.original.icon),
                               style: {
-                                  color: row.original.color ?? 'currentColor',
+                                  color: row.original.color || 'currentColor',
                               },
                           })
                         : undefined,

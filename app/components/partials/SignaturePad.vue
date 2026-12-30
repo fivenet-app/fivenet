@@ -67,7 +67,7 @@ defineExpose({
             />
 
             <UFieldGroup v-if="!disabled" class="absolute bottom-0 left-0 flex flex-row">
-                <UBadge class="!cursor-default rounded-l-none" icon="i-mdi-color" size="lg" />
+                <UBadge class="cursor-default! rounded-l-none" icon="i-mdi-color" size="lg" />
 
                 <UButton
                     v-for="(color, idx) in signatureColors"

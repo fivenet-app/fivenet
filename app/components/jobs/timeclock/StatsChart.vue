@@ -56,7 +56,7 @@ ${t('components.jobs.timeclock.Stats.max')}: ${n(dr.max, 'decimal')} h`;
 </script>
 
 <template>
-    <UCard ref="cardRef" :ui="{ root: 'overflow-visible', body: '!px-0 !pt-0 !pb-3' }">
+    <UCard ref="cardRef" :ui="{ root: 'overflow-visible', body: 'px-0! pt-0! pb-3!' }">
         <template #header>
             <div>
                 <p class="mb-1.5 text-xs text-muted uppercase">

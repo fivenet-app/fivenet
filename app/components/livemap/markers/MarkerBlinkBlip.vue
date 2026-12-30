@@ -5,11 +5,7 @@ import { computed } from 'vue';
 const props = withDefaults(
     defineProps<{
         latLng: [number, number];
-        radius?: number;
         zoom?: number;
-
-        fillOpacity?: number;
-        zIndexOffset?: number;
 
         baseZoom?: number;
         minMarkerScale?: number;
@@ -24,11 +20,7 @@ const props = withDefaults(
         ringWidth?: number;
     }>(),
     {
-        radius: 100,
         zoom: 4,
-
-        fillOpacity: 0.38,
-        zIndexOffset: 1000,
 
         baseZoom: 5,
         minMarkerScale: 0.01,

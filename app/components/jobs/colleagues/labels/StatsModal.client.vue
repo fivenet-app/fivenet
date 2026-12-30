@@ -74,7 +74,7 @@ const tileSort = (a: HierarchyNode<LabelCount>, b: HierarchyNode<LabelCount>) =>
     <UModal :title="`${$t('common.label', 2)} - ${$t('common.total_count')}`" fullscreen :ui="{ body: 'flex flex-col' }">
         <template #body>
             <div ref="bodyRef" class="flex-1 overflow-hidden">
-                <UCard ref="cardRef" :ui="{ root: 'overflow-visible mx-2 my-0.5', body: '!px-0 !pt-0 !pb-3' }">
+                <UCard ref="cardRef" :ui="{ root: 'overflow-visible mx-2 my-0.5', body: 'px-0! pt-0! pb-3!' }">
                     <template #header>
                         <div>
                             <p class="mb-1.5 text-xs text-muted uppercase">

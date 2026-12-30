@@ -104,7 +104,7 @@ onBeforeMount(() => {
                     <div class="sm:inline-flex sm:flex-row sm:gap-2">
                         <span>
                             <span class="font-medium">{{ $t('common.postal') }}:</span>
-                            {{ dispatch.postal ?? $t('common.na') }}
+                            {{ dispatch.postal || $t('common.na') }}
                         </span>
                         <UButton
                             size="xs"

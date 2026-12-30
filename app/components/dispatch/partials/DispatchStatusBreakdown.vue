@@ -1,10 +1,11 @@
 <script lang="ts" setup>
+import type { HTMLAttributes } from 'vue';
 import { dispatchStatusToBadgeColor } from '~/components/dispatch/helpers';
 import { useCentrumStore } from '~/stores/centrum';
 import { StatusDispatch } from '~~/gen/ts/resources/centrum/dispatches/dispatches';
 
 defineProps<{
-    popoverClass?: string;
+    popoverClass?: HTMLAttributes['class'];
 }>();
 
 const centrumStore = useCentrumStore();

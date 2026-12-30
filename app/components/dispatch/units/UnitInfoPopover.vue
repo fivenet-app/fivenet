@@ -94,9 +94,9 @@ const unitTriggerStyle = computed(() =>
                 <p class="text-base leading-none font-semibold">
                     <UIcon
                         v-if="showIcon && unit.icon && unit.icon !== defaultUnitIcon"
-                        class="!size-4"
+                        class="size-4!"
                         :name="convertComponentIconNameToDynamic(unit.icon)"
-                        :style="{ color: unit.color ?? 'currentColor' }"
+                        :style="{ color: unit.color || 'currentColor' }"
                     />
 
                     {{ unit.name }} ({{ unit.initials }})

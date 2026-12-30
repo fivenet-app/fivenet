@@ -4,13 +4,10 @@ import type { TableColumn } from '@nuxt/ui';
 import { getGroupedRowModel } from '@tanstack/vue-table';
 import CategoryBadge from '~/components/partials/documents/CategoryBadge.vue';
 import TableSortButton from '~/components/partials/TableSortButton.vue';
-import { type CategoryValue, StatsCategory, type StatsPeriod } from '~~/gen/ts/resources/stats/stats';
+import { type CategoryValue, StatsCategory } from '~~/gen/ts/resources/stats/stats';
 import type { GetStatsResponse } from '~~/gen/ts/services/documents/stats';
-import type { Range } from './helpers';
 
 const props = defineProps<{
-    range: Range;
-    period: StatsPeriod;
     category: StatsCategory;
     stats?: GetStatsResponse;
 }>();
@@ -139,7 +136,7 @@ const sorting = ref([
 </script>
 
 <template>
-    <UCard :ui="{ root: 'overflow-visible', body: '!px-0 !pt-0 !pb-0' }">
+    <UCard :ui="{ root: 'overflow-visible', body: 'px-0! pt-0! pb-0!' }">
         <UTable
             v-if="props.category === StatsCategory.DOCUMENTS_BY_CATEGORY"
             v-model:sorting="sorting"

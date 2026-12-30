@@ -94,10 +94,7 @@ const showRadioFrequency = ref<boolean>(false);
                 </UCard>
             </div>
 
-            <JobSelfService
-                v-if="can('jobs.ColleaguesService/ListColleagues').value && activeChar !== null"
-                :user-id="activeChar.userId"
-            />
+            <JobSelfService v-if="can('jobs.ColleaguesService/ListColleagues').value && activeChar !== null" />
 
             <OverviewBlock v-if="can('jobs.TimeclockService/ListTimeclock').value" />
         </div>

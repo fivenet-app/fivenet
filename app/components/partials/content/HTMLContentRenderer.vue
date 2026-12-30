@@ -39,10 +39,10 @@ export default defineComponent({
                     disabled: true,
                     modelValue: !!value.attrs.checked,
                     ui: {
-                        root: 'content-checkbox-control !opacity-100 !inline-block',
-                        container: '!h-[1em] inline-flex',
-                        base: '!size-[1em]',
-                        icon: '!size-[0.875em]',
+                        root: 'content-checkbox-control opacity-100! inline-block!',
+                        container: 'h-[1em]! inline-flex',
+                        base: 'size-[1em]!',
+                        icon: 'size-[0.875em]!',
                     },
                 });
             }

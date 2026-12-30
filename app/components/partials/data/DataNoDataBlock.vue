@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { EmptyProps } from '@nuxt/ui';
+import type { HTMLAttributes } from 'vue';
 
 type DataNoDataBlockProps = {
     title?: EmptyProps['title'];
@@ -10,6 +11,7 @@ type DataNoDataBlockProps = {
     focus?: () => void | Promise<void>;
     retry?: () => Promise<unknown>;
     padded?: boolean;
+    wrapperClass?: HTMLAttributes['class'];
 };
 
 const props = withDefaults(defineProps<DataNoDataBlockProps>(), {
@@ -21,6 +23,7 @@ const props = withDefaults(defineProps<DataNoDataBlockProps>(), {
     focus: undefined,
     retry: undefined,
     padded: true,
+    wrapperClass: undefined,
 });
 
 const { t } = useI18n();
@@ -57,7 +60,7 @@ defineOptions({
 </script>
 
 <template>
-    <div :class="padded ? 'p-2' : ''">
+    <div :class="[padded ? 'p-2' : '', wrapperClass]">
         <UEmpty
             :icon="icon"
             variant="outline"

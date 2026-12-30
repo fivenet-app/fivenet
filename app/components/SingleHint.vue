@@ -8,14 +8,12 @@ const props = withDefaults(
         to?: NuxtRoute<T, P, E>;
         external?: E;
         linkTarget?: '_blank';
-        hideTitle?: boolean;
     }>(),
     {
         showKey: false,
         to: undefined,
         external: undefined,
         linkTarget: undefined,
-        hideTitle: false,
     },
 );
 </script>

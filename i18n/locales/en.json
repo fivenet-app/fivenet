@@ -1894,8 +1894,6 @@
             "show_unit_names_description": "Show unit initials or names above user markers when available.",
             "show_unit_status": "Show Unit Status Color",
             "show_unit_status_description": "Show a colored status indicator on user markers when status information is available.",
-            "show_all_dispatches": "Show all Dispatches (only affects Map)",
-            "show_all_dispatches_description": "Show dispatches from all jobs on the map, not only dispatches relevant to you.",
             "restarting_datastream": "Reconnecting data stream...",
             "tile_layers": {
                 "postal": "Postal Codes",

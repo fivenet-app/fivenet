@@ -14,6 +14,7 @@ const props = withDefaults(
         hideButtons?: boolean;
         hideRefresh?: boolean;
         compact?: boolean;
+        disabled?: boolean;
     }>(),
     {
         pagination: undefined,
@@ -24,6 +25,7 @@ const props = withDefaults(
         hideButtons: false,
         hideRefresh: false,
         compact: false,
+        disabled: false,
     },
 );
 
@@ -63,13 +65,13 @@ const canGoLastOrNext = computed(
 );
 
 function onClickPrev() {
-    if (!canGoFirstOrPrev.value) return;
+    if (props.disabled || !canGoFirstOrPrev.value) return;
 
     currentPage.value--;
 }
 
 function onClickNext() {
-    if (!canGoLastOrNext.value) return;
+    if (props.disabled || !canGoLastOrNext.value) return;
 
     currentPage.value++;
 }
@@ -139,7 +141,7 @@ function onClickNext() {
 
             <RefreshButton
                 v-if="refresh && !hideRefresh"
-                :disabled="loadingState || isRequestPending(status)"
+                :disabled="disabled || loadingState || isRequestPending(status)"
                 :loading="loadingState || isRequestPending(status)"
                 label-class="hidden @md/pagination:block"
                 @click="() => refresh?.()"
@@ -151,6 +153,7 @@ function onClickNext() {
                     v-model:page="currentPage"
                     :items-per-page="pagination?.pageSize ?? 0"
                     :total="pagination?.totalCount ?? 0"
+                    :disabled="disabled"
                     active-variant="subtle"
                 />
                 <UFieldGroup v-else>
@@ -158,16 +161,16 @@ function onClickNext() {
                         color="neutral"
                         variant="outline"
                         icon="i-mdi-chevron-left"
-                        :disabled="!canGoFirstOrPrev || isRequestPending(status)"
+                        :disabled="disabled || !canGoFirstOrPrev || isRequestPending(status)"
                         @click="onClickPrev"
                     />
 
-                    <UButton :label="currentPage.toString()" color="primary" variant="outline" />
+                    <UButton :label="currentPage.toString()" color="primary" variant="outline" :disabled="disabled" />
 
                     <UButton
                         color="neutral"
                         variant="outline"
-                        :disabled="!canGoLastOrNext || isRequestPending(status)"
+                        :disabled="disabled || !canGoLastOrNext || isRequestPending(status)"
                         icon="i-mdi-chevron-right"
                         @click="onClickNext"
                     />

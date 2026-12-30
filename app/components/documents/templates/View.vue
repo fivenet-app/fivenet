@@ -174,7 +174,7 @@ const templatePreviewModal = overlay.create(PreviewModal, { props: { templateId:
                             <h1 class="inline-flex items-center gap-2 px-0.5 py-1 text-4xl font-bold break-words sm:pl-1">
                                 <UIcon
                                     class="shrink-0"
-                                    :class="`text-${template.color ?? 'primary'}`"
+                                    :class="`text-${template.color || 'primary'}`"
                                     :name="
                                         template.icon ? convertComponentIconNameToDynamic(template.icon) : 'i-mdi-file-outline'
                                     "

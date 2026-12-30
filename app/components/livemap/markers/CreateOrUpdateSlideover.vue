@@ -498,7 +498,7 @@ function createMarkerData(values: Schema): MarkerMarker['data'] | undefined {
                 data: {
                     oneofKind: 'icon',
                     icon: {
-                        icon: values.icon ?? 'i-mdi-help',
+                        icon: values.icon || 'i-mdi-help',
                     },
                 },
             };

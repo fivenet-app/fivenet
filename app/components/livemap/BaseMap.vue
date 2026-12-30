@@ -401,7 +401,6 @@ onBeforeUnmount(() => (map = undefined));
             v-model:center="center"
             v-model:zoom="zoom"
             container-class="mapContainer flex h-full flex-row"
-            map-class="block h-full w-full"
             :background-layer="livemapTileLayer"
             :map-options="props.mapOptions"
             :show-cayo-perico="game.livemap?.enableCayoPerico"
@@ -445,7 +444,7 @@ onBeforeUnmount(() => (map = undefined));
             </LayerControls>
 
             <!-- eslint-disable-next-line tailwindcss/no-custom-classname -->
-            <LControl class="leaflet-control-attribution !rounded-tl-none rounded-tr-sm" position="bottomleft">
+            <LControl class="leaflet-control-attribution rounded-tl-none! rounded-tr-sm" position="bottomleft">
                 <span class="font-semibold">{{ isMobile ? $t('common.longitude_short') : $t('common.longitude') }}:</span>
                 {{ mouseLat.toFixed(3) }} |
                 <span class="font-semibold">{{ isMobile ? $t('common.latitude_short') : $t('common.latitude') }}:</span>

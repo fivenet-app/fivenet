@@ -29,17 +29,17 @@ export function getPageActivityIcon(activityType: PageActivityType): string {
 export function getPageActivityIndicatorColor(activityType: PageActivityType): string {
     switch (activityType) {
         case PageActivityType.CREATED:
-            return '!bg-success-500 text-white!';
+            return 'bg-success-500! text-white!';
         case PageActivityType.UPDATED:
         case PageActivityType.OWNER_CHANGED:
-            return '!bg-primary-500 text-white!';
+            return 'bg-primary-500! text-white!';
         case PageActivityType.ACCESS_UPDATED:
         case PageActivityType.DRAFT_TOGGLED:
-            return '!bg-warning-500 text-white!';
+            return 'bg-warning-500! text-white!';
         case PageActivityType.DELETED:
-            return '!bg-error-500 text-white!';
+            return 'bg-error-500! text-white!';
         default:
-            return '!bg-info-500 text-white!';
+            return 'bg-info-500! text-white!';
     }
 }
 

@@ -10,14 +10,12 @@ const props = withDefaults(
         hideNumber?: boolean;
         showLabel?: boolean;
         hideNaText?: boolean;
-        disableTruncate?: boolean;
     }>(),
     {
         showIcon: true,
         hideNumber: false,
         showLabel: false,
         hideNaText: false,
-        disableTruncate: false,
     },
 );
 

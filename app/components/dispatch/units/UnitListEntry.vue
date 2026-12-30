@@ -38,9 +38,9 @@ const isBright = computed(() => isColorBright(unitColorHex.value));
                     <div class="inline-flex items-center gap-1 font-medium">
                         <UIcon
                             v-if="unit.icon && unit.icon !== defaultUnitIcon"
-                            class="!size-4"
+                            class="size-4!"
                             :name="convertComponentIconNameToDynamic(unit.icon)"
-                            :style="{ color: unit.color ?? 'currentColor' }"
+                            :style="{ color: unit.color || 'currentColor' }"
                         />
 
                         <span>{{ unit.name }}</span>

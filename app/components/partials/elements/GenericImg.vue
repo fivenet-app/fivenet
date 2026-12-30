@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { HTMLAttributes } from 'vue';
 import { NuxtImg } from '#components';
 import type { AvatarProps } from '@nuxt/ui';
 import { useSettingsStore } from '~/stores/settings';
@@ -13,7 +14,7 @@ const props = withDefaults(
         enablePopup?: boolean;
         disableBlurToggle?: boolean;
         rounded?: boolean;
-        imgClass?: string;
+        imgClass?: HTMLAttributes['class'];
         srcFallback?: boolean;
     }>(),
     {

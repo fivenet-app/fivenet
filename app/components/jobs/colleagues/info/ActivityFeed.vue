@@ -225,7 +225,7 @@ watch(
                     :type="`${$t('common.colleague', 1)} ${$t('common.activity')}`"
                 />
 
-                <UTimeline v-else :items="timelineItems" size="md" :ui="{ wrapper: '!mt-0 !pb-2' }">
+                <UTimeline v-else :items="timelineItems" size="md" :ui="{ wrapper: 'mt-0! pb-2!' }">
                     <template #indicator="{ item }">
                         <UIcon :name="item.icon" class="size-6" />
                     </template>

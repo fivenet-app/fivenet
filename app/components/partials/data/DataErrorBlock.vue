@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { AlertProps } from '@nuxt/ui';
+import type { HTMLAttributes } from 'vue';
 import type { Error as CommonError } from '~~/gen/ts/resources/common/error';
 
 const props = withDefaults(
@@ -10,6 +11,7 @@ const props = withDefaults(
         retry?: () => Promise<unknown>;
         retryMessage?: string;
         close?: () => void;
+        wrapperClass?: HTMLAttributes['class'];
     }>(),
     {
         title: undefined,
@@ -18,6 +20,7 @@ const props = withDefaults(
         retry: undefined,
         retryMessage: undefined,
         close: undefined,
+        wrapperClass: undefined,
     },
 );
 
@@ -40,7 +43,7 @@ defineOptions({
 </script>
 
 <template>
-    <div class="p-2">
+    <div class="p-2" :class="wrapperClass">
         <UAlert
             class="relative w-full min-w-50"
             color="error"

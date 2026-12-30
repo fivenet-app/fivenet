@@ -381,18 +381,17 @@ const isMobile = breakpoints.smaller('lg');
                     :empty-message="emptyThreadMessage"
                 />
             </div>
+        </template>
 
+        <template #footer>
             <Pagination
-                v-if="threads?.pagination"
+                v-if="selectedEmail && threads?.pagination"
                 v-model="threadPage"
                 :pagination="threads.pagination"
                 :status="status"
                 :refresh="refresh"
                 hide-text
             />
-        </template>
-
-        <template #footer>
             <UDashboardToolbar>
                 <template #left>
                     <UButton

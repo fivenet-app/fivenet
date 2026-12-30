@@ -53,7 +53,7 @@ function refreshActivity(): Promise<unknown> {
                     v-if="unit.icon && unit.icon !== defaultUnitIcon"
                     class="size-5 shrink-0"
                     :name="convertComponentIconNameToDynamic(unit.icon)"
-                    :style="{ color: unit.color ?? 'currentColor' }"
+                    :style="{ color: unit.color || 'currentColor' }"
                 />
 
                 <span class="shrink-0 font-semibold text-highlighted">{{ unit.initials }}</span>
@@ -101,7 +101,7 @@ function refreshActivity(): Promise<unknown> {
 
                         <div class="space-y-1 sm:col-span-2">
                             <p class="text-xs font-medium tracking-wide text-muted uppercase">{{ $t('common.reason') }}</p>
-                            <p class="text-sm break-words text-highlighted">{{ unit.status?.reason ?? $t('common.na') }}</p>
+                            <p class="text-sm break-words text-highlighted">{{ unit.status?.reason || $t('common.na') }}</p>
                         </div>
 
                         <div class="space-y-1 sm:col-span-2">
@@ -109,7 +109,7 @@ function refreshActivity(): Promise<unknown> {
                             <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
                                 <span>
                                     {{ $t('common.postal') }}:
-                                    {{ unit.status?.postal ?? $t('common.na') }}
+                                    {{ unit.status?.postal || $t('common.na') }}
                                 </span>
 
                                 <UButton
@@ -174,7 +174,7 @@ function refreshActivity(): Promise<unknown> {
                                 {{ $t('common.description') }}
                             </dt>
                             <dd class="text-sm break-words whitespace-pre-wrap text-highlighted">
-                                {{ unit.description ?? $t('common.na') }}
+                                {{ unit.description || $t('common.na') }}
                             </dd>
                         </div>
 

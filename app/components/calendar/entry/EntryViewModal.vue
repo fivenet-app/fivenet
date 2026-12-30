@@ -87,7 +87,7 @@ const displayEndTime = computed(() => (entry.value ? getCalendarEntryDisplayEndD
 const isEntryLoading = computed(() => isRequestPending(status.value) && !entry.value);
 const hasEntryError = computed(() => !!error && !entry.value);
 
-const color = computed(() => (calendar.value?.color ?? 'primary') as BadgeProps['color']);
+const color = computed(() => (calendar.value?.color || 'primary') as BadgeProps['color']);
 
 const recurringLabel = computed(() => {
     const recurring = entry.value?.recurring;

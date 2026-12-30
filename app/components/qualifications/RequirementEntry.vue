@@ -6,11 +6,9 @@ import SelectMenu from '../partials/SelectMenu.vue';
 const props = withDefaults(
     defineProps<{
         requirement: QualificationRequirement;
-        readOnly?: boolean;
         qualificationId?: number;
     }>(),
     {
-        readOnly: false,
         qualificationId: undefined,
     },
 );

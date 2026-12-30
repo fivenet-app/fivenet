@@ -24,7 +24,6 @@ import { defaultCentrumSidebarPlacement, useSettingsStore, type CentrumSidebarPl
 import { selectOwnDispatch } from '~/utils/centrum-dispatch-selection';
 import { getCentrumDispatchesClient, getCentrumUnitsClient } from '~~/gen/ts/clients';
 import { StatusDispatch } from '~~/gen/ts/resources/centrum/dispatches/dispatches';
-import { CentrumMode } from '~~/gen/ts/resources/centrum/settings/settings';
 import { StatusUnit } from '~~/gen/ts/resources/centrum/units/units';
 import { NotificationType } from '~~/gen/ts/resources/notifications/notifications';
 import { HELP_GUIDE_ACTION_EVENT, type HelpGuideActionDetail, useHelpGuides } from '~/composables/useHelpGuides';
@@ -33,7 +32,7 @@ const { can, jobProps } = useAuth();
 
 const centrumStore = useCentrumStore();
 const { startStream, stopStream } = centrumStore;
-const { getCurrentMode, getOwnUnit, dispatches, getSortedOwnDispatches, pendingDispatches, timeCorrection, settings } =
+const { getOwnUnit, dispatches, getSortedOwnDispatches, pendingDispatches, timeCorrection, settings } =
     storeToRefs(centrumStore);
 const { isDemo } = storeToRefs(centrumStore);
 const { beginDemoSession, endDemoSession, updateDemoUnitStatus, updateDemoDispatchStatus } = centrumStore;
@@ -45,7 +44,7 @@ const { userOnDuty, ownMarker } = storeToRefs(livemapStore);
 const notifications = useNotificationsStore();
 
 const settingsStore = useSettingsStore();
-const { centrum, livemap } = storeToRefs(settingsStore);
+const { centrum } = storeToRefs(settingsStore);
 
 const centrumSidebarPlacement = computed<CentrumSidebarPlacement>(
     () => centrum.value.centrumSidebarPlacement ?? defaultCentrumSidebarPlacement,
@@ -497,12 +496,7 @@ defineShortcuts({
                     <LivemapBase>
                         <template #default>
                             <template v-if="canStream">
-                                <DispatchLayer
-                                    data-tour="livemap-dispatch-markers"
-                                    :show-all-dispatches="
-                                        livemap.showAllDispatches || getCurrentMode === CentrumMode.SIMPLIFIED
-                                    "
-                                />
+                                <DispatchLayer data-tour="livemap-dispatch-markers" />
 
                                 <LControl position="bottomright">
                                     <UChip

@@ -49,7 +49,7 @@ function openFullscreen(): void {
 
             <UTooltip v-if="showGotoCoords" :text="$t('common.goto')">
                 <UButton
-                    class="!my-0"
+                    class="my-0!"
                     size="sm"
                     icon="i-mdi-map-marker"
                     color="neutral"

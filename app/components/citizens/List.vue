@@ -523,6 +523,7 @@ defineShortcuts({
                 :title="$t('common.unable_to_load', [$t('common.citizen', 2)])"
                 :error="error"
                 :retry="refresh"
+                wrapper-class="flex-1"
             />
 
             <UTable
@@ -553,7 +554,9 @@ defineShortcuts({
                     </div>
                 </template>
             </UTable>
+        </template>
 
+        <template #footer>
             <Pagination v-model="query.page" :pagination="data?.pagination" :status="status" :refresh="refresh" />
         </template>
     </UDashboardPanel>

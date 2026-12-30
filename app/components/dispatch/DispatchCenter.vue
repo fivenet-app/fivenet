@@ -191,7 +191,7 @@ onBeforeRouteLeave(async (to) => {
 
                             <LivemapBase show-unit-names show-unit-status>
                                 <template #default>
-                                    <DispatchLayer v-if="can('centrum.CentrumService/Stream').value" show-all-dispatches />
+                                    <DispatchLayer v-if="can('centrum.CentrumService/Stream').value" />
                                 </template>
                             </LivemapBase>
                         </div>

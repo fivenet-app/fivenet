@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { HTMLAttributes } from 'vue';
 import type { RoutesNamedLocations } from '@typed-router';
 
 const { discord, links } = useAppConfig();
@@ -16,7 +17,7 @@ type Hint = {
     guide?: string;
     hide?: boolean;
     icon?: string;
-    buttonClass?: string | undefined;
+    buttonClass?: HTMLAttributes['class'];
 };
 
 const hints = computed(() =>

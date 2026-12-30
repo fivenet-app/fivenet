@@ -235,20 +235,20 @@ export function getDocActivityIcon(activityType: DocActivityType): string {
 export function getDocActivityIndicatorColor(activityType: DocActivityType): string {
     switch (activityType) {
         case DocActivityType.APPROVAL_APPROVED:
-            return '!bg-success-500 text-white!';
+            return 'bg-success-500! text-white!';
         case DocActivityType.APPROVAL_REJECTED:
         case DocActivityType.APPROVAL_REVOKED:
         case DocActivityType.DELETED:
         case DocActivityType.REQUESTED_DELETION:
-            return '!bg-error-500 text-white!';
+            return 'bg-error-500! text-white!';
         case DocActivityType.APPROVAL_REMOVED:
         case DocActivityType.ACCESS_UPDATED:
         case DocActivityType.STATUS_CLOSED:
-            return '!bg-warning-500 text-white!';
+            return 'bg-warning-500! text-white!';
         case DocActivityType.CREATED:
         case DocActivityType.STATUS_OPEN:
-            return '!bg-success-500 text-white!';
+            return 'bg-success-500! text-white!';
         default:
-            return '!bg-primary-500 text-white!';
+            return 'bg-primary-500! text-white!';
     }
 }

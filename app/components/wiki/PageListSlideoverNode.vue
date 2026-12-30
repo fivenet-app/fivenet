@@ -97,7 +97,7 @@ async function onChildDragEnd(event: { oldIndex?: number; newIndex?: number }): 
                 <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-2">
                         <UButton
-                            class="!p-0 text-left"
+                            class="p-0! text-left"
                             variant="link"
                             :color="isCurrentPage ? 'primary' : 'neutral'"
                             :to="pagePath"

@@ -1,9 +1,10 @@
 <script lang="ts" setup>
+import type { HTMLAttributes } from 'vue';
 const props = defineProps<{
     diff: string;
 }>();
 
-const lines = computed<{ line: string; class?: string }[]>(() =>
+const lines = computed<{ line: string; class?: HTMLAttributes['class'] }[]>(() =>
     props.diff.split('\n').map((l) => {
         if (l.startsWith(' ')) {
             return { line: l };

@@ -1,4 +1,5 @@
 import type { BadgeProps, ButtonProps } from '@nuxt/ui';
+import type { HTMLAttributes } from 'vue';
 import type { Access } from '~~/gen/ts/resources/access/access';
 import type { CentrumAccessLevel } from '~~/gen/ts/resources/centrum/access/access';
 import { StatusDispatch, type Dispatch } from '~~/gen/ts/resources/centrum/dispatches/dispatches';
@@ -47,23 +48,23 @@ export function dispatchStatusToFillColor(status: StatusDispatch | undefined): s
         case StatusDispatch.NEW:
         case StatusDispatch.UNASSIGNED:
         case StatusDispatch.UNIT_DECLINED:
-            return '!text-error-600';
+            return 'text-error-600!';
         case StatusDispatch.EN_ROUTE:
-            return '!text-info-500';
+            return 'text-info-500!';
         case StatusDispatch.ON_SCENE:
-            return '!text-info-700';
+            return 'text-info-700!';
         case StatusDispatch.NEED_ASSISTANCE:
-            return '!text-warning-600';
+            return 'text-warning-600!';
         case StatusDispatch.COMPLETED:
-            return '!text-success-600';
+            return 'text-success-600!';
         case StatusDispatch.CANCELLED:
-            return '!text-success-800';
+            return 'text-success-800!';
         case StatusDispatch.ARCHIVED:
-            return '!text-base-600';
+            return 'text-base-600!';
         case StatusDispatch.UNIT_ACCEPTED:
-            return '!text-info-600';
+            return 'text-info-600!';
         default:
-            return '!text-info-500';
+            return 'text-info-500!';
     }
 }
 
@@ -73,23 +74,23 @@ export function dispatchStatusToBGColor(status: StatusDispatch | undefined): str
         case StatusDispatch.NEW:
         case StatusDispatch.UNASSIGNED:
         case StatusDispatch.UNIT_DECLINED:
-            return '!bg-error-600 text-white!';
+            return 'bg-error-600! text-white!';
         case StatusDispatch.EN_ROUTE:
-            return '!bg-info-600 text-white!';
+            return 'bg-info-600! text-white!';
         case StatusDispatch.ON_SCENE:
-            return '!bg-info-700 text-white!';
+            return 'bg-info-700! text-white!';
         case StatusDispatch.NEED_ASSISTANCE:
-            return '!bg-warning-600 text-white!';
+            return 'bg-warning-600! text-white!';
         case StatusDispatch.COMPLETED:
-            return '!bg-success-600 text-white!';
+            return 'bg-success-600! text-white!';
         case StatusDispatch.CANCELLED:
-            return '!bg-success-800 text-white!';
+            return 'bg-success-800! text-white!';
         case StatusDispatch.ARCHIVED:
-            return '!bg-default text-white!';
+            return 'bg-default! text-white!';
         case StatusDispatch.UNIT_ACCEPTED:
-            return '!bg-info-600 text-white!';
+            return 'bg-info-600! text-white!';
         default:
-            return '!bg-info-600 text-white!';
+            return 'bg-info-600! text-white!';
     }
 }
 
@@ -169,16 +170,16 @@ export function unitStatusToBGColor(status: StatusUnit | undefined): string {
         case StatusUnit.ON_BREAK:
         case StatusUnit.USER_ADDED:
         case StatusUnit.USER_REMOVED:
-            return '!bg-info-600';
+            return 'bg-info-600!';
         case StatusUnit.AVAILABLE:
-            return '!bg-success-600';
+            return 'bg-success-600!';
         case StatusUnit.BUSY:
-            return '!bg-warning-600';
+            return 'bg-warning-600!';
         case StatusUnit.UNSPECIFIED:
         case StatusUnit.UNKNOWN:
         case StatusUnit.UNAVAILABLE:
         default:
-            return '!bg-error-600';
+            return 'bg-error-600!';
     }
 }
 
@@ -256,11 +257,11 @@ export function isStatusDispatchCompleted(status: StatusDispatch): boolean {
 const steps: {
     variant: BadgeProps['variant'];
     color?: BadgeProps['color'];
-    class: string;
-    animation?: string;
+    class?: HTMLAttributes['class'];
+    animation?: HTMLAttributes['class'];
     ping: boolean;
 }[] = [
-    { variant: 'solid', class: '', ping: false }, // 0-10%
+    { variant: 'solid', ping: false }, // 0-10%
     { variant: 'solid', color: 'success', class: 'bg-green-200!', ping: false }, // 10-20%
     { variant: 'solid', color: 'warning', class: 'bg-yellow-200!', ping: false }, // 20-30%
     { variant: 'solid', color: 'warning', class: 'bg-yellow-400!', ping: false }, // 30-40%
@@ -280,7 +281,7 @@ export function dispatchTimeToBadge(
 ): {
     color?: BadgeProps['color'];
     variant?: BadgeProps['variant'];
-    class?: string;
+    class?: HTMLAttributes['class'];
 } {
     if (isStatusDispatchCompleted(status)) {
         return { variant: 'solid', color: 'neutral', class: 'text-inverted' };
@@ -295,7 +296,7 @@ export function dispatchTimeToBadge(
     const idx = Math.floor(over * (steps.length - 1));
     const step = steps[idx] ?? steps[steps.length - 1]!;
     if (step.animation) {
-        return { variant: 'soft', class: `${step.class} ${step.animation}`, color: step.color };
+        return { variant: 'soft', class: [step.class, step.animation], color: step.color };
     }
     return { variant: 'solid', class: step.class, color: step.color };
 }
@@ -305,7 +306,7 @@ export function dispatchTimeToTextColorSidebar(
     status: StatusDispatch = StatusDispatch.UNSPECIFIED,
     maxTime: number = 900,
     now: number = Date.now(),
-): { ping: boolean; class: string } {
+): { ping: boolean; class?: HTMLAttributes['class'] } {
     if (isStatusDispatchCompleted(status)) {
         return { ping: false, class: '' };
     }

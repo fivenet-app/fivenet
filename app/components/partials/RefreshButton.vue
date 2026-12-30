@@ -1,8 +1,9 @@
 <script lang="ts" setup>
+import type { HTMLAttributes } from 'vue';
 import type { ButtonProps } from '@nuxt/ui';
 
 interface Props extends /* @vue-ignore */ ButtonProps {
-    labelClass?: string;
+    labelClass?: HTMLAttributes['class'];
     iconOnly?: boolean;
 }
 

@@ -76,7 +76,7 @@ function canDeletePublicMarker(marker: MarkerMarker): boolean {
                 :ui="{ header: 'p-1 sm:px-2', body: 'p-1 sm:p-2 xl:mx-auto', footer: 'p-1 sm:px-2' }"
             >
                 <template #header>
-                    <div class="grid grid-cols-1 gap-2 !text-primary md:grid-cols-2 xl:grid-cols-3">
+                    <div class="grid grid-cols-1 gap-2 text-primary! md:grid-cols-2 xl:grid-cols-3">
                         <UTooltip v-if="marker.x !== undefined && marker.y !== undefined" :text="$t('common.mark')">
                             <UButton
                                 variant="link"
@@ -131,7 +131,7 @@ function canDeletePublicMarker(marker: MarkerMarker): boolean {
                         <UIcon
                             class="size-6"
                             :name="convertComponentIconNameToDynamic(marker.data.data.icon.icon)"
-                            :style="{ color: marker.color ?? 'currentColor' }"
+                            :style="{ color: marker.color || 'currentColor' }"
                         />
                     </template>
                 </p>
@@ -144,7 +144,7 @@ function canDeletePublicMarker(marker: MarkerMarker): boolean {
 
                     <li>
                         <span class="font-semibold">{{ $t('common.description') }}:</span>
-                        {{ marker.description ?? $t('common.na') }}
+                        {{ marker.description || $t('common.na') }}
                     </li>
 
                     <li class="flex gap-1">

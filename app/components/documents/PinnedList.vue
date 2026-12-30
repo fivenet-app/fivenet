@@ -78,7 +78,7 @@ const editing = ref<boolean>(false);
             <UDashboardNavbar
                 data-tour="documents-pinned"
                 :title="$t('common.pinned_document', 2)"
-                :ui="{ toggle: '!hidden ' }"
+                :ui="{ toggle: 'hidden! ' }"
             >
                 <template #toggle>
                     <UButton

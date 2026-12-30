@@ -32,7 +32,7 @@ const { selfAssign, canDo } = useCentrumStore();
         :ui="{ header: 'p-1 sm:px-2', body: 'p-1 sm:p-2 xl:mx-auto', footer: 'p-1 sm:px-2' }"
     >
         <template #header>
-            <div class="grid grid-cols-1 gap-2 !text-primary md:grid-cols-2">
+            <div class="grid grid-cols-1 gap-2 text-primary! md:grid-cols-2">
                 <UButton
                     v-if="props.dispatch?.x !== undefined && props.dispatch?.y !== undefined"
                     block
@@ -110,7 +110,7 @@ const { selfAssign, canDo } = useCentrumStore();
             </li>
 
             <li>
-                <span class="font-semibold">{{ $t('common.postal') }}:</span> {{ props.dispatch.postal ?? $t('common.na') }}
+                <span class="font-semibold">{{ $t('common.postal') }}:</span> {{ props.dispatch.postal || $t('common.na') }}
             </li>
 
             <li>
@@ -119,7 +119,7 @@ const { selfAssign, canDo } = useCentrumStore();
 
             <li class="truncate">
                 <span class="font-semibold">{{ $t('common.description') }}:</span>
-                {{ props.dispatch.description ?? $t('common.na') }}
+                {{ props.dispatch.description || $t('common.na') }}
             </li>
 
             <li class="flex gap-1">

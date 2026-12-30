@@ -35,6 +35,7 @@ export default withNuxt(
                 },
             ],
             'vue/no-multiple-template-root': 'off',
+            'vue/no-unused-properties': ['warn', { groups: ['props'] }],
         },
     },
     {

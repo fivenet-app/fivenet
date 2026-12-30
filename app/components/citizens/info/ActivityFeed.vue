@@ -192,7 +192,7 @@ const denyView = computed(
                 :type="`${$t('common.citizen', 1)} ${$t('common.activity')}`"
                 icon="i-mdi-pulse"
             />
-            <UTimeline v-else :items="timelineItems" size="md" :ui="{ wrapper: '!mt-0 !pb-2' }"
+            <UTimeline v-else :items="timelineItems" size="md" :ui="{ wrapper: 'mt-0! pb-2!' }"
                 ><template #indicator="{ item }"><UIcon :name="item.icon" class="size-6" /></template
                 ><template #wrapper="{ item: activity }"><ActivityFeedEntry :activity="activity" /></template
             ></UTimeline>

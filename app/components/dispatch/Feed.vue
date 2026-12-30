@@ -33,7 +33,7 @@ function timelineColor(item: DispatchStatus | UnitStatus): string {
             <UTimeline
                 :items="items.map((item) => ({ ...item, icon: timelineIcon(item), ui: { indicator: timelineColor(item) } }))"
                 size="xs"
-                :ui="{ wrapper: '!mt-0 !pb-2' }"
+                :ui="{ wrapper: 'mt-0! pb-2!' }"
             >
                 <template #wrapper="{ item }">
                     <DispatchFeedItem v-if="'dispatchId' in item" :item="item" show-id />

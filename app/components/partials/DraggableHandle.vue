@@ -1,11 +1,11 @@
 <script lang="ts" setup>
-import { computed, useAttrs } from 'vue';
+import { computed, useAttrs, type HTMLAttributes } from 'vue';
 import type { ButtonProps, FieldGroupProps } from '@nuxt/ui';
 
 const props = withDefaults(
     defineProps<
         ButtonProps & {
-            handleClass?: string;
+            handleClass?: HTMLAttributes['class'];
             orientation?: FieldGroupProps['orientation'];
         }
     >(),

@@ -2,8 +2,7 @@
 import { isTemplateBlockActionValid } from '~/composables/tiptap/extensions/TemplateBlockValidation';
 import TemplateTrimControls from './TemplateTrimControls.vue';
 
-const props = withDefaults(defineProps<{ editing?: boolean; value?: string; leftTrim?: boolean; rightTrim?: boolean }>(), {
-    editing: false,
+const props = withDefaults(defineProps<{ value?: string; leftTrim?: boolean; rightTrim?: boolean }>(), {
     value: '',
     leftTrim: false,
     rightTrim: false,

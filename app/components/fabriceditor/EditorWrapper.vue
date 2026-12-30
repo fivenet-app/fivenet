@@ -6,14 +6,12 @@ const props = withDefaults(
         maxHeight?: number;
         maxWidth?: number;
         backgroundColor?: string;
-        disabled?: boolean;
         disableShapeInput?: boolean;
     }>(),
     {
         maxHeight: 350,
         maxWidth: 900,
         backgroundColor: undefined,
-        disabled: false,
         disableShapeInput: false,
     },
 );

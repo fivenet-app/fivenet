@@ -766,7 +766,7 @@ const { submit, isSubmitting, canSubmit } = useSubmitGuard(async (event: FormSub
                                     class="scroll-mt-48"
                                     :class="
                                         activeQuestionId === questionAnchorId(question.id)
-                                            ? 'ring-2 !ring-primary-500'
+                                            ? 'ring-2 ring-primary-500!'
                                             : undefined
                                     "
                                     tabindex="-1"

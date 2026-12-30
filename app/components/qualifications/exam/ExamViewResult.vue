@@ -1,17 +1,13 @@
 <script lang="ts" setup>
 import type { ExamResponses } from '~~/gen/ts/resources/qualifications/exam/exam';
-import type { QualificationShort } from '~~/gen/ts/resources/qualifications/qualifications';
 import ExamViewQuestion from './ExamViewQuestion.vue';
 
 withDefaults(
     defineProps<{
-        qualificationId: number;
-        qualification?: QualificationShort;
         responses?: ExamResponses;
         showFlags?: boolean;
     }>(),
     {
-        qualification: undefined,
         responses: undefined,
         showFlags: true,
     },

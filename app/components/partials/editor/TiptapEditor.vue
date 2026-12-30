@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { HTMLAttributes } from 'vue';
 import type { EditorContentType, EditorEmojiMenuItem, EditorSuggestionMenuItem, FormError } from '@nuxt/ui';
 import { formErrorsInjectionKey } from '@nuxt/ui/runtime/composables/useFormField.js';
 import type { ClientStreamingCall, RpcOptions } from '@protobuf-ts/runtime-rpc';
@@ -29,7 +30,7 @@ const props = withDefaults(
     defineProps<{
         contentType?: EditorContentType;
         name?: string;
-        wrapperClass?: string;
+        wrapperClass?: HTMLAttributes['class'];
         limit?: number;
         fileLimit?: number;
         disabled?: boolean;

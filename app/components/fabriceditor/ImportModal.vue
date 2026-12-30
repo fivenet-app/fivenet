@@ -51,7 +51,7 @@ async function closeModal(): Promise<void> {
                 :disabled="disabled"
                 :autoresize="false"
                 :row="0"
-                :ui="{ base: '!resize-none h-full w-full' }"
+                :ui="{ base: 'resize-none! h-full w-full' }"
             />
         </template>
 

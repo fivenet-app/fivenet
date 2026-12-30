@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { HTMLAttributes } from 'vue';
 import 'leaflet/dist/leaflet.css';
 import type { LeafletMouseEvent, Map, PointExpression, LatLngBoundsExpression } from 'leaflet';
 import { customMapCRS, getMapBackgroundColor, mapBounds, mapMaxBounds } from '~/composables/livemap/useMapProjection';
@@ -13,8 +14,7 @@ const props = withDefaults(
         maxBounds?: LatLngBoundsExpression;
         minZoom?: number;
         maxZoom?: number;
-        containerClass?: string;
-        mapClass?: string;
+        containerClass?: HTMLAttributes['class'];
         showCayoPerico?: boolean;
         cayoTileLayer?: string;
         cayoBounds?: LatLngBoundsExpression;
@@ -26,7 +26,6 @@ const props = withDefaults(
         minZoom: 1,
         maxZoom: 7,
         containerClass: 'relative h-64 w-full overflow-hidden rounded-lg border border-neutral-300 dark:border-neutral-700',
-        mapClass: 'absolute inset-0 block h-full w-full',
         showCayoPerico: false,
         cayoTileLayer: '',
         cayoBounds: undefined,

@@ -183,7 +183,7 @@ const faqs = computed(
                 <UPageSection
                     :title="$t('pages.about.features.title')"
                     :description="$t('pages.about.features.subtitle')"
-                    class="bg-default !pt-0"
+                    class="bg-default pt-0!"
                     :ui="{ container: 'py-8 sm:py-8 lg:py-8' }"
                 >
                     <UPageGrid class="gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -240,7 +240,7 @@ const faqs = computed(
 
                 <UPageSection
                     :title="$t('common.license', 2)"
-                    class="bg-default !pt-0"
+                    class="bg-default pt-0!"
                     :ui="{ container: 'py-8 sm:py-8 lg:py-8' }"
                 >
                     <UPageCard variant="subtle" class="mx-auto max-w-4xl">

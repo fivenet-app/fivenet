@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 import type { FormSubmitEvent } from '@nuxt/ui';
-import { FileOutlineIcon } from 'mdi-vue3';
 import { z } from 'zod';
 import SingleHint from '~/components/SingleHint.vue';
 import { zWorkflow } from '~/components/documents/templates/types';
@@ -655,7 +654,7 @@ const formRef = useTemplateRef('formRef');
                                             v-model="state.icon"
                                             class="flex-1"
                                             :color="state.color"
-                                            :fallback-icon="FileOutlineIcon"
+                                            fallback-icon-name="FileOutlineIcon"
                                         />
 
                                         <UButton icon="i-mdi-backspace" @click="state.icon = undefined" />

@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { HTMLAttributes } from 'vue';
 import type { AvatarProps } from '@nuxt/ui';
 import GenericImg from '~/components/partials/elements/GenericImg.vue';
 
@@ -11,7 +12,7 @@ withDefaults(
         noBlur?: boolean;
         alt?: string;
         disableBlurToggle?: boolean;
-        imgClass?: string;
+        imgClass?: HTMLAttributes['class'];
     }>(),
     {
         src: undefined,

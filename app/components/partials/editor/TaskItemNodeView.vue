@@ -32,7 +32,7 @@ function updateChecked(checked: boolean | 'indeterminate') {
             contenteditable="false"
             :model-value="Boolean(node.attrs.checked)"
             :disabled="!editable"
-            :ui="{ root: '!opacity-100 mr-2 shrink-0', container: 'inline-flex' }"
+            :ui="{ root: 'opacity-100! mr-2 shrink-0', container: 'inline-flex' }"
             @mousedown.stop.prevent
             @update:model-value="updateChecked"
         />

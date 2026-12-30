@@ -6,7 +6,6 @@ import { useSettingsStore } from '~/stores/settings';
 import type { Dispatch } from '~~/gen/ts/resources/centrum/dispatches/dispatches';
 
 const props = defineProps<{
-    showAllDispatches?: boolean;
     dispatchList?: Dispatch[];
 }>();
 

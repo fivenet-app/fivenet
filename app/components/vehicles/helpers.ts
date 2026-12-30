@@ -10,7 +10,7 @@ export function vehicleActivityTypeColor(activityType: VehicleActivityType | und
             return 'text-secondary-500!';
         case VehicleActivityType.UNSPECIFIED:
         default:
-            return '!text-info-500';
+            return 'text-info-500!';
     }
 }
 
@@ -32,21 +32,21 @@ export function vehicleActivityIndicatorColor(activity: VehicleActivity): string
     switch (activity.activityType) {
         case VehicleActivityType.WANTED:
             if (activity.data?.data.oneofKind === 'wantedChange') {
-                return activity.data.data.wantedChange.wanted ? '!bg-error-400 text-white!' : '!bg-success-400 text-white!';
+                return activity.data.data.wantedChange.wanted ? 'bg-error-400! text-white!' : 'bg-success-400! text-white!';
             }
             break;
         case VehicleActivityType.FILE:
             if (activity.data?.data.oneofKind === 'fileChange' && !activity.data.data.fileChange.added) {
-                return '!bg-error-400 text-white!';
+                return 'bg-error-400! text-white!';
             }
 
-            return '!bg-primary-500 text-white!';
+            return 'bg-primary-500! text-white!';
         case VehicleActivityType.PROPERTY:
-            return '!bg-secondary-500 text-white!';
+            return 'bg-secondary-500! text-white!';
         case VehicleActivityType.UNSPECIFIED:
         default:
-            return '!bg-info-500 text-white!';
+            return 'bg-info-500! text-white!';
     }
 
-    return '!bg-info-500 text-white!';
+    return 'bg-info-500! text-white!';
 }

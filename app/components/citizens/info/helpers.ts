@@ -28,7 +28,7 @@ export function citizenUserActivityTypeBGColor(activityType: UserActivityType | 
             return 'text-secondary-500!';
         case UserActivityType.UNSPECIFIED:
         default:
-            return '!text-info-500';
+            return 'text-info-500!';
     }
 }
 

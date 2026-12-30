@@ -70,7 +70,7 @@ function getMarkerMarkerIconName(h: Hit): string | undefined {
                                 v-if="getMarkerMarkerIconName(h)"
                                 class="size-5"
                                 :name="getMarkerMarkerIconName(h)"
-                                :style="{ color: h.markerMarker.color ?? 'currentColor' }"
+                                :style="{ color: h.markerMarker.color || 'currentColor' }"
                             />
 
                             {{ h.markerMarker.name }}

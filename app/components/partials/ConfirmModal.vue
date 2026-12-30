@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { HTMLAttributes } from 'vue';
 import type { ButtonProps } from '@nuxt/ui';
 
 const props = withDefaults(
@@ -11,7 +12,7 @@ const props = withDefaults(
         onNotifyUserUpdate?: (value: boolean) => void;
         icon?: string;
         color?: ButtonProps['color'];
-        iconClass?: string;
+        iconClass?: HTMLAttributes['class'];
     }>(),
     {
         title: undefined,

@@ -44,7 +44,7 @@ const { custom } = useAppConfig();
                 </p>
                 <p class="mt-1 flex gap-1 text-xs leading-5">
                     <span class="font-semibold">{{ $t('common.description') }}:</span>
-                    {{ qualification.description ?? $t('common.na') }}
+                    {{ qualification.description || $t('common.na') }}
                 </p>
             </div>
         </div>

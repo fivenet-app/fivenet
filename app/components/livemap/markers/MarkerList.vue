@@ -120,7 +120,7 @@ const columns = computed(
                     h(
                         'p',
                         { class: 'max-h-14 truncate overflow-y-scroll break-words' },
-                        row.original.description ?? t('common.na'),
+                        row.original.description || t('common.na'),
                     ),
             },
             {

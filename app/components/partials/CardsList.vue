@@ -59,14 +59,14 @@ const { can } = useAuth();
                                 <UIcon
                                     v-if="module.icon"
                                     class="h-10 w-10 shrink-0"
-                                    :class="`text-${module.color ?? 'primary'}`"
+                                    :class="`text-${module.color || 'primary'}`"
                                     :name="convertComponentIconNameToDynamic(module.icon)"
                                 />
                             </template>
                             <template v-else>
                                 <UIcon
                                     class="h-10 w-10 shrink-0"
-                                    :class="`text-${module.color ?? 'primary'}`"
+                                    :class="`text-${module.color || 'primary'}`"
                                     :name="module.icon"
                                 />
                             </template>

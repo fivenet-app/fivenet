@@ -433,6 +433,16 @@ const open = ref<boolean>(false);
                     <UContainer class="relative py-8 sm:py-10 lg:py-14">
                         <div class="mx-auto flex w-full max-w-6xl flex-col gap-6 lg:gap-8">
                             <div class="max-w-3xl space-y-3">
+                                <UButton
+                                    v-if="useAppConfig().setupComplete"
+                                    :to="redirectTarget"
+                                    color="neutral"
+                                    variant="ghost"
+                                    leading-icon="i-mdi-arrow-left"
+                                    :label="$t('common.cancel')"
+                                    :disabled="isSubmitting"
+                                />
+
                                 <UBadge color="primary" variant="soft" icon="i-mdi-creation">
                                     {{ $t('pages.settings.setup.eyebrow') }}
                                 </UBadge>

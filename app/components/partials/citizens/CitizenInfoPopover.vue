@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { HTMLAttributes } from 'vue';
 import IDCopyBadge from '~/components/partials/IDCopyBadge.vue';
 import PhoneNumberBlock from '~/components/partials/citizens/PhoneNumberBlock.vue';
 import ProfilePictureImg from '~/components/partials/citizens/ProfilePictureImg.vue';
@@ -13,9 +14,7 @@ const props = withDefaults(
     defineProps<{
         userId?: number;
         user?: ClipboardUser | User | UserShort;
-        // Class attribute is "untyped" so use any here
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        textClass?: any;
+        textClass?: HTMLAttributes['class'];
         showAvatar?: boolean;
         showAvatarInName?: boolean;
         trailing?: boolean;

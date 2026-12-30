@@ -35,10 +35,10 @@ function deleteNode(): void {
 <template>
     <NodeViewWrapper
         as="span"
-        class="template-block inline-block rounded border border-dashed border-amber-400 !bg-amber-950 px-0.5 font-mono !text-amber-100"
+        class="template-block inline-block rounded border border-dashed border-amber-400 bg-amber-950! px-0.5 font-mono text-amber-100!"
         :class="{
             'cursor-pointer': editable,
-            'template-block-invalid border-red-400 !bg-red-950 !text-red-100 motion-safe:animate-pulse': !isValid,
+            'template-block-invalid border-red-400 bg-red-950! text-red-100! motion-safe:animate-pulse': !isValid,
         }"
         contenteditable="false"
     >
@@ -77,7 +77,6 @@ function deleteNode(): void {
 
                     <TemplateBlockInsertForm
                         v-if="!isEnd"
-                        editing
                         :value="node.attrs['data-template-block']"
                         :left-trim="node.attrs['data-left-trim']"
                         :right-trim="node.attrs['data-right-trim']"

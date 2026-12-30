@@ -175,7 +175,7 @@ async function closeModal(): Promise<void> {
                                 class="inline-flex flex-row items-center gap-x-1 rounded-md p-1.5 text-sm font-medium hover:transition-all"
                                 :class="[
                                     unitStatusToBGColor(unit.status?.status),
-                                    unit.users.length === 0 ? '!bg-error-600' : '',
+                                    unit.users.length === 0 ? 'bg-error-600!' : '',
                                 ]"
                                 :disabled="unit.users.length === 0"
                                 @click="selectUnit(unit)"

@@ -367,9 +367,17 @@ defineShortcuts({
                     :pagination-options="{ manualPagination: true }"
                     sticky
                 />
-
-                <Pagination v-model="query.page" :pagination="accounts?.pagination" :status="status" :refresh="refresh" />
             </template>
+        </template>
+
+        <template #footer>
+            <Pagination
+                v-model="query.page"
+                :disabled="streamerMode"
+                :pagination="accounts?.pagination"
+                :status="status"
+                :refresh="refresh"
+            />
         </template>
     </UDashboardPanel>
 </template>

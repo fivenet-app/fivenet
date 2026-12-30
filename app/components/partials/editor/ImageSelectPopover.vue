@@ -6,28 +6,23 @@ import JobAssetsImageSelectModal from '~/components/partials/editor/JobAssetsIma
 import NotSupportedTabletBlock from '~/components/partials/NotSupportedTabletBlock.vue';
 import { useSettingsStore } from '~/stores/settings';
 import type { Error as CommonError } from '~~/gen/ts/resources/common/error';
-import type { File as FileGrpc } from '~~/gen/ts/resources/file/file';
 import { NotificationType } from '~~/gen/ts/resources/notifications/notifications';
 
 const props = withDefaults(
     defineProps<{
         editor: Editor;
-        files?: FileGrpc[];
         fileLimit?: number;
         disabled?: boolean;
         disableImages?: boolean;
         enableImagesJobAssets?: boolean;
         uploadHandler?: (file: File[]) => Promise<boolean>;
-        openFileList?: () => Promise<void>;
     }>(),
     {
-        files: () => [],
         fileLimit: 5,
         disabled: false,
         disableImages: false,
         enableImagesJobAssets: false,
         uploadHandler: undefined,
-        openFileList: undefined,
     },
 );
 

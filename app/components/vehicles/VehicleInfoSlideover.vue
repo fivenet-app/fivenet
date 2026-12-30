@@ -125,7 +125,7 @@ const tabs = computed<TabsItem[]>(() => [
 
                             <div v-if="canViewWanted && vehicle.props?.wanted">
                                 <dt class="font-semibold">{{ $t('common.reason') }}</dt>
-                                <dd>{{ vehicle.props.wantedReason ?? $t('common.na') }}</dd>
+                                <dd>{{ vehicle.props.wantedReason || $t('common.na') }}</dd>
                             </div>
 
                             <div v-if="canViewWanted && vehicle.props?.wantedTill">

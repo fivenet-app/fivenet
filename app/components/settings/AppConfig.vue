@@ -528,6 +528,16 @@ const formRef = useTemplateRef('formRef');
                     <UDashboardSidebarCollapse />
                 </template>
 
+                <template #trailing>
+                    <UButton
+                        to="/settings/setup?redirect=/settings/settings"
+                        color="neutral"
+                        variant="soft"
+                        icon="i-mdi-creation"
+                        :label="$t('pages.settings.setup.eyebrow')"
+                    />
+                </template>
+
                 <template #right>
                     <PartialsBackButton fallback-to="/settings" />
 

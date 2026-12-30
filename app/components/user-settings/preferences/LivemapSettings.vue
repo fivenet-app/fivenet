@@ -24,7 +24,6 @@ const schema = z.object({
     centerSelectedMarker: z.coerce.boolean(),
     showUnitNames: z.coerce.boolean(),
     showUnitStatus: z.coerce.boolean(),
-    showAllDispatches: z.coerce.boolean(),
     showGrid: z.coerce.boolean(),
     useUnitColor: z.coerce.boolean(),
 });
@@ -70,16 +69,6 @@ const schema = z.object({
             :ui="{ wrapper: 'min-w-0 flex-1', container: 'flex shrink-0 items-center justify-end' }"
         >
             <USwitch v-model="livemap.showUnitStatus" />
-        </UFormField>
-
-        <UFormField
-            class="flex items-center gap-4"
-            name="showAllDispatches"
-            :label="$t('components.livemap.show_all_dispatches')"
-            :description="$t('components.livemap.show_all_dispatches_description')"
-            :ui="{ wrapper: 'min-w-0 flex-1', container: 'flex shrink-0 items-center justify-end' }"
-        >
-            <USwitch v-model="livemap.showAllDispatches" />
         </UFormField>
 
         <UFormField

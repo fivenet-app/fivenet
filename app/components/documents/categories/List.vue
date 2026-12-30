@@ -38,8 +38,8 @@ const items = computed<CardElement[]>(
         categories.value?.map((v) => ({
             label: v.name,
             description: v.description,
-            icon: v.deletedAt ? 'i-mdi-delete' : (v.icon ?? 'i-mdi-shape'),
-            color: v.deletedAt ? 'error' : (v.color ?? 'primary'),
+            icon: v.deletedAt ? 'i-mdi-delete' : v.icon || 'i-mdi-shape',
+            color: v.deletedAt ? 'error' : v.color || 'primary',
         })) ?? [],
 );
 

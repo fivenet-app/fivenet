@@ -3,12 +3,10 @@ import type { FormSubmitEvent } from '@nuxt/ui';
 import { z } from 'zod';
 import { useLivemapStore } from '~/stores/livemap';
 import { getCentrumDispatchesClient } from '~~/gen/ts/clients';
-import type { Dispatch } from '~~/gen/ts/resources/centrum/dispatches/dispatches';
 import type { Coords } from '~~/gen/ts/resources/livemap/coords';
 
 const props = defineProps<{
     location?: Coords;
-    dispatch?: Dispatch;
 }>();
 
 const emit = defineEmits<{

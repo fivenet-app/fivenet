@@ -31,7 +31,6 @@ export type LivemapSettings = {
     centerSelectedMarker: boolean;
     showUnitNames: boolean;
     showUnitStatus: boolean;
-    showAllDispatches: boolean;
     showGrid: boolean;
     showHeatmap: boolean;
     useUnitColor: boolean;
@@ -136,7 +135,6 @@ export const useSettingsStore = defineStore(
             centerSelectedMarker: false,
             showUnitNames: true,
             showUnitStatus: true,
-            showAllDispatches: false,
             showGrid: false,
             showHeatmap: false,
             useUnitColor: true,

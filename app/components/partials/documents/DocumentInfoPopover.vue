@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { HTMLAttributes } from 'vue';
 import type { BadgeProps } from '@nuxt/ui';
 import DeletedAtBadge from '~/components/partials/DeletedAtBadge.vue';
 import IDCopyBadge from '~/components/partials/IDCopyBadge.vue';
@@ -22,9 +23,7 @@ const props = withDefaults(
         hideCategory?: boolean;
         showId?: boolean;
         loadOnOpen?: boolean;
-        // Class attribute is "untyped" so use any here
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        buttonClass?: any;
+        buttonClass?: HTMLAttributes['class'];
         disableTooltip?: boolean;
         size?: BadgeProps['size'];
     }>(),

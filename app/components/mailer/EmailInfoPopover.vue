@@ -1,13 +1,12 @@
 <script lang="ts" setup>
+import type { HTMLAttributes } from 'vue';
 import type { ButtonProps } from '@nuxt/ui';
 import EmailBlock from '~/components/partials/citizens/EmailBlock.vue';
 
 const props = withDefaults(
     defineProps<{
         email: string | undefined;
-        // Class attribute is "untyped" so use any here
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        textClass?: any;
+        textClass?: HTMLAttributes['class'];
         trailing?: boolean;
         variant?: ButtonProps['variant'];
         color?: ButtonProps['color'];

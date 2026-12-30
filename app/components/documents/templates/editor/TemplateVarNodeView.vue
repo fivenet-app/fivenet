@@ -26,7 +26,7 @@ function save(value: { value: string; leftTrim: boolean; rightTrim: boolean }): 
 <template>
     <NodeViewWrapper
         as="span"
-        class="template-var inline-block rounded border border-dashed border-sky-400 !bg-gray-800 px-0.5 font-mono !text-gray-100"
+        class="template-var inline-block rounded border border-dashed border-sky-400 bg-gray-800! px-0.5 font-mono text-gray-100!"
         :class="{ 'cursor-pointer': editable }"
         contenteditable="false"
     >

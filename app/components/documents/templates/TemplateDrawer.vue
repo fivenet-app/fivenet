@@ -154,7 +154,7 @@ const query = useSearchForm('documents-templates', schema);
                     <UIcon
                         v-if="template"
                         class="shrink-0"
-                        :class="`text-${template.color ?? 'primary'}`"
+                        :class="`text-${template.color || 'primary'}`"
                         :name="template.icon ? convertComponentIconNameToDynamic(template.icon) : 'i-mdi-file-outline'"
                     />
                     <span>{{ template?.title ?? $t('common.template', 2) }}</span>

@@ -267,13 +267,7 @@ onBeforeMount(async () => listJobs());
                 />
                 <PenaltySeriesChartClient v-else :stats="response" :period="selectedPeriod" :range="query.range" />
 
-                <Table
-                    v-if="!isPenalties"
-                    :category="query.category"
-                    :stats="response"
-                    :period="selectedPeriod"
-                    :range="query.range"
-                />
+                <Table v-if="!isPenalties" :category="query.category" :stats="response" />
             </template>
         </template>
 

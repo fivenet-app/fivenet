@@ -188,7 +188,7 @@ const mount = ref<boolean>(false);
 
                                     <LazyLivemapTempMarker />
 
-                                    <DispatchLayer show-all-dispatches :dispatch-list="data?.dispatches ?? []" />
+                                    <DispatchLayer :dispatch-list="data?.dispatches ?? []" />
                                 </template>
                             </BaseMap>
                         </ClientOnly>

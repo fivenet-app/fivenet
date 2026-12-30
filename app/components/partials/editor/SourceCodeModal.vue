@@ -19,7 +19,7 @@ const content = defineModel<string>('content', { required: true });
                 :disabled="disabled"
                 :autoresize="false"
                 :row="0"
-                :ui="{ base: '!resize-none h-full w-full' }"
+                :ui="{ base: 'resize-none! h-full w-full' }"
             />
         </template>
 

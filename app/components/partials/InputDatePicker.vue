@@ -13,8 +13,6 @@ export interface Props {
     time?: boolean;
     numberOfMonths?: CalendarProps<false, false>['numberOfMonths'];
     isDateDisabled?: CalendarProps<false, false>['isDateDisabled'];
-    dateFormat?: string | undefined;
-    customDateFormat?: string | 'ago' | undefined;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     button?: ButtonProps & { style?: Record<string, any> };
     hideIcon?: boolean;
@@ -27,8 +25,6 @@ const props = withDefaults(defineProps<Props>(), {
     time: false,
     numberOfMonths: undefined,
     isDateDisabled: undefined,
-    dateFormat: 'short',
-    customDateFormat: undefined,
     button: undefined,
     hideIcon: false,
     minValue: undefined,

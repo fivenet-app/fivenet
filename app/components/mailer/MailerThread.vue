@@ -20,15 +20,9 @@ import { canAccess, generateResponseTitle } from './helpers';
 import TemplateSelector from './TemplateSelector.vue';
 import ThreadAttachmentsModal from './ThreadAttachmentsModal.vue';
 
-const props = withDefaults(
-    defineProps<{
-        threadId: number;
-        selected?: boolean;
-    }>(),
-    {
-        selected: false,
-    },
-);
+const props = defineProps<{
+    threadId: number;
+}>();
 
 const emit = defineEmits<{
     (e: 'close', v: boolean): void;

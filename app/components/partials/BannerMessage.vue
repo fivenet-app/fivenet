@@ -43,7 +43,7 @@ function onClose() {
     emit('close');
 }
 
-const color = computed(() => (props.message.color ?? 'primary') as ButtonProps['color']);
+const color = computed(() => (props.message.color || 'primary') as ButtonProps['color']);
 const { system } = useAppConfig();
 
 useResizeObserver(bannerEl, syncBannerMessageBottomOffset);
@@ -57,7 +57,7 @@ onBeforeUnmount(() => setBannerMessageBottomOffset(0));
     <UBanner
         v-if="system.bannerMessage && !hide"
         ref="bannerRef"
-        :icon="system.bannerMessage.icon ?? 'i-mdi-information-outline'"
+        :icon="system.bannerMessage.icon || 'i-mdi-information-outline'"
         :color="color"
         close
         :ui="{

@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { HTMLAttributes } from 'vue';
 import type { ButtonProps, FormSubmitEvent } from '@nuxt/ui';
 import { z } from 'zod';
 
@@ -10,7 +11,7 @@ const props = withDefaults(
         confirm: (reason: string) => Promise<unknown>;
         icon?: string;
         color?: ButtonProps['color'];
-        iconClass?: string;
+        iconClass?: HTMLAttributes['class'];
     }>(),
     {
         title: undefined,
@@ -58,8 +59,8 @@ async function closeModal(): Promise<void> {
 
 <template>
     <UModal
-        :title="title ?? $t('components.partials.confirm_dialog.title')"
         :description="description ?? $t('components.partials.confirm_dialog.description')"
+        :ui="{ title: 'inline-flex items-center gap-2' }"
         :close="false"
         :dismissible="!hasUnsavedChanges"
         @update:model-value="
@@ -68,6 +69,11 @@ async function closeModal(): Promise<void> {
             }
         "
     >
+        <template #title>
+            <UIcon v-if="props.icon" :name="props.icon" class="size-6" :class="props.iconClass" />
+            <span>{{ props.title ?? $t('components.partials.confirm_dialog.title') }}</span>
+        </template>
+
         <template #body>
             <UForm ref="formRef" :schema="schema" :state="state" @submit="submit">
                 <UFormField name="reason" :label="$t('common.reason')">

@@ -31,10 +31,10 @@ function updateChecked(checked: boolean | 'indeterminate') {
             :model-value="Boolean(node.attrs.checked)"
             :disabled="!editable"
             :ui="{
-                root: '!opacity-100 !inline-block',
-                container: '!h-[1em] inline-flex',
-                base: '!size-[1em]',
-                icon: '!size-[0.875em]',
+                root: 'opacity-100! inline-block!',
+                container: 'h-[1em]! inline-flex',
+                base: 'size-[1em]!',
+                icon: 'size-[0.875em]!',
             }"
             @mousedown.stop.prevent
             @update:model-value="updateChecked"

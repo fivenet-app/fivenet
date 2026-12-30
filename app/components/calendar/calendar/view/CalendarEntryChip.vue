@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { HTMLAttributes } from 'vue';
 import { format, isSameDay } from 'date-fns';
 import type { ReferenceElement } from '@floating-ui/vue';
 import type { ButtonProps } from '@nuxt/ui';
@@ -216,9 +217,7 @@ onUnmounted(() => {
     shortcutState.isPopoverOpen.value = false;
 });
 
-const attrsClass = computed(
-    () => attrs.class as string | Record<string, boolean> | (string | Record<string, boolean>)[] | undefined,
-);
+const attrsClass = computed(() => attrs.class as HTMLAttributes['class']);
 const attrsStyle = computed(() => attrs.style as string | Record<string, string | number> | undefined);
 </script>
 

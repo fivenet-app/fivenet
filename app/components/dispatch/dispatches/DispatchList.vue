@@ -221,7 +221,7 @@ const columns = [
                 td: 'h-full text-center',
             },
         },
-        cell: ({ row }) => h('span', {}, row.original.postal ?? t('common.na')),
+        cell: ({ row }) => h('span', {}, row.original.postal || t('common.na')),
     },
     {
         accessorKey: 'units',
@@ -418,7 +418,7 @@ const dispatchDetailsSlideover = overlay.create(DispatchDetailsByIDSlideover);
                                         </div>
 
                                         <span class="text-sm">
-                                            {{ $t('common.postal') }}: {{ dispatch.postal ?? $t('common.na') }}
+                                            {{ $t('common.postal') }}: {{ dispatch.postal || $t('common.na') }}
                                         </span>
 
                                         <IDCopyBadge :id="dispatch.id" prefix="DSP" disable-tooltip variant="link" />
