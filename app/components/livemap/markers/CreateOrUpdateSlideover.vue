@@ -1,10 +1,10 @@
 <script lang="ts" setup>
 import { listEnumValues } from '@protobuf-ts/runtime';
 import type { FormSubmitEvent } from '@nuxt/ui';
-import { HelpIcon } from 'mdi-vue3';
 import { z } from 'zod';
 import ColorPicker from '~/components/partials/ColorPicker.vue';
 import IconSelectMenu from '~/components/partials/IconSelectMenu.vue';
+import { mapMarkerFallbackIconName } from '~/components/partials/icons';
 import { useLivemapStore } from '~/stores/livemap';
 import { getLivemapLivemapClient } from '~~/gen/ts/clients';
 import { type MarkerMarker, MarkerType } from '~~/gen/ts/resources/livemap/markers/marker_marker';
@@ -123,7 +123,7 @@ function getInitialPolylinePoints(marker?: MarkerMarker, fallback: Coords[] = []
 
 function getInitialIcon(marker?: MarkerMarker): string {
     if (marker?.data?.data.oneofKind === 'icon' && marker.data.data.icon.icon) return marker.data.data.icon.icon;
-    return HelpIcon.name ?? 'i-mdi-help';
+    return mapMarkerFallbackIconName;
 }
 
 const initialX = props.marker?.x ?? props.location?.x ?? storeLocation.value?.x ?? 0;
@@ -498,7 +498,7 @@ function createMarkerData(values: Schema): MarkerMarker['data'] | undefined {
                 data: {
                     oneofKind: 'icon',
                     icon: {
-                        icon: values.icon || 'i-mdi-help',
+                        icon: values.icon || mapMarkerFallbackIconName,
                     },
                 },
             };
@@ -1087,7 +1087,13 @@ onBeforeUnmount(() => {
                         </dt>
                         <dd class="mt-1 text-sm leading-6 sm:col-span-2 sm:mt-0">
                             <UFormField name="icon" :description="$t('components.livemap.create_marker.icon_description')">
-                                <IconSelectMenu v-model="state.icon" class="w-full" :hex-color="state.color" />
+                                {{ state.icon }}
+                                <IconSelectMenu
+                                    v-model="state.icon"
+                                    class="w-full"
+                                    :hex-color="state.color"
+                                    :fallback-icon-name="mapMarkerFallbackIconName"
+                                />
                             </UFormField>
                         </dd>
                     </div>

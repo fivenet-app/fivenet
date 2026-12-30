@@ -1,7 +1,6 @@
 <script lang="ts" setup>
 import type { PointExpression } from 'leaflet';
 import { defineAsyncComponent } from 'vue';
-import { BellIcon } from 'mdi-vue3';
 import { calculateDispatchZIndexOffset, dispatchStatusAnimate, dispatchStatusToFillColor } from '~/components/dispatch/helpers';
 import LeafletLazyPopup from '~/components/livemap/LeafletLazyPopup.vue';
 import type { Dispatch } from '~~/gen/ts/resources/centrum/dispatches/dispatches';
@@ -52,7 +51,7 @@ const zIndexOffset = computed(() => calculateDispatchZIndexOffset(props.dispatch
                 >
                     DSP-{{ dispatch.id }}
                 </span>
-                <BellIcon class="size-full" :class="dispatchClasses" />
+                <UIcon name="i-mdi-bell" mode="svg" :size="size" class="shrink-0" :class="dispatchClasses" />
             </div>
         </LIcon>
 

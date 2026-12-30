@@ -21,6 +21,8 @@ defineOptions({
     inheritAttrs: false,
 });
 
+const { t } = useI18n();
+
 const icon = defineModel<string | undefined>('modelValue', {
     default: undefined,
     set: (value) => value ?? undefined,
@@ -33,6 +35,10 @@ function getItemName(item: unknown): string | undefined {
 
     const { name } = item as { name?: unknown };
     return typeof name === 'string' ? name : undefined;
+}
+
+function iconLabel(name: string | undefined): string {
+    return name ? titleCase(convertDynamicIconNameToComponent(name).replace(/Icon$/, '')) : t('common.unknown');
 }
 </script>
 
@@ -59,7 +65,7 @@ function getItemName(item: unknown): string | undefined {
                         :style="{ color: props.hexColor || `var(--color-${props.color || 'primary'}-400)` }"
                     />
 
-                    <span class="truncate">{{ titleCase(icon || $t('common.unknown')) }}</span>
+                    <span class="truncate">{{ iconLabel(icon) }}</span>
                 </div>
             </template>
 
@@ -71,7 +77,7 @@ function getItemName(item: unknown): string | undefined {
                         :style="{ color: props.hexColor || `var(--color-${props.color || 'primary'}-400)` }"
                     />
 
-                    <span class="truncate">{{ titleCase(getItemName(item) || $t('common.unknown')) }}</span>
+                    <span class="truncate">{{ iconLabel(getItemName(item)) }}</span>
                 </div>
             </template>
         </USelectMenu>

@@ -2,7 +2,7 @@
 import type { DragEndEvent, LatLngTuple, LeafletEvent, PointExpression } from 'leaflet';
 import MarkerMarkerPopup from '~/components/livemap/MarkerMarkerPopup.vue';
 import MarkerCreateOrUpdateSlideover from '~/components/livemap/markers/CreateOrUpdateSlideover.vue';
-import { fallbackIconName } from '~/components/partials/icons';
+import { mapMarkerFallbackIconName } from '~/components/partials/icons';
 import { useLivemapStore } from '~/stores/livemap';
 import { MarkerType, type MarkerMarker } from '~~/gen/ts/resources/livemap/markers/marker_marker';
 import type { Coords } from '~~/gen/ts/resources/livemap/coords';
@@ -358,7 +358,7 @@ function getShapeDragPoints(marker: MarkerMarker, kind: PointShapeKind): { x: nu
         <LIcon :icon-size="[size, size]" :icon-anchor="iconAnchor" :popup-anchor="popupAnchor">
             <UIcon
                 :key="iconKey"
-                :name="convertComponentIconNameToDynamic(marker.data?.data.icon.icon)"
+                :name="convertComponentIconNameToDynamic(marker.data?.data.icon.icon || mapMarkerFallbackIconName)"
                 mode="svg"
                 :size="size"
                 :style="{ color: marker.color || 'currentColor' }"
@@ -388,7 +388,7 @@ function getShapeDragPoints(marker: MarkerMarker, kind: PointShapeKind): { x: nu
         <LIcon :icon-size="[size, size]" :icon-anchor="iconAnchor" :popup-anchor="popupAnchor">
             <UIcon
                 :key="iconKey"
-                :name="convertComponentIconNameToDynamic(fallbackIconName)"
+                :name="convertComponentIconNameToDynamic(mapMarkerFallbackIconName)"
                 mode="svg"
                 :size="size"
                 :style="{ color: marker.color || 'currentColor' }"

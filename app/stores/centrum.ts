@@ -3,7 +3,7 @@ import { defineStore } from 'pinia';
 import { compareUnitsBySortOrder } from '~/components/dispatch/helpers';
 import { type ReconnectingStreamState, reconnectingServerStream } from '~/composables/grpcws/reconnectingServerStream';
 import type { NotificationActionI18n } from '~/types/notifications';
-import { restartForAuthContext as restartAuthContextStream } from '~/utils/authContextStream';
+import { createAuthContextRestartHandler, restartForAuthContext as restartAuthContextStream } from '~/utils/authContextStream';
 import { type StreamErrorDetails, getStreamErrorDetails } from '~/utils/stream-error';
 import { getCentrumCentrumClient, getCentrumDispatchesClient } from '~~/gen/ts/clients';
 import type { Dispatchers } from '~~/gen/ts/resources/centrum/dispatchers/dispatchers';
@@ -1515,6 +1515,13 @@ export const useCentrumStore = defineStore(
 
             await restartAuthContextStream({ abort: abort.value, isStopping: () => stopping.value }, stopStream, startStream);
         };
+
+        const auth = useAuth();
+        watch(
+            [() => auth.keys.userState.value, () => auth.isQueryTransitioning.value],
+            createAuthContextRestartHandler(auth.keys.userState.value, () => void restartForAuthContext()),
+            { flush: 'sync' },
+        );
 
         // Helpers
         /**

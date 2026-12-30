@@ -31,7 +31,8 @@ export const availableIcons: IconEntry[] = Object.entries(modules).map(([path, l
     return entry;
 });
 
-export const fallbackIconName = 'MapMarkerQuestionIcon';
+export const fallbackIconName = 'HelpIcon';
+export const mapMarkerFallbackIconName = 'MapMarkerIcon';
 
 function createIconComponent(name: string, loader: IconLoader): IconComponent {
     return markRaw(
