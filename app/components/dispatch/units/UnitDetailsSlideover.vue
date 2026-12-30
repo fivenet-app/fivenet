@@ -50,7 +50,7 @@ function refreshActivity(): Promise<unknown> {
                 <span class="shrink-0">{{ $t('common.unit') }}</span>
 
                 <UIcon
-                    v-if="unit.icon && unit.icon !== defaultUnitIcon"
+                    v-if="unit.icon && convertComponentIconNameToDynamic(unit.icon) !== defaultUnitIcon"
                     class="size-5 shrink-0"
                     :name="convertComponentIconNameToDynamic(unit.icon)"
                     :style="{ color: unit.color || 'currentColor' }"

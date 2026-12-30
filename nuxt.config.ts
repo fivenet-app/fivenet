@@ -376,6 +376,10 @@ export default defineNuxtConfig({
         compilation: {
             strictMessage: false,
         },
+        bundle: {
+            runtimeOnly: true,
+            dropMessageCompiler: true,
+        },
 
         locales: [
             {

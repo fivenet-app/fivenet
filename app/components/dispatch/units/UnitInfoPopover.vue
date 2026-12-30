@@ -74,7 +74,7 @@ const unitTriggerStyle = computed(() =>
             <slot name="before" />
 
             <UIcon
-                v-if="showIcon && unit.icon && unit.icon !== defaultUnitIcon"
+                v-if="showIcon && unit.icon && convertComponentIconNameToDynamic(unit.icon) !== defaultUnitIcon"
                 class="size-3 text-inherit"
                 :name="convertComponentIconNameToDynamic(unit.icon)"
             />
@@ -93,7 +93,7 @@ const unitTriggerStyle = computed(() =>
             <div class="flex min-w-48 flex-col gap-2 p-4">
                 <p class="text-base leading-none font-semibold">
                     <UIcon
-                        v-if="showIcon && unit.icon && unit.icon !== defaultUnitIcon"
+                        v-if="showIcon && unit.icon && convertComponentIconNameToDynamic(unit.icon) !== defaultUnitIcon"
                         class="size-4!"
                         :name="convertComponentIconNameToDynamic(unit.icon)"
                         :style="{ color: unit.color || 'currentColor' }"

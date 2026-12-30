@@ -8,7 +8,7 @@ import type { UnitAccessLevel } from '~~/gen/ts/resources/centrum/units/access/a
 import { StatusUnit, type Unit } from '~~/gen/ts/resources/centrum/units/units';
 import type { Timestamp } from '~~/gen/ts/resources/timestamp/timestamp';
 
-export const defaultUnitIcon = 'MapMarkerIcon';
+export const defaultUnitIcon = 'i-mdi-map-marker';
 
 export function getSelectableDispatchIds(
     selected: number[],
