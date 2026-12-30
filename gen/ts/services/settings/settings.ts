@@ -20,7 +20,6 @@ import { AuditEntry } from "../../resources/audit/audit";
 import { PaginationResponse } from "../../resources/common/database/database";
 import { EventResult } from "../../resources/audit/audit";
 import { EventAction } from "../../resources/audit/audit";
-import { Timestamp } from "../../resources/timestamp/timestamp";
 import { Sort } from "../../resources/common/database/database";
 import { PaginationRequest } from "../../resources/common/database/database";
 import { RoleAttribute } from "../../resources/permissions/attributes/attributes";
@@ -29,6 +28,57 @@ import { AttrsUpdate } from "../../resources/settings/perms";
 import { PermsUpdate } from "../../resources/settings/perms";
 import { Role } from "../../resources/permissions/permissions/permissions";
 import { JobProps } from "../../resources/jobs/props/props";
+import { DiscordSyncChanges } from "../../resources/jobs/settings/settings";
+import { Timestamp } from "../../resources/timestamp/timestamp";
+import { DiscordSyncSettings } from "../../resources/jobs/settings/settings";
+/**
+ * @generated from protobuf message services.settings.GetJobDiscordSettingsRequest
+ */
+export interface GetJobDiscordSettingsRequest {
+}
+/**
+ * @generated from protobuf message services.settings.GetJobDiscordSettingsResponse
+ */
+export interface GetJobDiscordSettingsResponse {
+    /**
+     * @generated from protobuf field: optional string discord_guild_id = 1
+     */
+    discordGuildId?: string;
+    /**
+     * @generated from protobuf field: resources.jobs.settings.DiscordSyncSettings discord_sync_settings = 2
+     */
+    discordSyncSettings?: DiscordSyncSettings;
+    /**
+     * @generated from protobuf field: optional resources.timestamp.Timestamp discord_last_sync = 3
+     */
+    discordLastSync?: Timestamp;
+    /**
+     * @generated from protobuf field: optional resources.jobs.settings.DiscordSyncChanges discord_sync_changes = 4
+     */
+    discordSyncChanges?: DiscordSyncChanges;
+}
+/**
+ * @generated from protobuf message services.settings.SetJobDiscordSettingsRequest
+ */
+export interface SetJobDiscordSettingsRequest {
+    /**
+     * @generated from protobuf field: optional string discord_guild_id = 1
+     */
+    discordGuildId?: string;
+    /**
+     * @generated from protobuf field: resources.jobs.settings.DiscordSyncSettings discord_sync_settings = 2
+     */
+    discordSyncSettings?: DiscordSyncSettings;
+}
+/**
+ * @generated from protobuf message services.settings.SetJobDiscordSettingsResponse
+ */
+export interface SetJobDiscordSettingsResponse {
+    /**
+     * @generated from protobuf field: resources.jobs.props.JobProps job_props = 1
+     */
+    jobProps?: JobProps;
+}
 /**
  * @generated from protobuf message services.settings.GetJobPropsRequest
  */
@@ -305,6 +355,210 @@ export interface DeleteJobLogoRequest {
  */
 export interface DeleteJobLogoResponse {
 }
+// @generated message type with reflection information, may provide speed optimized methods
+class GetJobDiscordSettingsRequest$Type extends MessageType<GetJobDiscordSettingsRequest> {
+    constructor() {
+        super("services.settings.GetJobDiscordSettingsRequest", []);
+    }
+    create(value?: PartialMessage<GetJobDiscordSettingsRequest>): GetJobDiscordSettingsRequest {
+        const message = globalThis.Object.create((this.messagePrototype!));
+        if (value !== undefined)
+            reflectionMergePartial<GetJobDiscordSettingsRequest>(this, message, value);
+        return message;
+    }
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: GetJobDiscordSettingsRequest): GetJobDiscordSettingsRequest {
+        let message = target ?? this.create(), end = reader.pos + length;
+        while (reader.pos < end) {
+            let [fieldNo, wireType] = reader.tag();
+            switch (fieldNo) {
+                default:
+                    let u = options.readUnknownField;
+                    if (u === "throw")
+                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
+                    let d = reader.skip(wireType);
+                    if (u !== false)
+                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
+            }
+        }
+        return message;
+    }
+    internalBinaryWrite(message: GetJobDiscordSettingsRequest, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
+        let u = options.writeUnknownFields;
+        if (u !== false)
+            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
+        return writer;
+    }
+}
+/**
+ * @generated MessageType for protobuf message services.settings.GetJobDiscordSettingsRequest
+ */
+export const GetJobDiscordSettingsRequest = new GetJobDiscordSettingsRequest$Type();
+// @generated message type with reflection information, may provide speed optimized methods
+class GetJobDiscordSettingsResponse$Type extends MessageType<GetJobDiscordSettingsResponse> {
+    constructor() {
+        super("services.settings.GetJobDiscordSettingsResponse", [
+            { no: 1, name: "discord_guild_id", kind: "scalar", opt: true, T: 9 /*ScalarType.STRING*/ },
+            { no: 2, name: "discord_sync_settings", kind: "message", T: () => DiscordSyncSettings },
+            { no: 3, name: "discord_last_sync", kind: "message", T: () => Timestamp },
+            { no: 4, name: "discord_sync_changes", kind: "message", T: () => DiscordSyncChanges }
+        ]);
+    }
+    create(value?: PartialMessage<GetJobDiscordSettingsResponse>): GetJobDiscordSettingsResponse {
+        const message = globalThis.Object.create((this.messagePrototype!));
+        if (value !== undefined)
+            reflectionMergePartial<GetJobDiscordSettingsResponse>(this, message, value);
+        return message;
+    }
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: GetJobDiscordSettingsResponse): GetJobDiscordSettingsResponse {
+        let message = target ?? this.create(), end = reader.pos + length;
+        while (reader.pos < end) {
+            let [fieldNo, wireType] = reader.tag();
+            switch (fieldNo) {
+                case /* optional string discord_guild_id */ 1:
+                    message.discordGuildId = reader.string();
+                    break;
+                case /* resources.jobs.settings.DiscordSyncSettings discord_sync_settings */ 2:
+                    message.discordSyncSettings = DiscordSyncSettings.internalBinaryRead(reader, reader.uint32(), options, message.discordSyncSettings);
+                    break;
+                case /* optional resources.timestamp.Timestamp discord_last_sync */ 3:
+                    message.discordLastSync = Timestamp.internalBinaryRead(reader, reader.uint32(), options, message.discordLastSync);
+                    break;
+                case /* optional resources.jobs.settings.DiscordSyncChanges discord_sync_changes */ 4:
+                    message.discordSyncChanges = DiscordSyncChanges.internalBinaryRead(reader, reader.uint32(), options, message.discordSyncChanges);
+                    break;
+                default:
+                    let u = options.readUnknownField;
+                    if (u === "throw")
+                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
+                    let d = reader.skip(wireType);
+                    if (u !== false)
+                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
+            }
+        }
+        return message;
+    }
+    internalBinaryWrite(message: GetJobDiscordSettingsResponse, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
+        /* optional string discord_guild_id = 1; */
+        if (message.discordGuildId !== undefined)
+            writer.tag(1, WireType.LengthDelimited).string(message.discordGuildId);
+        /* resources.jobs.settings.DiscordSyncSettings discord_sync_settings = 2; */
+        if (message.discordSyncSettings)
+            DiscordSyncSettings.internalBinaryWrite(message.discordSyncSettings, writer.tag(2, WireType.LengthDelimited).fork(), options).join();
+        /* optional resources.timestamp.Timestamp discord_last_sync = 3; */
+        if (message.discordLastSync)
+            Timestamp.internalBinaryWrite(message.discordLastSync, writer.tag(3, WireType.LengthDelimited).fork(), options).join();
+        /* optional resources.jobs.settings.DiscordSyncChanges discord_sync_changes = 4; */
+        if (message.discordSyncChanges)
+            DiscordSyncChanges.internalBinaryWrite(message.discordSyncChanges, writer.tag(4, WireType.LengthDelimited).fork(), options).join();
+        let u = options.writeUnknownFields;
+        if (u !== false)
+            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
+        return writer;
+    }
+}
+/**
+ * @generated MessageType for protobuf message services.settings.GetJobDiscordSettingsResponse
+ */
+export const GetJobDiscordSettingsResponse = new GetJobDiscordSettingsResponse$Type();
+// @generated message type with reflection information, may provide speed optimized methods
+class SetJobDiscordSettingsRequest$Type extends MessageType<SetJobDiscordSettingsRequest> {
+    constructor() {
+        super("services.settings.SetJobDiscordSettingsRequest", [
+            { no: 1, name: "discord_guild_id", kind: "scalar", opt: true, T: 9 /*ScalarType.STRING*/, options: { "buf.validate.field": { string: { maxLen: "48" } } } },
+            { no: 2, name: "discord_sync_settings", kind: "message", T: () => DiscordSyncSettings, options: { "buf.validate.field": { required: true } } }
+        ]);
+    }
+    create(value?: PartialMessage<SetJobDiscordSettingsRequest>): SetJobDiscordSettingsRequest {
+        const message = globalThis.Object.create((this.messagePrototype!));
+        if (value !== undefined)
+            reflectionMergePartial<SetJobDiscordSettingsRequest>(this, message, value);
+        return message;
+    }
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: SetJobDiscordSettingsRequest): SetJobDiscordSettingsRequest {
+        let message = target ?? this.create(), end = reader.pos + length;
+        while (reader.pos < end) {
+            let [fieldNo, wireType] = reader.tag();
+            switch (fieldNo) {
+                case /* optional string discord_guild_id */ 1:
+                    message.discordGuildId = reader.string();
+                    break;
+                case /* resources.jobs.settings.DiscordSyncSettings discord_sync_settings */ 2:
+                    message.discordSyncSettings = DiscordSyncSettings.internalBinaryRead(reader, reader.uint32(), options, message.discordSyncSettings);
+                    break;
+                default:
+                    let u = options.readUnknownField;
+                    if (u === "throw")
+                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
+                    let d = reader.skip(wireType);
+                    if (u !== false)
+                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
+            }
+        }
+        return message;
+    }
+    internalBinaryWrite(message: SetJobDiscordSettingsRequest, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
+        /* optional string discord_guild_id = 1; */
+        if (message.discordGuildId !== undefined)
+            writer.tag(1, WireType.LengthDelimited).string(message.discordGuildId);
+        /* resources.jobs.settings.DiscordSyncSettings discord_sync_settings = 2; */
+        if (message.discordSyncSettings)
+            DiscordSyncSettings.internalBinaryWrite(message.discordSyncSettings, writer.tag(2, WireType.LengthDelimited).fork(), options).join();
+        let u = options.writeUnknownFields;
+        if (u !== false)
+            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
+        return writer;
+    }
+}
+/**
+ * @generated MessageType for protobuf message services.settings.SetJobDiscordSettingsRequest
+ */
+export const SetJobDiscordSettingsRequest = new SetJobDiscordSettingsRequest$Type();
+// @generated message type with reflection information, may provide speed optimized methods
+class SetJobDiscordSettingsResponse$Type extends MessageType<SetJobDiscordSettingsResponse> {
+    constructor() {
+        super("services.settings.SetJobDiscordSettingsResponse", [
+            { no: 1, name: "job_props", kind: "message", T: () => JobProps }
+        ]);
+    }
+    create(value?: PartialMessage<SetJobDiscordSettingsResponse>): SetJobDiscordSettingsResponse {
+        const message = globalThis.Object.create((this.messagePrototype!));
+        if (value !== undefined)
+            reflectionMergePartial<SetJobDiscordSettingsResponse>(this, message, value);
+        return message;
+    }
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: SetJobDiscordSettingsResponse): SetJobDiscordSettingsResponse {
+        let message = target ?? this.create(), end = reader.pos + length;
+        while (reader.pos < end) {
+            let [fieldNo, wireType] = reader.tag();
+            switch (fieldNo) {
+                case /* resources.jobs.props.JobProps job_props */ 1:
+                    message.jobProps = JobProps.internalBinaryRead(reader, reader.uint32(), options, message.jobProps);
+                    break;
+                default:
+                    let u = options.readUnknownField;
+                    if (u === "throw")
+                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
+                    let d = reader.skip(wireType);
+                    if (u !== false)
+                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
+            }
+        }
+        return message;
+    }
+    internalBinaryWrite(message: SetJobDiscordSettingsResponse, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
+        /* resources.jobs.props.JobProps job_props = 1; */
+        if (message.jobProps)
+            JobProps.internalBinaryWrite(message.jobProps, writer.tag(1, WireType.LengthDelimited).fork(), options).join();
+        let u = options.writeUnknownFields;
+        if (u !== false)
+            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
+        return writer;
+    }
+}
+/**
+ * @generated MessageType for protobuf message services.settings.SetJobDiscordSettingsResponse
+ */
+export const SetJobDiscordSettingsResponse = new SetJobDiscordSettingsResponse$Type();
 // @generated message type with reflection information, may provide speed optimized methods
 class GetJobPropsRequest$Type extends MessageType<GetJobPropsRequest> {
     constructor() {
@@ -1615,6 +1869,8 @@ export const DeleteJobLogoResponse = new DeleteJobLogoResponse$Type();
 export const SettingsService = new ServiceType("services.settings.SettingsService", [
     { name: "GetJobProps", options: { "codegen.perms.perms": { enabled: true } }, I: GetJobPropsRequest, O: GetJobPropsResponse },
     { name: "SetJobProps", options: { "codegen.perms.perms": { enabled: true } }, I: SetJobPropsRequest, O: SetJobPropsResponse },
+    { name: "GetJobDiscordSettings", options: { "codegen.perms.perms": { enabled: true } }, I: GetJobDiscordSettingsRequest, O: GetJobDiscordSettingsResponse },
+    { name: "SetJobDiscordSettings", options: { "codegen.perms.perms": { enabled: true } }, I: SetJobDiscordSettingsRequest, O: SetJobDiscordSettingsResponse },
     { name: "GetRoles", options: { "codegen.perms.perms": { enabled: true } }, I: GetRolesRequest, O: GetRolesResponse },
     { name: "GetRole", options: { "codegen.perms.perms": { enabled: true, name: "GetRoles" } }, I: GetRoleRequest, O: GetRoleResponse },
     { name: "CreateRole", options: { "codegen.perms.perms": { enabled: true } }, I: CreateRoleRequest, O: CreateRoleResponse },
@@ -1623,8 +1879,8 @@ export const SettingsService = new ServiceType("services.settings.SettingsServic
     { name: "GetPermissions", options: { "codegen.perms.perms": { enabled: true, name: "GetRoles" } }, I: GetPermissionsRequest, O: GetPermissionsResponse },
     { name: "GetEffectivePermissions", options: { "codegen.perms.perms": { enabled: true, name: "GetRoles" } }, I: GetEffectivePermissionsRequest, O: GetEffectivePermissionsResponse },
     { name: "ViewAuditLog", options: { "codegen.perms.perms": { enabled: true } }, I: ViewAuditLogRequest, O: ViewAuditLogResponse },
-    { name: "ListDiscordChannels", options: { "codegen.perms.perms": { enabled: true, name: "SetJobProps" } }, I: ListDiscordChannelsRequest, O: ListDiscordChannelsResponse },
-    { name: "ListUserGuilds", options: { "codegen.perms.perms": { enabled: true, name: "SetJobProps" } }, I: ListUserGuildsRequest, O: ListUserGuildsResponse },
+    { name: "ListDiscordChannels", options: { "codegen.perms.perms": { enabled: true, name: "SetJobDiscordSettings" } }, I: ListDiscordChannelsRequest, O: ListDiscordChannelsResponse },
+    { name: "ListUserGuilds", options: { "codegen.perms.perms": { enabled: true, name: "SetJobDiscordSettings" } }, I: ListUserGuildsRequest, O: ListUserGuildsResponse },
     { name: "UploadJobLogo", clientStreaming: true, options: { "codegen.perms.perms": { enabled: true, name: "SetJobProps" } }, I: UploadFileRequest, O: UploadFileResponse },
     { name: "DeleteJobLogo", options: { "codegen.perms.perms": { enabled: true, name: "SetJobProps" } }, I: DeleteJobLogoRequest, O: DeleteJobLogoResponse }
 ], { "codegen.perms.perms_svc": { order: 120, icon: "i-mdi-cog-outline" } });

@@ -84,6 +84,7 @@ type IStore interface {
 	ReorderLaws(ctx context.Context, req *pbsettings.ReorderLawsRequest) error
 	GetLaw(ctx context.Context, lawId int64, includeDeleted bool) (*laws.Law, error)
 	SetJobProps(ctx context.Context, props *jobsprops.JobProps) error
+	SetJobDiscordSettings(ctx context.Context, props *jobsprops.JobProps) error
 	DeleteJobProps(ctx context.Context, job string) error
 	ListPropertyDefinitions(
 		ctx context.Context,

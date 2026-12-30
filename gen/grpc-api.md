@@ -15667,6 +15667,26 @@ Sets the instance-specific placement of a system property. An omitted group_key 
 
 
 
+### services.settings.GetJobDiscordSettingsRequest
+
+
+
+
+
+### services.settings.GetJobDiscordSettingsResponse
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| `discord_guild_id` | [string](#string) | optional |  |
+| `discord_sync_settings` | [resources.jobs.settings.DiscordSyncSettings](#resourcesjobssettingsDiscordSyncSettings) |  |  |
+| `discord_last_sync` | [resources.timestamp.Timestamp](#resourcestimestampTimestamp) | optional |  |
+| `discord_sync_changes` | [resources.jobs.settings.DiscordSyncChanges](#resourcesjobssettingsDiscordSyncChanges) | optional |  |
+
+
+
+
+
 ### services.settings.GetJobPropsRequest
 
 
@@ -15785,6 +15805,29 @@ Sets the instance-specific placement of a system property. An omitted group_key 
 
 
 
+### services.settings.SetJobDiscordSettingsRequest
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| `discord_guild_id` | [string](#string) | optional |  |
+| `discord_sync_settings` | [resources.jobs.settings.DiscordSyncSettings](#resourcesjobssettingsDiscordSyncSettings) |  |  |
+
+
+
+
+
+### services.settings.SetJobDiscordSettingsResponse
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| `job_props` | [resources.jobs.props.JobProps](#resourcesjobspropsJobProps) |  |  |
+
+
+
+
+
 ### services.settings.SetJobPropsRequest
 
 
@@ -15871,6 +15914,8 @@ Sets the instance-specific placement of a system property. An omitted group_key 
 | ----------- | ------------ | ------------- | ------------|
 | `GetJobProps` | [GetJobPropsRequest](#servicessettingsGetJobPropsRequest) | [GetJobPropsResponse](#servicessettingsGetJobPropsResponse) | |
 | `SetJobProps` | [SetJobPropsRequest](#servicessettingsSetJobPropsRequest) | [SetJobPropsResponse](#servicessettingsSetJobPropsResponse) | |
+| `GetJobDiscordSettings` | [GetJobDiscordSettingsRequest](#servicessettingsGetJobDiscordSettingsRequest) | [GetJobDiscordSettingsResponse](#servicessettingsGetJobDiscordSettingsResponse) | |
+| `SetJobDiscordSettings` | [SetJobDiscordSettingsRequest](#servicessettingsSetJobDiscordSettingsRequest) | [SetJobDiscordSettingsResponse](#servicessettingsSetJobDiscordSettingsResponse) | |
 | `GetRoles` | [GetRolesRequest](#servicessettingsGetRolesRequest) | [GetRolesResponse](#servicessettingsGetRolesResponse) | |
 | `GetRole` | [GetRoleRequest](#servicessettingsGetRoleRequest) | [GetRoleResponse](#servicessettingsGetRoleResponse) | |
 | `CreateRole` | [CreateRoleRequest](#servicessettingsCreateRoleRequest) | [CreateRoleResponse](#servicessettingsCreateRoleResponse) | |

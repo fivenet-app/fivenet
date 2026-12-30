@@ -17,8 +17,6 @@ func (s *Store) SetJobProps(ctx context.Context, props *jobsprops.JobProps) erro
 			tJobProps.LivemapMarkerColor,
 			tJobProps.RadioFrequency,
 			tJobProps.QuickButtons,
-			tJobProps.DiscordGuildID,
-			tJobProps.DiscordSyncSettings,
 			tJobProps.LogoFileID,
 			tJobProps.Settings,
 		).
@@ -27,8 +25,6 @@ func (s *Store) SetJobProps(ctx context.Context, props *jobsprops.JobProps) erro
 			props.GetLivemapMarkerColor(),
 			dbutils.StringEmpty(props.GetRadioFrequency()),
 			props.GetQuickButtons(),
-			dbutils.StringEmpty(props.GetDiscordGuildId()),
-			props.GetDiscordSyncSettings(),
 			dbutils.Int64P(props.GetLogoFileId()),
 			props.GetSettings(),
 		).
@@ -36,12 +32,22 @@ func (s *Store) SetJobProps(ctx context.Context, props *jobsprops.JobProps) erro
 			tJobProps.LivemapMarkerColor.SET(mysql.RawString("VALUES(`livemap_marker_color`)")),
 			tJobProps.RadioFrequency.SET(mysql.RawString("VALUES(`radio_frequency`)")),
 			tJobProps.QuickButtons.SET(mysql.RawString("VALUES(`quick_buttons`)")),
-			tJobProps.DiscordGuildID.SET(mysql.RawString("VALUES(`discord_guild_id`)")),
-			tJobProps.DiscordSyncSettings.SET(mysql.RawString("VALUES(`discord_sync_settings`)")),
 			tJobProps.LogoFileID.SET(mysql.RawInt("VALUES(`logo_file_id`)")),
 			tJobProps.Settings.SET(mysql.RawString("VALUES(`settings`)")),
 		)
 
+	_, err := stmt.ExecContext(ctx, s.db)
+	return err
+}
+
+func (s *Store) SetJobDiscordSettings(ctx context.Context, props *jobsprops.JobProps) error {
+	t := table.FivenetJobProps
+	stmt := t.INSERT(t.Job, t.DiscordGuildID, t.DiscordSyncSettings).
+		VALUES(props.GetJob(), dbutils.StringEmpty(props.GetDiscordGuildId()), props.GetDiscordSyncSettings()).
+		ON_DUPLICATE_KEY_UPDATE(
+			t.DiscordGuildID.SET(mysql.RawString("VALUES(`discord_guild_id`)")),
+			t.DiscordSyncSettings.SET(mysql.RawString("VALUES(`discord_sync_settings`)")),
+		)
 	_, err := stmt.ExecContext(ctx, s.db)
 	return err
 }

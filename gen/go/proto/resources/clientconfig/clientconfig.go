@@ -26,7 +26,7 @@ func BuildClientConfig(
 			Providers:     providers,
 		},
 		Discord: &Discord{
-			BotEnabled: appCfg.GetDiscord().GetBotId() != "",
+			BotEnabled: cfg.Discord.Enabled && appCfg.GetDiscord().GetBotId() != "",
 		},
 		Website: &settings.Website{
 			Links: &settings.Links{

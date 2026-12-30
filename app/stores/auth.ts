@@ -317,7 +317,7 @@ export const useAuthStore = defineStore(
         const setAuthorizationState = (authorization: AuthorizationState | undefined): void => {
             const perms = authorization?.permissions ?? [];
             const attrs = authorization?.attributes ?? [];
-            permissions.value = [...perms].sort();
+            permissions.value = [...perms].sort((a, b) => a.guardName.localeCompare(b.guardName));
             attributes.value = [...attrs].sort();
             canBeSuperuser.value = perms.some((p) => p.guardName === superuserCanBePermGuard);
         };

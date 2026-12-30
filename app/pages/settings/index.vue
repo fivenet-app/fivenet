@@ -5,6 +5,7 @@ import SystemStatus from '~/components/settings/SystemStatus.vue';
 import type { CardElement } from '~/utils/types';
 
 const { t } = useI18n();
+const appConfig = useAppConfig();
 
 useHead({
     title: 'common.control_panel',
@@ -16,6 +17,7 @@ definePageMeta({
     permission: [
         'internal.Superuser/ConfigAdmin',
         'settings.SettingsService/GetJobProps',
+        'settings.SettingsService/GetJobDiscordSettings',
         'settings.SettingsService/GetRoles',
         'settings.SettingsService/ViewAuditLog',
         'settings.LawsService/CreateOrUpdateLawBook',
@@ -35,6 +37,17 @@ const items = computed<CardElement[]>(() => [
         permission: 'settings.SettingsService/GetJobProps' as Perms,
         icon: 'i-mdi-tune',
     },
+    ...(appConfig.discord.botEnabled
+        ? [
+              {
+                  label: t('common.discord'),
+                  description: t('components.settings.job_props.discord_sync_settings.subtitle'),
+                  to: '/settings/discord',
+                  permission: 'settings.SettingsService/GetJobDiscordSettings' as Perms,
+                  icon: 'i-simple-icons-discord',
+              },
+          ]
+        : []),
     {
         label: t('common.role', 2),
         description: t('components.settings.role_view.add_permission'),

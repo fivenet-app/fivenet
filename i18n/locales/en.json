@@ -3062,6 +3062,7 @@
                 "quick_buttons": "Quick Access Buttons",
                 "quick_buttons_description": "Enable quick access to the penalty calculator for this job.",
                 "discord_sync_settings": {
+                    "disabled": "Discord integration is disabled.",
                     "title": "Discord Bot Settings",
                     "subtitle": "Manage the basic Discord Bot settings. To get started with the Discord bot, invite the bot, set your Discord server ID below, and configure the settings as you want.",
                     "discord_guild_id": "Discord Guild/ Server ID",
@@ -6242,6 +6243,14 @@
                 "SetJobProps": {
                     "key": "Set Job Properties",
                     "description": "Set your job's properties."
+                },
+                "GetJobDiscordSettings": {
+                    "key": "View Discord Settings",
+                    "description": "View your job’s Discord settings."
+                },
+                "SetJobDiscordSettings": {
+                    "key": "Set Discord Settings",
+                    "description": "Change your job’s Discord settings."
                 },
                 "GetRoles": {
                     "key": "View Roles",

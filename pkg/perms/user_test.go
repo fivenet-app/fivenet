@@ -286,6 +286,10 @@ func TestGetPermissionsOfUserFiltersDeniedPermissions(t *testing.T) {
 	ps := newTestPerms()
 	addTestPermission(ps, 1, testNamespace, testService, testNameView)
 	addTestPermission(ps, 2, testNamespace, testService, testNameEdit)
+	order, icon := int32(42), "i-mdi-pencil"
+	permission, ok := ps.permsMap.Load(2)
+	require.True(t, ok)
+	permission.Order, permission.Icon = &order, &icon
 	addTestRole(ps, 100, DefaultRoleJob, 0, map[int64]bool{
 		1: true,
 		2: true,
@@ -303,6 +307,10 @@ func TestGetPermissionsOfUserFiltersDeniedPermissions(t *testing.T) {
 
 	require.Len(t, perms, 1)
 	assert.Equal(t, BuildGuard(testNamespace, testService, testNameEdit), perms[0].GetGuardName())
+	require.NotNil(t, perms[0].Order)
+	require.NotNil(t, perms[0].Icon)
+	assert.Equal(t, order, *perms[0].Order)
+	assert.Equal(t, icon, *perms[0].Icon)
 }
 
 func TestAttrUsesClosestRoleGradeAndReturnsClone(t *testing.T) {

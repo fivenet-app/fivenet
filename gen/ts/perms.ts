@@ -134,8 +134,10 @@ export type GRPCServicePerms =
 	| 'settings.PropertyService/UpdatePropertyDefinition'
 	| 'settings.SettingsService/CreateRole'
 	| 'settings.SettingsService/DeleteRole'
+	| 'settings.SettingsService/GetJobDiscordSettings'
 	| 'settings.SettingsService/GetJobProps'
 	| 'settings.SettingsService/GetRoles'
+	| 'settings.SettingsService/SetJobDiscordSettings'
 	| 'settings.SettingsService/SetJobProps'
 	| 'settings.SettingsService/UpdateRolePerms'
 	| 'settings.SettingsService/ViewAuditLog'
@@ -266,8 +268,10 @@ export const GRPCServiceMethods = [
 	'settings.PropertyService/UpdatePropertyDefinition',
 	'settings.SettingsService/CreateRole',
 	'settings.SettingsService/DeleteRole',
+	'settings.SettingsService/GetJobDiscordSettings',
 	'settings.SettingsService/GetJobProps',
 	'settings.SettingsService/GetRoles',
+	'settings.SettingsService/SetJobDiscordSettings',
 	'settings.SettingsService/SetJobProps',
 	'settings.SettingsService/UpdateRolePerms',
 	'settings.SettingsService/ViewAuditLog',
@@ -568,9 +572,13 @@ export const PermAttributes = {
 	},
 	'settings.SettingsService/DeleteRole': {
 	},
+	'settings.SettingsService/GetJobDiscordSettings': {
+	},
 	'settings.SettingsService/GetJobProps': {
 	},
 	'settings.SettingsService/GetRoles': {
+	},
+	'settings.SettingsService/SetJobDiscordSettings': {
 	},
 	'settings.SettingsService/SetJobProps': {
 	},

@@ -30,6 +30,10 @@ import type { GetRoleResponse } from "./settings";
 import type { GetRoleRequest } from "./settings";
 import type { GetRolesResponse } from "./settings";
 import type { GetRolesRequest } from "./settings";
+import type { SetJobDiscordSettingsResponse } from "./settings";
+import type { SetJobDiscordSettingsRequest } from "./settings";
+import type { GetJobDiscordSettingsResponse } from "./settings";
+import type { GetJobDiscordSettingsRequest } from "./settings";
 import type { SetJobPropsResponse } from "./settings";
 import type { SetJobPropsRequest } from "./settings";
 import { stackIntercept } from "@protobuf-ts/runtime-rpc";
@@ -49,6 +53,14 @@ export interface ISettingsServiceClient {
      * @generated from protobuf rpc: SetJobProps
      */
     setJobProps(input: SetJobPropsRequest, options?: RpcOptions): UnaryCall<SetJobPropsRequest, SetJobPropsResponse>;
+    /**
+     * @generated from protobuf rpc: GetJobDiscordSettings
+     */
+    getJobDiscordSettings(input: GetJobDiscordSettingsRequest, options?: RpcOptions): UnaryCall<GetJobDiscordSettingsRequest, GetJobDiscordSettingsResponse>;
+    /**
+     * @generated from protobuf rpc: SetJobDiscordSettings
+     */
+    setJobDiscordSettings(input: SetJobDiscordSettingsRequest, options?: RpcOptions): UnaryCall<SetJobDiscordSettingsRequest, SetJobDiscordSettingsResponse>;
     /**
      * @generated from protobuf rpc: GetRoles
      */
@@ -126,73 +138,87 @@ export class SettingsServiceClient implements ISettingsServiceClient, ServiceInf
         return stackIntercept<SetJobPropsRequest, SetJobPropsResponse>("unary", this._transport, method, opt, input);
     }
     /**
+     * @generated from protobuf rpc: GetJobDiscordSettings
+     */
+    getJobDiscordSettings(input: GetJobDiscordSettingsRequest, options?: RpcOptions): UnaryCall<GetJobDiscordSettingsRequest, GetJobDiscordSettingsResponse> {
+        const method = this.methods[2], opt = this._transport.mergeOptions(options);
+        return stackIntercept<GetJobDiscordSettingsRequest, GetJobDiscordSettingsResponse>("unary", this._transport, method, opt, input);
+    }
+    /**
+     * @generated from protobuf rpc: SetJobDiscordSettings
+     */
+    setJobDiscordSettings(input: SetJobDiscordSettingsRequest, options?: RpcOptions): UnaryCall<SetJobDiscordSettingsRequest, SetJobDiscordSettingsResponse> {
+        const method = this.methods[3], opt = this._transport.mergeOptions(options);
+        return stackIntercept<SetJobDiscordSettingsRequest, SetJobDiscordSettingsResponse>("unary", this._transport, method, opt, input);
+    }
+    /**
      * @generated from protobuf rpc: GetRoles
      */
     getRoles(input: GetRolesRequest, options?: RpcOptions): UnaryCall<GetRolesRequest, GetRolesResponse> {
-        const method = this.methods[2], opt = this._transport.mergeOptions(options);
+        const method = this.methods[4], opt = this._transport.mergeOptions(options);
         return stackIntercept<GetRolesRequest, GetRolesResponse>("unary", this._transport, method, opt, input);
     }
     /**
      * @generated from protobuf rpc: GetRole
      */
     getRole(input: GetRoleRequest, options?: RpcOptions): UnaryCall<GetRoleRequest, GetRoleResponse> {
-        const method = this.methods[3], opt = this._transport.mergeOptions(options);
+        const method = this.methods[5], opt = this._transport.mergeOptions(options);
         return stackIntercept<GetRoleRequest, GetRoleResponse>("unary", this._transport, method, opt, input);
     }
     /**
      * @generated from protobuf rpc: CreateRole
      */
     createRole(input: CreateRoleRequest, options?: RpcOptions): UnaryCall<CreateRoleRequest, CreateRoleResponse> {
-        const method = this.methods[4], opt = this._transport.mergeOptions(options);
+        const method = this.methods[6], opt = this._transport.mergeOptions(options);
         return stackIntercept<CreateRoleRequest, CreateRoleResponse>("unary", this._transport, method, opt, input);
     }
     /**
      * @generated from protobuf rpc: DeleteRole
      */
     deleteRole(input: DeleteRoleRequest, options?: RpcOptions): UnaryCall<DeleteRoleRequest, DeleteRoleResponse> {
-        const method = this.methods[5], opt = this._transport.mergeOptions(options);
+        const method = this.methods[7], opt = this._transport.mergeOptions(options);
         return stackIntercept<DeleteRoleRequest, DeleteRoleResponse>("unary", this._transport, method, opt, input);
     }
     /**
      * @generated from protobuf rpc: UpdateRolePerms
      */
     updateRolePerms(input: UpdateRolePermsRequest, options?: RpcOptions): UnaryCall<UpdateRolePermsRequest, UpdateRolePermsResponse> {
-        const method = this.methods[6], opt = this._transport.mergeOptions(options);
+        const method = this.methods[8], opt = this._transport.mergeOptions(options);
         return stackIntercept<UpdateRolePermsRequest, UpdateRolePermsResponse>("unary", this._transport, method, opt, input);
     }
     /**
      * @generated from protobuf rpc: GetPermissions
      */
     getPermissions(input: GetPermissionsRequest, options?: RpcOptions): UnaryCall<GetPermissionsRequest, GetPermissionsResponse> {
-        const method = this.methods[7], opt = this._transport.mergeOptions(options);
+        const method = this.methods[9], opt = this._transport.mergeOptions(options);
         return stackIntercept<GetPermissionsRequest, GetPermissionsResponse>("unary", this._transport, method, opt, input);
     }
     /**
      * @generated from protobuf rpc: GetEffectivePermissions
      */
     getEffectivePermissions(input: GetEffectivePermissionsRequest, options?: RpcOptions): UnaryCall<GetEffectivePermissionsRequest, GetEffectivePermissionsResponse> {
-        const method = this.methods[8], opt = this._transport.mergeOptions(options);
+        const method = this.methods[10], opt = this._transport.mergeOptions(options);
         return stackIntercept<GetEffectivePermissionsRequest, GetEffectivePermissionsResponse>("unary", this._transport, method, opt, input);
     }
     /**
      * @generated from protobuf rpc: ViewAuditLog
      */
     viewAuditLog(input: ViewAuditLogRequest, options?: RpcOptions): UnaryCall<ViewAuditLogRequest, ViewAuditLogResponse> {
-        const method = this.methods[9], opt = this._transport.mergeOptions(options);
+        const method = this.methods[11], opt = this._transport.mergeOptions(options);
         return stackIntercept<ViewAuditLogRequest, ViewAuditLogResponse>("unary", this._transport, method, opt, input);
     }
     /**
      * @generated from protobuf rpc: ListDiscordChannels
      */
     listDiscordChannels(input: ListDiscordChannelsRequest, options?: RpcOptions): UnaryCall<ListDiscordChannelsRequest, ListDiscordChannelsResponse> {
-        const method = this.methods[10], opt = this._transport.mergeOptions(options);
+        const method = this.methods[12], opt = this._transport.mergeOptions(options);
         return stackIntercept<ListDiscordChannelsRequest, ListDiscordChannelsResponse>("unary", this._transport, method, opt, input);
     }
     /**
      * @generated from protobuf rpc: ListUserGuilds
      */
     listUserGuilds(input: ListUserGuildsRequest, options?: RpcOptions): UnaryCall<ListUserGuildsRequest, ListUserGuildsResponse> {
-        const method = this.methods[11], opt = this._transport.mergeOptions(options);
+        const method = this.methods[13], opt = this._transport.mergeOptions(options);
         return stackIntercept<ListUserGuildsRequest, ListUserGuildsResponse>("unary", this._transport, method, opt, input);
     }
     /**
@@ -203,14 +229,14 @@ export class SettingsServiceClient implements ISettingsServiceClient, ServiceInf
      * @generated from protobuf rpc: UploadJobLogo
      */
     uploadJobLogo(options?: RpcOptions): ClientStreamingCall<UploadFileRequest, UploadFileResponse> {
-        const method = this.methods[12], opt = this._transport.mergeOptions(options);
+        const method = this.methods[14], opt = this._transport.mergeOptions(options);
         return stackIntercept<UploadFileRequest, UploadFileResponse>("clientStreaming", this._transport, method, opt);
     }
     /**
      * @generated from protobuf rpc: DeleteJobLogo
      */
     deleteJobLogo(input: DeleteJobLogoRequest, options?: RpcOptions): UnaryCall<DeleteJobLogoRequest, DeleteJobLogoResponse> {
-        const method = this.methods[13], opt = this._transport.mergeOptions(options);
+        const method = this.methods[15], opt = this._transport.mergeOptions(options);
         return stackIntercept<DeleteJobLogoRequest, DeleteJobLogoResponse>("unary", this._transport, method, opt, input);
     }
 }

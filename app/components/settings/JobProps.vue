@@ -22,7 +22,7 @@ import NotSupportedTabletBlock from '../partials/NotSupportedTabletBlock.vue';
 import SelectMenu from '../partials/SelectMenu.vue';
 import { removeJobLogo } from './jobPropsLogo';
 
-const { t } = useI18n();
+const props = withDefaults(defineProps<{ discord?: boolean }>(), { discord: false });
 
 const overlay = useOverlay();
 
@@ -40,7 +40,7 @@ const notifications = useNotificationsStore();
 
 const settingsSettingsClient = await getSettingsSettingsClient();
 
-const schema = z.object({
+const fullSchema = z.object({
     livemapMarkerColor: z.coerce.string().length(7),
     quickButtons: z.object({
         penaltyCalculator: z.coerce.boolean(),
@@ -87,7 +87,11 @@ const schema = z.object({
     }),
 });
 
-type Schema = z.output<typeof schema>;
+const schema = props.discord
+    ? fullSchema.pick({ discordGuildId: true, discordSyncSettings: true })
+    : fullSchema.omit({ discordGuildId: true, discordSyncSettings: true });
+
+type Schema = z.output<typeof fullSchema>;
 
 const state = reactive<Schema>({
     livemapMarkerColor: '',
@@ -131,15 +135,29 @@ const state = reactive<Schema>({
 const pendingJobLogo = ref<File | undefined>();
 const logoCacheBuster = ref(0);
 const isDeletingJobLogo = ref(false);
-const { hasUnsavedChanges, syncSnapshot } = useSnapshotChanges(state, {
-    dirty: computed(() => pendingJobLogo.value !== undefined),
-});
+const { hasUnsavedChanges, syncSnapshot } = useSnapshotChanges(
+    computed(() =>
+        props.discord
+            ? { discordGuildId: state.discordGuildId, discordSyncSettings: state.discordSyncSettings }
+            : {
+                  livemapMarkerColor: state.livemapMarkerColor,
+                  quickButtons: state.quickButtons,
+                  radioFrequency: state.radioFrequency,
+                  settings: state.settings,
+              },
+    ),
+    {
+        dirty: computed(() => pendingJobLogo.value !== undefined),
+    },
+);
 
 async function getJobProps(signal: AbortSignal): Promise<JobProps> {
     try {
-        const call = settingsSettingsClient.getJobProps({}, { abort: signal });
-        const { response } = await call;
-
+        if (props.discord) {
+            const { response } = await settingsSettingsClient.getJobDiscordSettings({}, { abort: signal });
+            return JobProps.create({ job: authJobProps.value?.job ?? '', ...response });
+        }
+        const { response } = await settingsSettingsClient.getJobProps({}, { abort: signal });
         return response.jobProps!;
     } catch (e) {
         handleGRPCError(e as RpcError);
@@ -152,10 +170,39 @@ const {
     status,
     refresh,
     error,
-} = useAuthedLazyAsyncData('capabilities', 'settings-jobprops', ({ signal }) => getJobProps(signal));
+} = useAuthedLazyAsyncData(
+    'capabilities',
+    props.discord ? 'settings-job-discord' : 'settings-jobprops',
+    ({ signal }) => getJobProps(signal),
+    { enabled: computed(() => !props.discord || appConfig.discord.botEnabled) },
+);
 
 async function setJobProps(values: Schema): Promise<void> {
     if (!jobProps.value) return;
+
+    if (props.discord) {
+        try {
+            const { response } = await settingsSettingsClient.setJobDiscordSettings({
+                discordGuildId: values.discordGuildId.trim() || undefined,
+                discordSyncSettings: values.discordSyncSettings,
+            });
+            if (response.jobProps) {
+                jobProps.value = response.jobProps;
+                authStore.setJobProps(response.jobProps);
+                setSettingsValues();
+                hasRemoteJobPropsChange.value = false;
+            }
+            notifications.add({
+                title: { key: 'notifications.settings.job_props.title', parameters: {} },
+                description: { key: 'notifications.settings.job_props.content', parameters: {} },
+                type: NotificationType.SUCCESS,
+            });
+        } catch (e) {
+            handleGRPCError(e as RpcError);
+            throw e;
+        }
+        return;
+    }
 
     if (pendingJobLogo.value) {
         const file = pendingJobLogo.value;
@@ -211,8 +258,6 @@ async function setJobProps(values: Schema): Promise<void> {
     jobProps.value.livemapMarkerColor = values.livemapMarkerColor;
     jobProps.value.quickButtons = values.quickButtons;
     jobProps.value.radioFrequency = values.radioFrequency;
-    jobProps.value.discordGuildId = values.discordGuildId.trim().length > 0 ? values.discordGuildId : undefined;
-    jobProps.value.discordSyncSettings = values.discordSyncSettings;
     if (!jobProps.value.settings) {
         jobProps.value.settings = {
             absencePastDays: 7,
@@ -224,7 +269,14 @@ async function setJobProps(values: Schema): Promise<void> {
 
     try {
         const { response } = await settingsSettingsClient.setJobProps({
-            jobProps: jobProps.value,
+            jobProps: JobProps.create({
+                job: jobProps.value.job,
+                livemapMarkerColor: values.livemapMarkerColor,
+                quickButtons: values.quickButtons,
+                radioFrequency: values.radioFrequency,
+                logoFileId: jobProps.value.logoFileId,
+                settings: jobProps.value.settings,
+            }),
         });
 
         notifications.add({
@@ -249,49 +301,42 @@ async function setJobProps(values: Schema): Promise<void> {
 function setSettingsValues(): void {
     if (!jobProps.value) return;
 
-    if (jobProps.value.livemapMarkerColor) {
-        state.livemapMarkerColor = jobProps.value.livemapMarkerColor;
+    const current = JobProps.clone(jobProps.value);
+
+    if (current.livemapMarkerColor) {
+        state.livemapMarkerColor = current.livemapMarkerColor;
     }
-    if (jobProps.value.quickButtons) {
-        state.quickButtons = jobProps.value.quickButtons;
+    if (current.quickButtons) {
+        state.quickButtons = current.quickButtons;
     }
-    if (jobProps.value.radioFrequency) {
-        state.radioFrequency = jobProps.value.radioFrequency;
-    }
-    if (jobProps.value.discordGuildId) {
-        state.discordGuildId = jobProps.value.discordGuildId;
-    }
-    if (jobProps.value.discordSyncSettings) {
-        state.discordSyncSettings.dryRun = jobProps.value.discordSyncSettings.dryRun;
-        state.discordSyncSettings.statusLog = jobProps.value.discordSyncSettings.statusLog;
-        if (jobProps.value.discordSyncSettings.statusLogSettings) {
-            state.discordSyncSettings.statusLogSettings = jobProps.value.discordSyncSettings.statusLogSettings;
+    state.radioFrequency = current.radioFrequency ?? '';
+    state.discordGuildId = current.discordGuildId ?? '';
+    if (current.discordSyncSettings) {
+        state.discordSyncSettings.dryRun = current.discordSyncSettings.dryRun;
+        state.discordSyncSettings.statusLog = current.discordSyncSettings.statusLog;
+        if (current.discordSyncSettings.statusLogSettings) {
+            state.discordSyncSettings.statusLogSettings = current.discordSyncSettings.statusLogSettings;
         }
-        state.discordSyncSettings.userInfoSync = jobProps.value.discordSyncSettings.userInfoSync;
-        if (jobProps.value.discordSyncSettings.userInfoSyncSettings) {
-            state.discordSyncSettings.userInfoSyncSettings = jobProps.value.discordSyncSettings.userInfoSyncSettings;
+        state.discordSyncSettings.userInfoSync = current.discordSyncSettings.userInfoSync;
+        if (current.discordSyncSettings.userInfoSyncSettings) {
+            state.discordSyncSettings.userInfoSyncSettings = current.discordSyncSettings.userInfoSyncSettings;
 
             state.discordSyncSettings.userInfoSyncSettings.employeeRoleFormat =
                 state.discordSyncSettings.userInfoSyncSettings.employeeRoleFormat.replaceAll('%s', '%job%');
         }
-        state.discordSyncSettings.jobsAbsence = jobProps.value.discordSyncSettings.jobsAbsence;
-        if (jobProps.value.discordSyncSettings.jobsAbsenceSettings) {
-            state.discordSyncSettings.jobsAbsenceSettings = jobProps.value.discordSyncSettings.jobsAbsenceSettings;
+        state.discordSyncSettings.jobsAbsence = current.discordSyncSettings.jobsAbsence;
+        if (current.discordSyncSettings.jobsAbsenceSettings) {
+            state.discordSyncSettings.jobsAbsenceSettings = current.discordSyncSettings.jobsAbsenceSettings;
         }
-        if (jobProps.value.discordSyncSettings.groupSyncSettings) {
-            state.discordSyncSettings.groupSyncSettings = jobProps.value.discordSyncSettings.groupSyncSettings;
+        if (current.discordSyncSettings.groupSyncSettings) {
+            state.discordSyncSettings.groupSyncSettings = current.discordSyncSettings.groupSyncSettings;
         }
 
-        selectedChange.value = jobProps.value.discordSyncChanges?.changes.at(
-            jobProps.value.discordSyncChanges?.changes.length - 1,
-        );
+        selectedChange.value = current.discordSyncChanges?.changes.at(current.discordSyncChanges?.changes.length - 1);
 
-        state.discordSyncSettings.qualificationsRoleFormat = jobProps.value.discordSyncSettings.qualificationsRoleFormat;
-
-        if (jobProps.value.settings) {
-            state.settings = jobProps.value.settings;
-        }
+        state.discordSyncSettings.qualificationsRoleFormat = current.discordSyncSettings.qualificationsRoleFormat;
     }
+    if (current.settings) state.settings = current.settings;
 
     syncSnapshot();
 }
@@ -322,7 +367,22 @@ watch(authJobProps, (updatedJobProps) => {
     const currentJobProps = jobProps.value;
     if (!updatedJobProps || !currentJobProps || updatedJobProps.job !== currentJobProps.job) return;
 
-    if (JobProps.equals(updatedJobProps, currentJobProps)) return;
+    const relevant = (p: JobProps) =>
+        props.discord
+            ? {
+                  guild: p.discordGuildId,
+                  settings: p.discordSyncSettings,
+                  lastSync: p.discordLastSync,
+                  changes: p.discordSyncChanges,
+              }
+            : {
+                  color: p.livemapMarkerColor,
+                  quickButtons: p.quickButtons,
+                  radio: p.radioFrequency,
+                  settings: p.settings,
+                  logo: p.logoFileId,
+              };
+    if (JSON.stringify(relevant(updatedJobProps)) === JSON.stringify(relevant(currentJobProps))) return;
 
     // The current save updates this page from its SetJobProps response. Ignore
     // any stream event that races with that request to avoid a false conflict.
@@ -351,11 +411,11 @@ watch(authJobProps, (updatedJobProps) => {
     jobProps.value = { ...updatedJobProps };
 });
 
-const canEdit = can('settings.SettingsService/SetJobProps');
+const canEdit = can(props.discord ? 'settings.SettingsService/SetJobDiscordSettings' : 'settings.SettingsService/SetJobProps');
 
 const dcConnectRequired = ref<boolean>(false);
 const { data: userGuilds } = useAuthedLazyAsyncData('capabilities', 'settings-userguilds', ({ signal }) => listGuilds(signal), {
-    immediate: appConfig.discord.botEnabled,
+    immediate: props.discord && appConfig.discord.botEnabled,
     transform: (guilds) =>
         guilds.map((guild) => ({
             ...guild,
@@ -401,7 +461,7 @@ async function searchChannels() {
     }
 }
 
-const { invalidContainers, onError } = useFormNavigation(
+const { onError } = useFormNavigation(
     schema,
     () => state,
     {
@@ -412,43 +472,8 @@ const { invalidContainers, onError } = useFormNavigation(
         discordGuildId: 'discord',
         discordSyncSettings: 'discord',
     },
-    (tab) => router.push({ query: { ...route.query, tab }, hash: '#control-active-item' }),
+    () => {},
 );
-
-const items = computed(() =>
-    [
-        {
-            slot: 'jobprops' as const,
-            label: t('components.settings.job_props.job_properties'),
-            icon: 'i-mdi-settings',
-            value: 'jobprops',
-        },
-        {
-            slot: 'discord' as const,
-            label: t('common.discord'),
-            icon: 'i-simple-icons-discord',
-            value: 'discord',
-            disabled: !appConfig.discord.botEnabled,
-        },
-    ].map((item) => ({
-        ...item,
-        label: invalidContainers.value.has(item.value) ? `${item.label} (${t('common.form_validation_error')})` : item.label,
-        icon: invalidContainers.value.has(item.value) ? 'i-mdi-alert-circle' : item.icon,
-    })),
-);
-
-const route = useRoute();
-const router = useRouter();
-
-const selectedTab = computed({
-    get() {
-        return (route.query.tab as string) || 'jobprops';
-    },
-    set(tab) {
-        // Hash is specified here to prevent the page from scrolling to the top
-        router.push({ query: { tab: tab }, hash: '#control-active-item' });
-    },
-});
 
 const { resizeAndUpload } = useFileUploader((opts) => settingsSettingsClient.uploadJobLogo(opts), 'jobprops', 0);
 const { uploadImages } = useImageUpload();
@@ -483,9 +508,8 @@ const selectedChange = ref<DiscordSyncChange | undefined>();
 
 const formRef = useTemplateRef('formRef');
 
-const { submit, isSubmitting, canSubmit } = useSubmitGuard(async (event: FormSubmitEvent<Schema>) => {
-    if (event.submitter?.getAttribute('role') === 'tab') return;
-    await setJobProps(event.data);
+const { submit, isSubmitting, canSubmit } = useSubmitGuard(async (event: FormSubmitEvent<z.output<typeof schema>>) => {
+    await setJobProps({ ...state, ...event.data });
 });
 
 const confirmModal = overlay.create(ConfirmModal);
@@ -494,7 +518,9 @@ const confirmModal = overlay.create(ConfirmModal);
 <template>
     <UDashboardPanel :ui="{ root: 'pb-(--page-content-bottom-offset)', body: 'p-0 sm:p-0 gap-0 sm:gap-0' }">
         <template #header>
-            <UDashboardNavbar :title="$t('components.settings.job_props.job_properties')">
+            <UDashboardNavbar
+                :title="props.discord ? $t('common.discord') : $t('components.settings.job_props.job_properties')"
+            >
                 <template #leading>
                     <UDashboardSidebarCollapse />
                 </template>
@@ -503,7 +529,7 @@ const confirmModal = overlay.create(ConfirmModal);
                     <PartialsBackButton fallback-to="/settings" />
 
                     <UButton
-                        v-if="!!jobProps && canEdit"
+                        v-if="!!jobProps && canEdit && (!props.discord || appConfig.discord.botEnabled)"
                         trailing-icon="i-mdi-content-save"
                         :disabled="!canSubmit || !hasUnsavedChanges"
                         :loading="isSubmitting"
@@ -516,6 +542,12 @@ const confirmModal = overlay.create(ConfirmModal);
 
         <template #body>
             <StreamerModeAlert v-if="streamerMode" />
+            <UAlert
+                v-else-if="props.discord && !appConfig.discord.botEnabled"
+                class="m-4"
+                color="warning"
+                :title="$t('components.settings.job_props.discord_sync_settings.disabled')"
+            />
             <UForm v-else ref="formRef" :schema="schema" :state="state" @submit="submit" @error="onError">
                 <DataErrorBlock
                     v-if="error"
@@ -531,15 +563,8 @@ const confirmModal = overlay.create(ConfirmModal);
                 />
 
                 <template v-else-if="isRequestPending(status) || jobProps">
-                    <UTabs
-                        v-model="selectedTab"
-                        class="w-full"
-                        :items="items"
-                        variant="link"
-                        :ui="{ content: 'p-4 flex flex-col gap-4 max-w-(--ui-container) mx-auto' }"
-                        :unmount-on-hide="false"
-                    >
-                        <template #jobprops>
+                    <div class="mx-auto flex max-w-(--ui-container) flex-col gap-4 p-4">
+                        <template v-if="!props.discord">
                             <div v-if="isRequestPending(status)" class="space-y-1 px-4">
                                 <USkeleton v-for="idx in 5" :key="idx" class="h-20 w-full" />
                             </div>
@@ -697,7 +722,7 @@ const confirmModal = overlay.create(ConfirmModal);
                             </UPageCard>
                         </template>
 
-                        <template v-if="appConfig.discord.botEnabled" #discord>
+                        <template v-else-if="appConfig.discord.botEnabled">
                             <div v-if="isRequestPending(status)" class="space-y-1 px-4">
                                 <USkeleton v-for="idx in 10" :key="idx" class="h-20 w-full" />
                             </div>
@@ -1469,7 +1494,7 @@ const confirmModal = overlay.create(ConfirmModal);
                                 </UFormField>
                             </UPageCard>
                         </template>
-                    </UTabs>
+                    </div>
                 </template>
             </UForm>
         </template>

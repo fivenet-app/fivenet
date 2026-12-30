@@ -22,6 +22,8 @@ const _ = grpc.SupportPackageIsVersion9
 const (
 	SettingsService_GetJobProps_FullMethodName             = "/services.settings.SettingsService/GetJobProps"
 	SettingsService_SetJobProps_FullMethodName             = "/services.settings.SettingsService/SetJobProps"
+	SettingsService_GetJobDiscordSettings_FullMethodName   = "/services.settings.SettingsService/GetJobDiscordSettings"
+	SettingsService_SetJobDiscordSettings_FullMethodName   = "/services.settings.SettingsService/SetJobDiscordSettings"
 	SettingsService_GetRoles_FullMethodName                = "/services.settings.SettingsService/GetRoles"
 	SettingsService_GetRole_FullMethodName                 = "/services.settings.SettingsService/GetRole"
 	SettingsService_CreateRole_FullMethodName              = "/services.settings.SettingsService/CreateRole"
@@ -42,6 +44,8 @@ const (
 type SettingsServiceClient interface {
 	GetJobProps(ctx context.Context, in *GetJobPropsRequest, opts ...grpc.CallOption) (*GetJobPropsResponse, error)
 	SetJobProps(ctx context.Context, in *SetJobPropsRequest, opts ...grpc.CallOption) (*SetJobPropsResponse, error)
+	GetJobDiscordSettings(ctx context.Context, in *GetJobDiscordSettingsRequest, opts ...grpc.CallOption) (*GetJobDiscordSettingsResponse, error)
+	SetJobDiscordSettings(ctx context.Context, in *SetJobDiscordSettingsRequest, opts ...grpc.CallOption) (*SetJobDiscordSettingsResponse, error)
 	GetRoles(ctx context.Context, in *GetRolesRequest, opts ...grpc.CallOption) (*GetRolesResponse, error)
 	GetRole(ctx context.Context, in *GetRoleRequest, opts ...grpc.CallOption) (*GetRoleResponse, error)
 	CreateRole(ctx context.Context, in *CreateRoleRequest, opts ...grpc.CallOption) (*CreateRoleResponse, error)
@@ -81,6 +85,26 @@ func (c *settingsServiceClient) SetJobProps(ctx context.Context, in *SetJobProps
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(SetJobPropsResponse)
 	err := c.cc.Invoke(ctx, SettingsService_SetJobProps_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *settingsServiceClient) GetJobDiscordSettings(ctx context.Context, in *GetJobDiscordSettingsRequest, opts ...grpc.CallOption) (*GetJobDiscordSettingsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetJobDiscordSettingsResponse)
+	err := c.cc.Invoke(ctx, SettingsService_GetJobDiscordSettings_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *settingsServiceClient) SetJobDiscordSettings(ctx context.Context, in *SetJobDiscordSettingsRequest, opts ...grpc.CallOption) (*SetJobDiscordSettingsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SetJobDiscordSettingsResponse)
+	err := c.cc.Invoke(ctx, SettingsService_SetJobDiscordSettings_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -216,6 +240,8 @@ func (c *settingsServiceClient) DeleteJobLogo(ctx context.Context, in *DeleteJob
 type SettingsServiceServer interface {
 	GetJobProps(context.Context, *GetJobPropsRequest) (*GetJobPropsResponse, error)
 	SetJobProps(context.Context, *SetJobPropsRequest) (*SetJobPropsResponse, error)
+	GetJobDiscordSettings(context.Context, *GetJobDiscordSettingsRequest) (*GetJobDiscordSettingsResponse, error)
+	SetJobDiscordSettings(context.Context, *SetJobDiscordSettingsRequest) (*SetJobDiscordSettingsResponse, error)
 	GetRoles(context.Context, *GetRolesRequest) (*GetRolesResponse, error)
 	GetRole(context.Context, *GetRoleRequest) (*GetRoleResponse, error)
 	CreateRole(context.Context, *CreateRoleRequest) (*CreateRoleResponse, error)
@@ -246,6 +272,12 @@ func (UnimplementedSettingsServiceServer) GetJobProps(context.Context, *GetJobPr
 }
 func (UnimplementedSettingsServiceServer) SetJobProps(context.Context, *SetJobPropsRequest) (*SetJobPropsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SetJobProps not implemented")
+}
+func (UnimplementedSettingsServiceServer) GetJobDiscordSettings(context.Context, *GetJobDiscordSettingsRequest) (*GetJobDiscordSettingsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetJobDiscordSettings not implemented")
+}
+func (UnimplementedSettingsServiceServer) SetJobDiscordSettings(context.Context, *SetJobDiscordSettingsRequest) (*SetJobDiscordSettingsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetJobDiscordSettings not implemented")
 }
 func (UnimplementedSettingsServiceServer) GetRoles(context.Context, *GetRolesRequest) (*GetRolesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetRoles not implemented")
@@ -336,6 +368,42 @@ func _SettingsService_SetJobProps_Handler(srv interface{}, ctx context.Context, 
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(SettingsServiceServer).SetJobProps(ctx, req.(*SetJobPropsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SettingsService_GetJobDiscordSettings_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetJobDiscordSettingsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SettingsServiceServer).GetJobDiscordSettings(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SettingsService_GetJobDiscordSettings_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SettingsServiceServer).GetJobDiscordSettings(ctx, req.(*GetJobDiscordSettingsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SettingsService_SetJobDiscordSettings_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetJobDiscordSettingsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SettingsServiceServer).SetJobDiscordSettings(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SettingsService_SetJobDiscordSettings_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SettingsServiceServer).SetJobDiscordSettings(ctx, req.(*SetJobDiscordSettingsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -559,6 +627,14 @@ var SettingsService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SetJobProps",
 			Handler:    _SettingsService_SetJobProps_Handler,
+		},
+		{
+			MethodName: "GetJobDiscordSettings",
+			Handler:    _SettingsService_GetJobDiscordSettings_Handler,
+		},
+		{
+			MethodName: "SetJobDiscordSettings",
+			Handler:    _SettingsService_SetJobDiscordSettings_Handler,
 		},
 		{
 			MethodName: "GetRoles",

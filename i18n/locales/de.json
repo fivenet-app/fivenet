@@ -739,7 +739,7 @@
         },
         "about": {
             "introduction": {
-                "pre_title": "Mehr Zeit für GTA V Roleplay.",
+                "pre_title": "Mehr Zeit für FiveM Roleplay.",
                 "title": "Ein besserer Arbeitsablauf",
                 "content": "Einfaches Suchen nach Bürgern und Fahrzeugen. Mit dem Dokumentzugriffssystem ist es einfach, Dokumente zu erstellen und sicher mit Ihren Kollegen zu teilen. Eine Karte, die die letzten Einsätze und die Standorte Ihrer Kollegen anzeigt.",
                 "feature_one": {
@@ -1910,7 +1910,7 @@
         },
         "debug_info": {
             "title": "Debug-Informationen",
-            "subtitle": "Wichtige Informationen bei der Meldung von Problemen mit FiveM.",
+            "subtitle": "Wichtige Informationen bei der Meldung von Problemen mit FiveNet.",
             "perms": "Aktuelle Berechtigungen",
             "active_char_id": "ID des aktiven Charakters",
             "account_id": "Account-ID",
@@ -3062,6 +3062,7 @@
                 "quick_buttons": "Schnellzugriff Knöpfe",
                 "quick_buttons_description": "Schnellzugriff auf den Strafrechner für diesen Job aktivieren.",
                 "discord_sync_settings": {
+                    "disabled": "Die Discord-Integration ist deaktiviert.",
                     "title": "Discord-Bot-Einstellungen",
                     "subtitle": "Verwalte die Discord-Bot-Einstellungen. Um mit dem Discord-Bot loszulegen, laden Sie den Bot ein, legen Sie unten Ihre Discord-Server-ID fest und konfigurieren Sie die Einstellungen nach Wunsch.",
                     "discord_guild_id": "Discord Guild/Server ID",
@@ -6242,6 +6243,14 @@
                 "SetJobProps": {
                     "key": "Job Eigenschaften ändern",
                     "description": "Setze Eigenschaften deines Jobs."
+                },
+                "GetJobDiscordSettings": {
+                    "key": "Discord-Einstellungen ansehen",
+                    "description": "Die Discord-Einstellungen deines Jobs anzeigen."
+                },
+                "SetJobDiscordSettings": {
+                    "key": "Discord-Einstellungen ändern",
+                    "description": "Die Discord-Einstellungen deines Jobs ändern."
                 },
                 "GetRoles": {
                     "key": "Rollen ansehen",

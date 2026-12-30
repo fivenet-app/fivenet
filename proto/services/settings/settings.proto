@@ -11,12 +11,28 @@ import "resources/common/database/database.proto";
 import "resources/discord/discord.proto";
 import "resources/file/filestore.proto";
 import "resources/jobs/props/props.proto";
+import "resources/jobs/settings/settings.proto";
 import "resources/permissions/attributes/attributes.proto";
 import "resources/permissions/permissions/permissions.proto";
 import "resources/settings/perms.proto";
 import "resources/timestamp/timestamp.proto";
 
 option go_package = "github.com/fivenet-app/fivenet/v2026/gen/go/proto/services/settings;settings";
+
+message GetJobDiscordSettingsRequest {}
+message GetJobDiscordSettingsResponse {
+  optional string discord_guild_id = 1;
+  resources.jobs.settings.DiscordSyncSettings discord_sync_settings = 2;
+  optional resources.timestamp.Timestamp discord_last_sync = 3;
+  optional resources.jobs.settings.DiscordSyncChanges discord_sync_changes = 4;
+}
+message SetJobDiscordSettingsRequest {
+  optional string discord_guild_id = 1 [(buf.validate.field).string.max_len = 48];
+  resources.jobs.settings.DiscordSyncSettings discord_sync_settings = 2 [(buf.validate.field).required = true];
+}
+message SetJobDiscordSettingsResponse {
+  resources.jobs.props.JobProps job_props = 1;
+}
 
 message GetJobPropsRequest {}
 
@@ -176,6 +192,13 @@ service SettingsService {
     option (codegen.perms.perms) = {enabled: true};
   }
 
+  rpc GetJobDiscordSettings(GetJobDiscordSettingsRequest) returns (GetJobDiscordSettingsResponse) {
+    option (codegen.perms.perms) = {enabled: true};
+  }
+  rpc SetJobDiscordSettings(SetJobDiscordSettingsRequest) returns (SetJobDiscordSettingsResponse) {
+    option (codegen.perms.perms) = {enabled: true};
+  }
+
   rpc GetRoles(GetRolesRequest) returns (GetRolesResponse) {
     option (codegen.perms.perms) = {enabled: true};
   }
@@ -216,13 +239,13 @@ service SettingsService {
   rpc ListDiscordChannels(ListDiscordChannelsRequest) returns (ListDiscordChannelsResponse) {
     option (codegen.perms.perms) = {
       enabled: true
-      name: "SetJobProps"
+      name: "SetJobDiscordSettings"
     };
   }
   rpc ListUserGuilds(ListUserGuildsRequest) returns (ListUserGuildsResponse) {
     option (codegen.perms.perms) = {
       enabled: true
-      name: "SetJobProps"
+      name: "SetJobDiscordSettings"
     };
   }
 

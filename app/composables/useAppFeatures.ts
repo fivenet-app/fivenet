@@ -253,7 +253,7 @@ const appFeatures: AppFeature[] = [
         to: '/settings',
         icon: 'i-mdi-cog-outline',
         shortcut: ['G', 'S'],
-        permission: 'settings.SettingsService/GetJobProps' as Perms,
+        permission: ['settings.SettingsService/GetJobProps', 'settings.SettingsService/GetJobDiscordSettings'] as Perms[],
         activePaths: ['/settings'],
         children: [
             {
@@ -262,6 +262,13 @@ const appFeatures: AppFeature[] = [
                 to: '/settings/props',
                 icon: 'i-mdi-tune',
                 permission: 'settings.SettingsService/SetJobProps' as Perms,
+            },
+            {
+                id: 'settings-discord',
+                label: 'common.discord',
+                to: '/settings/discord',
+                icon: 'i-simple-icons-discord',
+                permission: 'settings.SettingsService/GetJobDiscordSettings' as Perms,
             },
             {
                 id: 'settings-roles',
@@ -278,6 +285,7 @@ const appFeatures: AppFeature[] = [
 export const useAppFeatures = () => {
     const { t } = useI18n();
     const { can } = useAuth();
+    const appConfig = useAppConfig();
     const route = useRoute();
 
     const translate = (feature: AppFeature) =>
@@ -285,6 +293,7 @@ export const useAppFeatures = () => {
 
     const visibleFeatures = (features: AppFeature[]): AppFeature[] =>
         features
+            .filter((feature) => feature.id !== 'settings-discord' || appConfig.discord.botEnabled)
             .filter((feature) => feature.permission === undefined || can(feature.permission).value)
             .map((feature) => ({
                 ...feature,

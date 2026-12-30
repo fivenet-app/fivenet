@@ -72,7 +72,7 @@ func (s *Server) SetJobProps(
 		return nil, err
 	}
 
-	if !proto.Equal(req.GetJobProps(), jobProps) {
+	if !proto.Equal(newJobProps, jobProps) {
 		if _, err := s.js.PublishAsyncProto(ctx,
 			fmt.Sprintf("%s.%s.%s", notifi.BaseSubject, notifi.JobTopic, userInfo.GetJob()),
 			&notificationsevents.JobEvent{
@@ -87,6 +87,51 @@ func (s *Server) SetJobProps(
 	return &pbsettings.SetJobPropsResponse{
 		JobProps: newJobProps,
 	}, nil
+}
+
+func (s *Server) GetJobDiscordSettings(ctx context.Context, req *pbsettings.GetJobDiscordSettingsRequest) (*pbsettings.GetJobDiscordSettingsResponse, error) {
+	if s.dc == nil {
+		return nil, errorssettings.ErrDiscordNotEnabled
+	}
+
+	userInfo := auth.MustGetUserInfoFromContext(ctx)
+	props, err := s.getJobProps(ctx, userInfo.GetJob())
+	if err != nil {
+		return nil, errswrap.NewError(err, errorssettings.ErrInvalidRequest)
+	}
+	return &pbsettings.GetJobDiscordSettingsResponse{
+		DiscordGuildId:      props.DiscordGuildId,
+		DiscordSyncSettings: props.GetDiscordSyncSettings(),
+		DiscordLastSync:     props.GetDiscordLastSync(),
+		DiscordSyncChanges:  props.GetDiscordSyncChanges(),
+	}, nil
+}
+
+func (s *Server) SetJobDiscordSettings(ctx context.Context, req *pbsettings.SetJobDiscordSettingsRequest) (*pbsettings.SetJobDiscordSettingsResponse, error) {
+	if s.dc == nil {
+		return nil, errorssettings.ErrDiscordNotEnabled
+	}
+
+	userInfo := auth.MustGetUserInfoFromContext(ctx)
+	oldProps, err := s.getJobProps(ctx, userInfo.GetJob())
+	if err != nil {
+		return nil, err
+	}
+	props := &jobsprops.JobProps{Job: userInfo.GetJob(), DiscordGuildId: req.DiscordGuildId, DiscordSyncSettings: req.GetDiscordSyncSettings()}
+	if err := s.store.SetJobDiscordSettings(ctx, props); err != nil {
+		return nil, errswrap.NewError(err, errorssettings.ErrFailedQuery)
+	}
+	grpc_audit.SetAction(ctx, audit.EventAction_EVENT_ACTION_UPDATED)
+	newProps, err := s.getJobProps(ctx, userInfo.GetJob())
+	if err != nil {
+		return nil, err
+	}
+	if oldProps.GetDiscordGuildId() != newProps.GetDiscordGuildId() || !proto.Equal(oldProps.GetDiscordSyncSettings(), newProps.GetDiscordSyncSettings()) {
+		if _, err := s.js.PublishAsyncProto(ctx, fmt.Sprintf("%s.%s.%s", notifi.BaseSubject, notifi.JobTopic, userInfo.GetJob()), &notificationsevents.JobEvent{Data: &notificationsevents.JobEvent_JobProps{JobProps: newProps}}); err != nil {
+			return nil, errswrap.NewError(err, errorssettings.ErrFailedQuery)
+		}
+	}
+	return &pbsettings.SetJobDiscordSettingsResponse{JobProps: newProps}, nil
 }
 
 func (s *Server) UploadJobLogo(

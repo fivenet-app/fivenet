@@ -84,6 +84,48 @@ func (m *GetEffectivePermissionsResponse) Sanitize() error {
 
 // Sanitize sanitizes the message's fields, in case of complex types it calls
 // their Sanitize() method recursively.
+func (m *GetJobDiscordSettingsResponse) Sanitize() error {
+	if m == nil {
+		return nil
+	}
+
+	// Field: DiscordGuildId
+	if m.DiscordGuildId != nil {
+		*m.DiscordGuildId = htmlsanitizer.SanitizeAndUnescape(*m.DiscordGuildId)
+	}
+
+	// Field: DiscordLastSync
+	if m.DiscordLastSync != nil {
+		if v, ok := any(m.GetDiscordLastSync()).(interface{ Sanitize() error }); ok {
+			if err := v.Sanitize(); err != nil {
+				return err
+			}
+		}
+	}
+
+	// Field: DiscordSyncChanges
+	if m.DiscordSyncChanges != nil {
+		if v, ok := any(m.GetDiscordSyncChanges()).(interface{ Sanitize() error }); ok {
+			if err := v.Sanitize(); err != nil {
+				return err
+			}
+		}
+	}
+
+	// Field: DiscordSyncSettings
+	if m.DiscordSyncSettings != nil {
+		if v, ok := any(m.GetDiscordSyncSettings()).(interface{ Sanitize() error }); ok {
+			if err := v.Sanitize(); err != nil {
+				return err
+			}
+		}
+	}
+
+	return nil
+}
+
+// Sanitize sanitizes the message's fields, in case of complex types it calls
+// their Sanitize() method recursively.
 func (m *GetJobPropsResponse) Sanitize() error {
 	if m == nil {
 		return nil
@@ -215,6 +257,49 @@ func (m *ListUserGuildsResponse) Sanitize() error {
 			}
 		}
 
+	}
+
+	return nil
+}
+
+// Sanitize sanitizes the message's fields, in case of complex types it calls
+// their Sanitize() method recursively.
+func (m *SetJobDiscordSettingsRequest) Sanitize() error {
+	if m == nil {
+		return nil
+	}
+
+	// Field: DiscordGuildId
+	if m.DiscordGuildId != nil {
+		*m.DiscordGuildId = htmlsanitizer.SanitizeAndUnescape(*m.DiscordGuildId)
+	}
+
+	// Field: DiscordSyncSettings
+	if m.DiscordSyncSettings != nil {
+		if v, ok := any(m.GetDiscordSyncSettings()).(interface{ Sanitize() error }); ok {
+			if err := v.Sanitize(); err != nil {
+				return err
+			}
+		}
+	}
+
+	return nil
+}
+
+// Sanitize sanitizes the message's fields, in case of complex types it calls
+// their Sanitize() method recursively.
+func (m *SetJobDiscordSettingsResponse) Sanitize() error {
+	if m == nil {
+		return nil
+	}
+
+	// Field: JobProps
+	if m.JobProps != nil {
+		if v, ok := any(m.GetJobProps()).(interface{ Sanitize() error }); ok {
+			if err := v.Sanitize(); err != nil {
+				return err
+			}
+		}
 	}
 
 	return nil

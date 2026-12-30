@@ -40,6 +40,8 @@ func (p *Perms) GetPermissionsOfUser(
 			Service:   string(ps[i].Service),
 			Name:      string(ps[i].Name),
 			GuardName: ps[i].GuardName,
+			Order:     ps[i].Order,
+			Icon:      ps[i].Icon,
 		}
 	}
 

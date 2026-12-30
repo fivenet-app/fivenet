@@ -1,7 +1,9 @@
 package settingsstore
 
 import (
+	"fmt"
 	"regexp"
+	"strings"
 	"testing"
 
 	"github.com/DATA-DOG/go-sqlmock"
@@ -31,4 +33,50 @@ func TestStoreDeleteJobPropsSoftDeletesRow(t *testing.T) {
 
 	require.NoError(t, store.DeleteJobProps(t.Context(), "police"))
 	require.NoError(t, mock.ExpectationsWereMet())
+}
+
+func TestJobSettingsWritesUseSeparateColumns(t *testing.T) {
+	t.Parallel()
+	cases := []struct {
+		name   string
+		want   []string
+		forbid []string
+		write  func(IStore) error
+	}{
+		{
+			name:   "general",
+			want:   []string{"livemap_marker_color", "quick_buttons", "radio_frequency"},
+			forbid: []string{"discord_guild_id", "discord_sync_settings"},
+			write:  func(s IStore) error { return s.SetJobProps(t.Context(), &jobsprops.JobProps{Job: "police"}) },
+		},
+		{
+			name:   "discord",
+			want:   []string{"discord_guild_id", "discord_sync_settings"},
+			forbid: []string{"livemap_marker_color", "quick_buttons", "radio_frequency", "logo_file_id"},
+			write:  func(s IStore) error { return s.SetJobDiscordSettings(t.Context(), &jobsprops.JobProps{Job: "police"}) },
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			matcher := sqlmock.QueryMatcherFunc(func(_, actual string) error {
+				for _, col := range tc.want {
+					if !strings.Contains(actual, col) {
+						return fmt.Errorf("missing column %s in %s", col, actual)
+					}
+				}
+				for _, col := range tc.forbid {
+					if strings.Contains(actual, col) {
+						return fmt.Errorf("unexpected column %s in %s", col, actual)
+					}
+				}
+				return nil
+			})
+			db, mock, err := sqlmock.New(sqlmock.QueryMatcherOption(matcher))
+			require.NoError(t, err)
+			defer db.Close()
+			mock.ExpectExec("write").WillReturnResult(sqlmock.NewResult(0, 1))
+			require.NoError(t, tc.write(New(db)))
+			require.NoError(t, mock.ExpectationsWereMet())
+		})
+	}
 }

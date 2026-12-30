@@ -9,7 +9,7 @@ import { useAuthStore } from '~/stores/auth';
 import { useClipboardStore } from '~/stores/clipboard';
 import { useSettingsStore } from '~/stores/settings';
 import { NotificationType } from '~~/gen/ts/resources/notifications/notifications';
-import { clearClientErrors, getClientErrors, type ClientError } from '~/utils/client-errors';
+import { clearClientErrors, formatClientErrors, getClientErrors, type ClientError } from '~/utils/client-errors';
 
 const clipboardStore = useClipboardStore();
 
@@ -121,8 +121,20 @@ function clearCollectedErrors(): void {
                 <CopyToClipboardButton :value="browserName" />
             </div>
         </UFormField>
+    </UPageCard>
 
-        <USeparator :label="$t('components.debug_info.context_title')" class="my-4" />
+    <UPageCard :ui="{ body: 'w-full' }">
+        <template #title>
+            <div class="flex flex-1 items-center gap-2">
+                <span class="flex-1">{{ $t('components.debug_info.context_title') }}</span>
+                <CopyToClipboardButton
+                    :label="$t('common.copy')"
+                    :value="() => formatDebugContext(getDebugContext())"
+                    show-text
+                    size="lg"
+                />
+            </div>
+        </template>
 
         <UFormField
             v-if="userInfo"
@@ -268,8 +280,21 @@ function clearCollectedErrors(): void {
                 </template>
             </UCollapsible>
         </UFormField>
+    </UPageCard>
 
-        <USeparator :label="$t('components.debug_info.client_errors')" class="my-4" />
+    <UPageCard :ui="{ body: 'w-full' }">
+        <template #title>
+            <div class="flex flex-1 items-center gap-2">
+                <span class="flex-1">{{ $t('components.debug_info.client_errors') }}</span>
+                <CopyToClipboardButton
+                    :label="$t('common.copy')"
+                    :value="formatClientErrors"
+                    :disabled="clientErrors.length === 0"
+                    show-text
+                    size="lg"
+                />
+            </div>
+        </template>
 
         <UAlert
             v-if="clientErrors.length === 0"
@@ -291,7 +316,7 @@ function clearCollectedErrors(): void {
             />
 
             <template #content>
-                <UFieldGroup class="w-full" orientation="vertical">
+                <div class="flex w-full flex-col gap-4">
                     <UCard v-for="(clientError, index) in clientErrors" :key="index" class="text-sm">
                         <div class="flex flex-col gap-1">
                             <div class="flex justify-between gap-2 font-semibold">
@@ -314,12 +339,12 @@ function clearCollectedErrors(): void {
                         :label="$t('components.debug_info.clear_client_errors')"
                         @click="clearCollectedErrors()"
                     />
-                </UFieldGroup>
+                </div>
             </template>
         </UCollapsible>
+    </UPageCard>
 
-        <USeparator :label="$t('components.debug_info.tools_title')" class="my-4" />
-
+    <UPageCard :title="$t('components.debug_info.tools_title')" :ui="{ body: 'w-full' }">
         <UFormField
             class="grid grid-cols-2 items-center gap-2"
             name="debugFunctions"

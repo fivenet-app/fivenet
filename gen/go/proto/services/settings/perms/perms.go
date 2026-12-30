@@ -40,13 +40,15 @@ const (
 	PropertyServiceUpdatePropertyDefinitionPerm perms.Name = "UpdatePropertyDefinition"
 
 	// Service: settings.SettingsService
-	SettingsServiceCreateRolePerm      perms.Name = "CreateRole"
-	SettingsServiceDeleteRolePerm      perms.Name = "DeleteRole"
-	SettingsServiceGetJobPropsPerm     perms.Name = "GetJobProps"
-	SettingsServiceGetRolesPerm        perms.Name = "GetRoles"
-	SettingsServiceSetJobPropsPerm     perms.Name = "SetJobProps"
-	SettingsServiceUpdateRolePermsPerm perms.Name = "UpdateRolePerms"
-	SettingsServiceViewAuditLogPerm    perms.Name = "ViewAuditLog"
+	SettingsServiceCreateRolePerm            perms.Name = "CreateRole"
+	SettingsServiceDeleteRolePerm            perms.Name = "DeleteRole"
+	SettingsServiceGetJobDiscordSettingsPerm perms.Name = "GetJobDiscordSettings"
+	SettingsServiceGetJobPropsPerm           perms.Name = "GetJobProps"
+	SettingsServiceGetRolesPerm              perms.Name = "GetRoles"
+	SettingsServiceSetJobDiscordSettingsPerm perms.Name = "SetJobDiscordSettings"
+	SettingsServiceSetJobPropsPerm           perms.Name = "SetJobProps"
+	SettingsServiceUpdateRolePermsPerm       perms.Name = "UpdateRolePerms"
+	SettingsServiceViewAuditLogPerm          perms.Name = "ViewAuditLog"
 )
 
 type JobsAssetsServicePerms struct {
@@ -117,13 +119,15 @@ var PropertyService = PropertyServicePerms{
 }
 
 type SettingsServicePerms struct {
-	CreateRole      SettingsServiceCreateRolePermRef
-	DeleteRole      SettingsServiceDeleteRolePermRef
-	GetJobProps     SettingsServiceGetJobPropsPermRef
-	GetRoles        SettingsServiceGetRolesPermRef
-	SetJobProps     SettingsServiceSetJobPropsPermRef
-	UpdateRolePerms SettingsServiceUpdateRolePermsPermRef
-	ViewAuditLog    SettingsServiceViewAuditLogPermRef
+	CreateRole            SettingsServiceCreateRolePermRef
+	DeleteRole            SettingsServiceDeleteRolePermRef
+	GetJobDiscordSettings SettingsServiceGetJobDiscordSettingsPermRef
+	GetJobProps           SettingsServiceGetJobPropsPermRef
+	GetRoles              SettingsServiceGetRolesPermRef
+	SetJobDiscordSettings SettingsServiceSetJobDiscordSettingsPermRef
+	SetJobProps           SettingsServiceSetJobPropsPermRef
+	UpdateRolePerms       SettingsServiceUpdateRolePermsPermRef
+	ViewAuditLog          SettingsServiceViewAuditLogPermRef
 }
 type SettingsServiceCreateRolePermRef struct {
 	Perm perms.PermissionRef
@@ -131,10 +135,16 @@ type SettingsServiceCreateRolePermRef struct {
 type SettingsServiceDeleteRolePermRef struct {
 	Perm perms.PermissionRef
 }
+type SettingsServiceGetJobDiscordSettingsPermRef struct {
+	Perm perms.PermissionRef
+}
 type SettingsServiceGetJobPropsPermRef struct {
 	Perm perms.PermissionRef
 }
 type SettingsServiceGetRolesPermRef struct {
+	Perm perms.PermissionRef
+}
+type SettingsServiceSetJobDiscordSettingsPermRef struct {
 	Perm perms.PermissionRef
 }
 type SettingsServiceSetJobPropsPermRef struct {
@@ -154,11 +164,17 @@ var SettingsService = SettingsServicePerms{
 	DeleteRole: SettingsServiceDeleteRolePermRef{
 		Perm: perms.NewPermissionRef(Namespace, SettingsServicePerm, SettingsServiceDeleteRolePerm),
 	},
+	GetJobDiscordSettings: SettingsServiceGetJobDiscordSettingsPermRef{
+		Perm: perms.NewPermissionRef(Namespace, SettingsServicePerm, SettingsServiceGetJobDiscordSettingsPerm),
+	},
 	GetJobProps: SettingsServiceGetJobPropsPermRef{
 		Perm: perms.NewPermissionRef(Namespace, SettingsServicePerm, SettingsServiceGetJobPropsPerm),
 	},
 	GetRoles: SettingsServiceGetRolesPermRef{
 		Perm: perms.NewPermissionRef(Namespace, SettingsServicePerm, SettingsServiceGetRolesPerm),
+	},
+	SetJobDiscordSettings: SettingsServiceSetJobDiscordSettingsPermRef{
+		Perm: perms.NewPermissionRef(Namespace, SettingsServicePerm, SettingsServiceSetJobDiscordSettingsPerm),
 	},
 	SetJobProps: SettingsServiceSetJobPropsPermRef{
 		Perm: perms.NewPermissionRef(Namespace, SettingsServicePerm, SettingsServiceSetJobPropsPerm),
