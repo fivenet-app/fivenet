@@ -93,7 +93,7 @@ destination:
   # Default sync interval. Individual tables can override this in the `tables:` section.
   syncInterval: 3s
   # Interval for publishing DBSync state updates to FiveNet.
-  #syncStateInterval: 45s
+  #syncStateInterval: 15s
   # Log the data that would be synced instead of sending it to FiveNet.
   dryRun: false
 

@@ -3,6 +3,7 @@ package dbsync
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"strings"
 	"time"
@@ -45,11 +46,11 @@ func (s *Sync) runStream(ctx context.Context) error {
 
 	stream, err := s.syncCli.Stream(gctx)
 	if err != nil {
-		return err
+		return fmt.Errorf("failed to create sync stream. %w", err)
 	}
 
 	if err := stream.Send(s.buildStreamRequest()); err != nil {
-		return err
+		return fmt.Errorf("failed to send initial stream request. %w", err)
 	}
 
 	ticker := time.NewTicker(s.cfg.Load().GetSyncStateInterval())
@@ -81,12 +82,12 @@ func (s *Sync) runStream(ctx context.Context) error {
 				st, ok := status.FromError(err)
 				if !ok {
 					s.logger.Error("stream ended with a non-grpc error", zap.Error(err))
-					return err
+					return fmt.Errorf("stream ended with a non-grpc error. %w", err)
 				}
 
 				switch st.Code() {
 				case codes.Unavailable:
-					return err
+					return fmt.Errorf("stream unavailable. %w", err)
 
 				case codes.Unknown:
 					if strings.Contains(
@@ -99,7 +100,7 @@ func (s *Sync) runStream(ctx context.Context) error {
 					return nil
 				}
 
-				return err
+				return fmt.Errorf("stream ended with an unexpected error. %w", err)
 			}
 
 			select {

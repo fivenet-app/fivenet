@@ -8,6 +8,8 @@ const props = defineProps<{
     disabled?: boolean;
 }>();
 
+const { t } = useI18n();
+
 const notifications = useNotificationsStore();
 
 const settingsSystemClient = await getSettingsSystemClient();
@@ -51,7 +53,7 @@ const schema = z.object({
         if (result.error) {
             ctx.addIssue({
                 code: 'custom',
-                message: `components.settings.system_status.trigger_user_sync.validation.${result.error}`,
+                message: t(`components.settings.system_status.trigger_user_sync.validation.${result.error}`),
             });
         }
     }),
@@ -120,7 +122,12 @@ const { submit, isSubmitting, canSubmit } = useSubmitGuard(async (event: FormSub
 
         <template #body>
             <UForm :schema="schema" :state="state" class="space-y-4" @submit="submit">
-                <UFormField name="entries" :label="$t('components.settings.system_status.trigger_user_sync.entries')" required>
+                <UFormField
+                    name="entries"
+                    :label="$t('components.settings.system_status.trigger_user_sync.entries')"
+                    :description="$t('components.settings.system_status.trigger_user_sync.description')"
+                    required
+                >
                     <UTextarea
                         v-model="state.entries"
                         class="w-full"
@@ -128,10 +135,8 @@ const { submit, isSubmitting, canSubmit } = useSubmitGuard(async (event: FormSub
                         :placeholder="$t('components.settings.system_status.trigger_user_sync.placeholder')"
                         :disabled="!canSubmit"
                     />
-                    <template #description>
-                        {{ $t('components.settings.system_status.trigger_user_sync.description') }}
-                    </template>
                 </UFormField>
+
                 <div class="flex justify-end gap-2">
                     <UButton color="neutral" variant="ghost" :disabled="!canSubmit" @click="isOpen = false">
                         {{ $t('common.cancel') }}
