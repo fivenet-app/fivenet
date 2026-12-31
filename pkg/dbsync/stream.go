@@ -42,9 +42,9 @@ func (s *Sync) RunStream(ctx context.Context) {
 }
 
 func (s *Sync) runStream(ctx context.Context) error {
-	g, gctx := errgroup.WithContext(ctx)
-
-	stream, err := s.syncCli.Stream(gctx)
+	streamCtx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	stream, err := s.syncCli.Stream(streamCtx)
 	if err != nil {
 		return fmt.Errorf("failed to create sync stream. %w", err)
 	}
@@ -53,7 +53,15 @@ func (s *Sync) runStream(ctx context.Context) error {
 		return fmt.Errorf("failed to send initial stream request. %w", err)
 	}
 
-	ticker := time.NewTicker(s.cfg.Load().GetSyncStateInterval())
+	return s.runStreamSession(streamCtx, cancel, stream, s.cfg.Load().GetSyncStateInterval(), s.buildStreamRequest)
+}
+
+func (s *Sync) runStreamSession(
+	ctx context.Context, cancel context.CancelFunc, stream pbsync.SyncService_StreamClient,
+	interval time.Duration, request func() *pbsync.StreamRequest,
+) error {
+	g, gctx := errgroup.WithContext(ctx)
+	ticker := time.NewTicker(interval)
 	defer ticker.Stop()
 
 	g.Go(func() error {
@@ -63,15 +71,22 @@ func (s *Sync) runStream(ctx context.Context) error {
 				return nil
 
 			case <-ticker.C:
-				if err := stream.Send(s.buildStreamRequest()); err != nil {
-					// Keep the stream from reconnecting on transient state-send failures; the Recv loop reconnects on errors.
-					s.logger.Warn("failed to send dbsync sync state", zap.Error(err))
+				if err := stream.Send(request()); err != nil {
+					// Recv reports the final gRPC status when Send returns EOF.
+					if errors.Is(err, io.EOF) {
+						return nil
+					}
+					cancel()
+					return fmt.Errorf("failed to send dbsync sync state: %w", err)
 				}
 			}
 		}
 	})
 
 	g.Go(func() error {
+		// A successful return does not cancel an errgroup, so explicitly stop the
+		// sender whenever the receive side terminates.
+		defer cancel()
 		for {
 			msg, err := stream.Recv()
 			if err != nil {
@@ -90,6 +105,9 @@ func (s *Sync) runStream(ctx context.Context) error {
 					return fmt.Errorf("stream unavailable. %w", err)
 
 				case codes.Unknown:
+					if strings.Contains(st.Message(), "malformed header: missing HTTP content-type") {
+						s.logger.Warn("gRPC response missing HTTP content-type", zap.Error(err))
+					}
 					if strings.Contains(
 						st.Message(),
 						"unexpected HTTP status code received from server: 524",
@@ -106,7 +124,6 @@ func (s *Sync) runStream(ctx context.Context) error {
 			select {
 			case <-gctx.Done():
 				return nil
-
 			case s.streamCh <- msg:
 			}
 		}
