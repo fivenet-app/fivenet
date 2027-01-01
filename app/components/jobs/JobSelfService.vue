@@ -32,13 +32,13 @@ onBeforeMount(async () => {
     birthday.setFullYear(new Date().getFullYear());
 
     if (isToday(birthday)) {
-        const { emojiBlasts } = await import('emoji-blast');
-        if (unmounted) return;
-
-        const { cancel } = emojiBlasts({
-            emojis: ['🎂', '🎁', '🍰', '🎈', '🎉', '🥳', '🎊', '✨'],
-        });
-        useTimeoutFn(cancel, 5000);
+        const blast = await emojiBlasts({ emojis: ['🎂', '🎁', '🍰', '🎈', '🎉', '🥳', '🎊', '✨'] }, () => !unmounted);
+        if (!blast) return;
+        if (unmounted) {
+            blast.cancel();
+            return;
+        }
+        useTimeoutFn(blast.cancel, 5000);
     }
 });
 

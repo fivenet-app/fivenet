@@ -47,11 +47,17 @@ function updateGreeting(): void {
     });
 
     if (reducedMotion.value !== 'reduce') {
-        void import('emoji-blast').then(({ emojiBlasts }) => {
-            if (!showing || reducedMotion.value === 'reduce') return;
-            cancelBlast = emojiBlasts({ emojis: ['🎉', '🎊', '🥳', '✨'] }).cancel;
-            startBlastTimeout();
-        });
+        void emojiBlasts({ emojis: ['🎉', '🎊', '🥳', '✨'] }, () => showing && reducedMotion.value !== 'reduce').then(
+            (blast) => {
+                if (!blast) return;
+                if (!showing || reducedMotion.value === 'reduce') {
+                    blast.cancel();
+                    return;
+                }
+                cancelBlast = blast.cancel;
+                startBlastTimeout();
+            },
+        );
     }
 }
 

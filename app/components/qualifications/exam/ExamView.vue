@@ -121,14 +121,14 @@ watch(
 
         let invalidated = false;
         onCleanup(() => (invalidated = true));
-        const { emojiBlasts } = await import('emoji-blast');
-        if (invalidated) return;
-
+        const blast = await emojiBlasts({ emojis: ['🎉', '🥳', '🎊', '🏆', '✨', '🙌', '💯'] }, () => !invalidated);
+        if (!blast) return;
+        if (invalidated) {
+            blast.cancel();
+            return;
+        }
         celebratedResultId.value = value.id;
-        const { cancel } = emojiBlasts({
-            emojis: ['🎉', '🥳', '🎊', '🏆', '✨', '🙌', '💯'],
-        });
-        useTimeoutFn(cancel, 5000);
+        useTimeoutFn(blast.cancel, 5000);
     },
     { immediate: true },
 );
