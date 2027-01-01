@@ -1,4 +1,7 @@
 {
+    "events": {
+        "new_year": "Happy new year! 🎉"
+    },
     "help_guides": {
         "title": "Guides",
         "description": "Step-by-step help for FiveNet features.",

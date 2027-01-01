@@ -5,4 +5,5 @@ const { eventsDisabled, eventsShowSnowflakes } = storeToRefs(settingsStore);
 
 <template>
     <LazyPartialsEventsSnowflakesContainer v-if="!eventsDisabled && eventsShowSnowflakes" />
+    <LazyPartialsEventsNewYear v-if="!eventsDisabled" />
 </template>
