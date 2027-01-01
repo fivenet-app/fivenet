@@ -17,6 +17,7 @@ import (
 	"github.com/fivenet-app/fivenet/v2026/pkg/grpc/auth"
 	"github.com/fivenet-app/fivenet/v2026/pkg/grpc/errswrap"
 	grpc_audit "github.com/fivenet-app/fivenet/v2026/pkg/grpc/interceptors/audit"
+	"github.com/fivenet-app/fivenet/v2026/pkg/notifi"
 	"github.com/fivenet-app/fivenet/v2026/query/fivenet/table"
 	errorsmailer "github.com/fivenet-app/fivenet/v2026/services/mailer/errors"
 	mailerstore "github.com/fivenet-app/fivenet/v2026/stores/mailer"
@@ -189,10 +190,25 @@ func (s *Server) PostMessage(
 		return nil, errswrap.NewError(err, errorsmailer.ErrFailedQuery)
 	}
 
+	publishNotifications, err := s.prepareMessageNotifications(
+		ctx,
+		tx,
+		userInfo.GetUserId(),
+		lastId,
+		req.GetMessage().GetThreadId(),
+		senderEmail.GetEmail(),
+		emailIds,
+	)
+	if err != nil {
+		return nil, errswrap.NewError(err, errorsmailer.ErrFailedQuery)
+	}
+
 	// Commit the transaction
 	if err := tx.Commit(); err != nil {
 		return nil, errswrap.NewError(err, errorsmailer.ErrFailedQuery)
 	}
+
+	notifi.PublishAfterCommit(ctx, s.logger, "mail_message_received", publishNotifications...)
 
 	message, err := s.store.GetMessage(ctx, s.db, req.GetMessage().GetId(), userInfo.GetJobAdmin())
 	if err != nil {

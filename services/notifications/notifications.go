@@ -251,9 +251,8 @@ func (s *Server) UpdateNotificationPreference(
 }
 
 // validPreferenceScope is the backend authority for accepted category/kind
-// combinations. Keep app/components/user-settings/NotificationPreferences.vue
-// and app/components/notifications/{List.vue,entries/registry.ts} in sync when
-// adding or changing a notification category or kind.
+// combinations. Keep app/components/notifications/definitions.ts in sync
+// when adding or changing a notification category or kind.
 func validPreferenceScope(preference *resourcesnotifications.NotificationPreference) bool {
 	if preference == nil {
 		return false
@@ -284,8 +283,22 @@ func validPreferenceScope(preference *resourcesnotifications.NotificationPrefere
 	case resourcesnotifications.NotificationKind_NOTIFICATION_KIND_DOCUMENT_APPROVAL_ASSIGNED,
 		resourcesnotifications.NotificationKind_NOTIFICATION_KIND_DOCUMENT_REQUEST_CREATED,
 		resourcesnotifications.NotificationKind_NOTIFICATION_KIND_DOCUMENT_REQUEST_DECIDED,
-		resourcesnotifications.NotificationKind_NOTIFICATION_KIND_DOCUMENT_REQUEST_CANCELLED:
+		resourcesnotifications.NotificationKind_NOTIFICATION_KIND_DOCUMENT_REQUEST_CANCELLED,
+		resourcesnotifications.NotificationKind_NOTIFICATION_KIND_DOCUMENT_RELATION_MENTIONED,
+		resourcesnotifications.NotificationKind_NOTIFICATION_KIND_DOCUMENT_ACCESS_GRANTED:
 		return preference.GetCategory() == resourcesnotifications.NotificationCategory_NOTIFICATION_CATEGORY_DOCUMENT
+	case resourcesnotifications.NotificationKind_NOTIFICATION_KIND_MAILER_MESSAGE_RECEIVED:
+		return preference.GetCategory() == resourcesnotifications.NotificationCategory_NOTIFICATION_CATEGORY_MAILER
+	case resourcesnotifications.NotificationKind_NOTIFICATION_KIND_QUALIFICATION_RESULT_UPDATED,
+		resourcesnotifications.NotificationKind_NOTIFICATION_KIND_QUALIFICATION_RESULT_DELETED,
+		resourcesnotifications.NotificationKind_NOTIFICATION_KIND_QUALIFICATION_REQUEST_UPDATED,
+		resourcesnotifications.NotificationKind_NOTIFICATION_KIND_QUALIFICATION_REQUEST_ACCEPTED,
+		resourcesnotifications.NotificationKind_NOTIFICATION_KIND_QUALIFICATION_REQUEST_DENIED,
+		resourcesnotifications.NotificationKind_NOTIFICATION_KIND_QUALIFICATION_REQUEST_DELETED:
+		return preference.GetCategory() == resourcesnotifications.NotificationCategory_NOTIFICATION_CATEGORY_QUALIFICATIONS
+	case resourcesnotifications.NotificationKind_NOTIFICATION_KIND_CALENDAR_ENTRY_SHARED,
+		resourcesnotifications.NotificationKind_NOTIFICATION_KIND_CALENDAR_ENTRY_REMINDER:
+		return preference.GetCategory() == resourcesnotifications.NotificationCategory_NOTIFICATION_CATEGORY_CALENDAR
 	default:
 		return false
 	}
@@ -293,5 +306,5 @@ func validPreferenceScope(preference *resourcesnotifications.NotificationPrefere
 
 func hasDeliveryPreferenceOverride(preference *resourcesnotifications.NotificationPreference) bool {
 	return preference != nil &&
-		(preference.InboxEnabled != nil || preference.ToastEnabled != nil || preference.SoundEnabled != nil)
+		(preference.InboxEnabled != nil || preference.ToastEnabled != nil || preference.SoundEnabled != nil || preference.DiscordEnabled != nil)
 }

@@ -198,11 +198,14 @@ func (s *Server) CreateOrUpdateQualificationRequest(
 			actorID := userInfo.GetUserId()
 			entityType := "qualifications.request"
 			notificationKey := "request_updated"
+			notificationKind := notifications.NotificationKind_NOTIFICATION_KIND_QUALIFICATION_REQUEST_UPDATED
 			switch req.GetRequest().GetStatus() {
 			case qualifications.RequestStatus_REQUEST_STATUS_ACCEPTED:
 				notificationKey = "request_accepted"
+				notificationKind = notifications.NotificationKind_NOTIFICATION_KIND_QUALIFICATION_REQUEST_ACCEPTED
 			case qualifications.RequestStatus_REQUEST_STATUS_DENIED:
 				notificationKey = "request_denied"
+				notificationKind = notifications.NotificationKind_NOTIFICATION_KIND_QUALIFICATION_REQUEST_DENIED
 			}
 			notificationData, err := s.qualificationNotificationData(
 				ctx,
@@ -228,6 +231,7 @@ func (s *Server) CreateOrUpdateQualificationRequest(
 						},
 					},
 					Category:    notifications.NotificationCategory_NOTIFICATION_CATEGORY_QUALIFICATIONS,
+					Kind:        notificationKind,
 					Type:        notifications.NotificationType_NOTIFICATION_TYPE_INFO,
 					ActorUserID: &actorID,
 					EntityType:  &entityType,
@@ -519,6 +523,7 @@ func (s *Server) DeleteQualificationReq(
 					Key: "notifications.qualifications.request_deleted.content",
 				},
 				Category:    notifications.NotificationCategory_NOTIFICATION_CATEGORY_QUALIFICATIONS,
+				Kind:        notifications.NotificationKind_NOTIFICATION_KIND_QUALIFICATION_REQUEST_DELETED,
 				Type:        notifications.NotificationType_NOTIFICATION_TYPE_INFO,
 				ActorUserID: &actorID,
 				EntityType:  &entityType,

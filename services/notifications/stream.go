@@ -43,6 +43,18 @@ func (s *Server) buildSubjects(
 		fmt.Sprintf("%s.%s", notifi.BaseSubject, notifi.SystemTopic),
 	}
 
+	if userInfo.GetAccountId() > 0 {
+		baseSubjects = append(
+			baseSubjects,
+			fmt.Sprintf(
+				"%s.%s.%d",
+				notifi.BaseSubject,
+				notifi.AccountTopic,
+				userInfo.GetAccountId(),
+			),
+		)
+	}
+
 	if userInfo.GetUserId() == 0 {
 		return baseSubjects, nil, nil
 	}
@@ -529,6 +541,22 @@ func (s *Server) Stream(srv pbnotifications.NotificationsService_StreamServer) e
 
 			topic, parts := notifi.SplitSubject(msg.Subject())
 			switch topic {
+			case notifi.AccountTopic:
+				if len(parts) != 1 || parts[0] != strconv.FormatInt(userInfo.GetAccountId(), 10) {
+					continue
+				}
+				var dest notificationsevents.AccountEvent
+				if err := protoutils.UnmarshalPartialJSON(msg.Data(), &dest); err != nil {
+					return errswrap.NewError(err, ErrFailedStream)
+				}
+				if dest.GetNotificationSettings() == nil {
+					continue
+				}
+				select {
+				case <-gctx.Done():
+					return nil
+				case outCh <- &pbnotifications.StreamResponse{NotificationCount: notificationCountSnapshot(), Data: &pbnotifications.StreamResponse_AccountEvent{AccountEvent: &dest}}:
+				}
 			case notifi.UserTopic:
 				if accountOnly {
 					continue

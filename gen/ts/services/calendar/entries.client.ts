@@ -17,11 +17,13 @@ import type { CreateOrUpdateCalendarEntryResponse } from "./entries";
 import type { CreateOrUpdateCalendarEntryRequest } from "./entries";
 import type { GetCalendarEntryResponse } from "./entries";
 import type { GetCalendarEntryRequest } from "./entries";
-import type { GetUpcomingEntriesResponse } from "./entries";
-import type { GetUpcomingEntriesRequest } from "./entries";
-import { stackIntercept } from "@protobuf-ts/runtime-rpc";
 import type { ListCalendarEntriesResponse } from "./entries";
 import type { ListCalendarEntriesRequest } from "./entries";
+import type { SetCalendarReminderSettingsResponse } from "./entries";
+import type { SetCalendarReminderSettingsRequest } from "./entries";
+import { stackIntercept } from "@protobuf-ts/runtime-rpc";
+import type { GetCalendarReminderSettingsResponse } from "./entries";
+import type { GetCalendarReminderSettingsRequest } from "./entries";
 import type { UnaryCall } from "@protobuf-ts/runtime-rpc";
 import type { RpcOptions } from "@protobuf-ts/runtime-rpc";
 /**
@@ -29,13 +31,17 @@ import type { RpcOptions } from "@protobuf-ts/runtime-rpc";
  */
 export interface IEntriesServiceClient {
     /**
+     * @generated from protobuf rpc: GetCalendarReminderSettings
+     */
+    getCalendarReminderSettings(input: GetCalendarReminderSettingsRequest, options?: RpcOptions): UnaryCall<GetCalendarReminderSettingsRequest, GetCalendarReminderSettingsResponse>;
+    /**
+     * @generated from protobuf rpc: SetCalendarReminderSettings
+     */
+    setCalendarReminderSettings(input: SetCalendarReminderSettingsRequest, options?: RpcOptions): UnaryCall<SetCalendarReminderSettingsRequest, SetCalendarReminderSettingsResponse>;
+    /**
      * @generated from protobuf rpc: ListCalendarEntries
      */
     listCalendarEntries(input: ListCalendarEntriesRequest, options?: RpcOptions): UnaryCall<ListCalendarEntriesRequest, ListCalendarEntriesResponse>;
-    /**
-     * @generated from protobuf rpc: GetUpcomingEntries
-     */
-    getUpcomingEntries(input: GetUpcomingEntriesRequest, options?: RpcOptions): UnaryCall<GetUpcomingEntriesRequest, GetUpcomingEntriesResponse>;
     /**
      * @generated from protobuf rpc: GetCalendarEntry
      */
@@ -71,59 +77,66 @@ export class EntriesServiceClient implements IEntriesServiceClient, ServiceInfo 
     constructor(private readonly _transport: RpcTransport) {
     }
     /**
+     * @generated from protobuf rpc: GetCalendarReminderSettings
+     */
+    getCalendarReminderSettings(input: GetCalendarReminderSettingsRequest, options?: RpcOptions): UnaryCall<GetCalendarReminderSettingsRequest, GetCalendarReminderSettingsResponse> {
+        const method = this.methods[0], opt = this._transport.mergeOptions(options);
+        return stackIntercept<GetCalendarReminderSettingsRequest, GetCalendarReminderSettingsResponse>("unary", this._transport, method, opt, input);
+    }
+    /**
+     * @generated from protobuf rpc: SetCalendarReminderSettings
+     */
+    setCalendarReminderSettings(input: SetCalendarReminderSettingsRequest, options?: RpcOptions): UnaryCall<SetCalendarReminderSettingsRequest, SetCalendarReminderSettingsResponse> {
+        const method = this.methods[1], opt = this._transport.mergeOptions(options);
+        return stackIntercept<SetCalendarReminderSettingsRequest, SetCalendarReminderSettingsResponse>("unary", this._transport, method, opt, input);
+    }
+    /**
      * @generated from protobuf rpc: ListCalendarEntries
      */
     listCalendarEntries(input: ListCalendarEntriesRequest, options?: RpcOptions): UnaryCall<ListCalendarEntriesRequest, ListCalendarEntriesResponse> {
-        const method = this.methods[0], opt = this._transport.mergeOptions(options);
+        const method = this.methods[2], opt = this._transport.mergeOptions(options);
         return stackIntercept<ListCalendarEntriesRequest, ListCalendarEntriesResponse>("unary", this._transport, method, opt, input);
-    }
-    /**
-     * @generated from protobuf rpc: GetUpcomingEntries
-     */
-    getUpcomingEntries(input: GetUpcomingEntriesRequest, options?: RpcOptions): UnaryCall<GetUpcomingEntriesRequest, GetUpcomingEntriesResponse> {
-        const method = this.methods[1], opt = this._transport.mergeOptions(options);
-        return stackIntercept<GetUpcomingEntriesRequest, GetUpcomingEntriesResponse>("unary", this._transport, method, opt, input);
     }
     /**
      * @generated from protobuf rpc: GetCalendarEntry
      */
     getCalendarEntry(input: GetCalendarEntryRequest, options?: RpcOptions): UnaryCall<GetCalendarEntryRequest, GetCalendarEntryResponse> {
-        const method = this.methods[2], opt = this._transport.mergeOptions(options);
+        const method = this.methods[3], opt = this._transport.mergeOptions(options);
         return stackIntercept<GetCalendarEntryRequest, GetCalendarEntryResponse>("unary", this._transport, method, opt, input);
     }
     /**
      * @generated from protobuf rpc: CreateOrUpdateCalendarEntry
      */
     createOrUpdateCalendarEntry(input: CreateOrUpdateCalendarEntryRequest, options?: RpcOptions): UnaryCall<CreateOrUpdateCalendarEntryRequest, CreateOrUpdateCalendarEntryResponse> {
-        const method = this.methods[3], opt = this._transport.mergeOptions(options);
+        const method = this.methods[4], opt = this._transport.mergeOptions(options);
         return stackIntercept<CreateOrUpdateCalendarEntryRequest, CreateOrUpdateCalendarEntryResponse>("unary", this._transport, method, opt, input);
     }
     /**
      * @generated from protobuf rpc: DeleteCalendarEntry
      */
     deleteCalendarEntry(input: DeleteCalendarEntryRequest, options?: RpcOptions): UnaryCall<DeleteCalendarEntryRequest, DeleteCalendarEntryResponse> {
-        const method = this.methods[4], opt = this._transport.mergeOptions(options);
+        const method = this.methods[5], opt = this._transport.mergeOptions(options);
         return stackIntercept<DeleteCalendarEntryRequest, DeleteCalendarEntryResponse>("unary", this._transport, method, opt, input);
     }
     /**
      * @generated from protobuf rpc: ShareCalendarEntry
      */
     shareCalendarEntry(input: ShareCalendarEntryRequest, options?: RpcOptions): UnaryCall<ShareCalendarEntryRequest, ShareCalendarEntryResponse> {
-        const method = this.methods[5], opt = this._transport.mergeOptions(options);
+        const method = this.methods[6], opt = this._transport.mergeOptions(options);
         return stackIntercept<ShareCalendarEntryRequest, ShareCalendarEntryResponse>("unary", this._transport, method, opt, input);
     }
     /**
      * @generated from protobuf rpc: ListCalendarEntryRSVP
      */
     listCalendarEntryRSVP(input: ListCalendarEntryRSVPRequest, options?: RpcOptions): UnaryCall<ListCalendarEntryRSVPRequest, ListCalendarEntryRSVPResponse> {
-        const method = this.methods[6], opt = this._transport.mergeOptions(options);
+        const method = this.methods[7], opt = this._transport.mergeOptions(options);
         return stackIntercept<ListCalendarEntryRSVPRequest, ListCalendarEntryRSVPResponse>("unary", this._transport, method, opt, input);
     }
     /**
      * @generated from protobuf rpc: RSVPCalendarEntry
      */
     rSVPCalendarEntry(input: RSVPCalendarEntryRequest, options?: RpcOptions): UnaryCall<RSVPCalendarEntryRequest, RSVPCalendarEntryResponse> {
-        const method = this.methods[7], opt = this._transport.mergeOptions(options);
+        const method = this.methods[8], opt = this._transport.mergeOptions(options);
         return stackIntercept<RSVPCalendarEntryRequest, RSVPCalendarEntryResponse>("unary", this._transport, method, opt, input);
     }
 }

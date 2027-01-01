@@ -199,6 +199,11 @@ func (s *Server) SetDocumentAccess(
 		return nil, errorsdocuments.ErrDocAccessEditDenied
 	}
 
+	oldAccess, err := s.store.GetDocumentAccess(ctx, req.GetDocumentId())
+	if err != nil {
+		return nil, errswrap.NewError(err, errorsdocuments.ErrFailedQuery)
+	}
+
 	// Begin transaction
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
@@ -223,6 +228,8 @@ func (s *Server) SetDocumentAccess(
 	if err := tx.Commit(); err != nil {
 		return nil, errswrap.NewError(err, errorsdocuments.ErrFailedQuery)
 	}
+
+	s.notifyDocumentAccessGrants(ctx, req.GetDocumentId(), userInfo.GetUserId(), oldAccess)
 
 	grpc_audit.SetAction(ctx, audit.EventAction_EVENT_ACTION_UPDATED)
 

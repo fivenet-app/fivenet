@@ -11,14 +11,15 @@ import (
 	notificationsclientview "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/notifications/clientview"
 	notificationsevents "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/notifications/events"
 	pbtimestamp "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/timestamp"
+	"github.com/fivenet-app/fivenet/v2026/pkg/config"
 	"github.com/fivenet-app/fivenet/v2026/pkg/dbutils"
+	"github.com/fivenet-app/fivenet/v2026/pkg/discordnotify"
 	"github.com/fivenet-app/fivenet/v2026/pkg/events"
 	"github.com/fivenet-app/fivenet/v2026/query/fivenet/table"
 	notificationsstore "github.com/fivenet-app/fivenet/v2026/stores/notifications"
 	"github.com/go-jet/jet/v2/qrm"
 	"go.uber.org/fx"
 	"go.uber.org/zap"
-	"google.golang.org/protobuf/proto"
 )
 
 // INotifi defines the interface for sending notifications to users.
@@ -104,8 +105,10 @@ type Notifi struct {
 	// db is the database connection used for storing notifications.
 	db *sql.DB
 	// js is the event system wrapper for publishing notifications.
-	js          *events.JSWrapper
-	preferences notificationsstore.IStore
+	js                          *events.JSWrapper
+	preferences                 notificationsstore.IStore
+	discordProvider             string
+	discordNotificationsEnabled bool
 }
 
 // Params contains dependencies for constructing a Notifi instance.
@@ -121,6 +124,7 @@ type Params struct {
 	// JS is the event system wrapper.
 	JS                *events.JSWrapper
 	NotificationStore notificationsstore.IStore
+	Config            *config.Config
 }
 
 // New creates a new Notifi instance and registers event hooks.
@@ -130,6 +134,16 @@ func New(p Params) INotifi {
 		db:          p.DB,
 		js:          p.JS,
 		preferences: p.NotificationStore,
+	}
+
+	n.discordProvider = "discord"
+	if p.Config != nil {
+		n.discordNotificationsEnabled = p.Config.Discord.UserNotifications.Enabled
+		if provider := p.Config.OAuth2.GetProviderByType(
+			config.OAuth2ProviderDiscord,
+		); provider != nil {
+			n.discordProvider = provider.Name
+		}
 	}
 
 	// Register event hooks on application start.
@@ -142,8 +156,16 @@ func New(p Params) INotifi {
 
 // NotifyUser inserts a notification for a user and publishes it asynchronously.
 func (n *Notifi) NotifyUser(ctx context.Context, not *notifications.Notification) error {
-	publish, err := n.PrepareUserNotification(ctx, n.db, not)
+	tx, err := n.db.BeginTx(ctx, nil)
 	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	publish, err := n.PrepareUserNotification(ctx, tx, not)
+	if err != nil {
+		return err
+	}
+	if err := tx.Commit(); err != nil {
 		return err
 	}
 	return publish(ctx)
@@ -162,6 +184,7 @@ func (n *Notifi) PrepareUserNotification(
 		not.GetUserId(),
 		not.GetCategory(),
 		not.GetKind(),
+		db,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("failed to resolve notification delivery preferences. %w", err)
@@ -177,6 +200,12 @@ func (n *Notifi) PrepareUserNotification(
 			return nil, fmt.Errorf("failed to insert notification into database. %w", err)
 		}
 		not.Id = nId
+	}
+
+	if n.discordNotificationsEnabled && delivery.GetDiscordEnabled() {
+		if err := discordnotify.Enqueue(ctx, db, not, n.discordProvider); err != nil {
+			return nil, err
+		}
 	}
 
 	if !delivery.GetInboxEnabled() && !delivery.GetToastEnabled() && !delivery.GetSoundEnabled() {
@@ -209,20 +238,14 @@ func (n *Notifi) publishUserNotification(
 	not *notifications.Notification,
 	unreadCount *int64,
 ) error {
-	data, err := proto.Marshal(&notificationsevents.UserEvent{
+	event := &notificationsevents.UserEvent{
 		UnreadCount: unreadCount,
-		Data: &notificationsevents.UserEvent_Notification{
-			Notification: not,
-		},
-	})
-	if err != nil {
-		return fmt.Errorf("failed to proto marshal notification. %w", err)
+		Data:        &notificationsevents.UserEvent_Notification{Notification: not},
 	}
-
-	if _, err := n.js.PublishAsync(
+	if _, err := n.js.PublishAsyncProto(
 		ctx,
 		fmt.Sprintf("%s.%s.%d", BaseSubject, UserTopic, not.GetUserId()),
-		data,
+		event,
 	); err != nil {
 		return fmt.Errorf("failed to publish notification message. %w", err)
 	}

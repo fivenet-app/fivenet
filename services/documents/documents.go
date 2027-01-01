@@ -538,6 +538,7 @@ func (s *Server) CreateDocument(
 			return nil, errswrap.NewError(err, errorsdocuments.ErrFailedQuery)
 		}
 	}
+	mentionedUserIDs := make([]int32, 0)
 	for _, rel := range docRelations {
 		rel.SetDocumentId(lastId)
 		_, created, err := s.store.CreateDocumentRelation(ctx, tx, rel)
@@ -565,15 +566,9 @@ func (s *Server) CreateDocument(
 				return nil, errswrap.NewError(err, errorsdocuments.ErrFailedQuery)
 			}
 
-			if rel.GetRelation() == documentsrelations.DocRelation_DOC_RELATION_MENTIONED {
-				if err := s.notifyMentionedUser(
-					ctx,
-					lastId,
-					userInfo.GetUserId(),
-					rel.GetTargetUserId(),
-				); err != nil {
-					return nil, errswrap.NewError(err, errorsdocuments.ErrFailedQuery)
-				}
+			if rel.GetRelation() == documentsrelations.DocRelation_DOC_RELATION_MENTIONED &&
+				rel.GetTargetUserId() != userInfo.GetUserId() {
+				mentionedUserIDs = append(mentionedUserIDs, rel.GetTargetUserId())
 			}
 		}
 	}
@@ -581,6 +576,19 @@ func (s *Server) CreateDocument(
 	// Commit the transaction
 	if err := tx.Commit(); err != nil {
 		return nil, errswrap.NewError(err, errorsdocuments.ErrFailedQuery)
+	}
+
+	s.notifyDocumentAccessGrants(ctx, lastId, userInfo.GetUserId(), nil)
+
+	for _, targetID := range mentionedUserIDs {
+		if err := s.notifyMentionedUser(ctx, lastId, userInfo.GetUserId(), targetID); err != nil {
+			s.logger.Warn(
+				"failed to notify mentioned user",
+				zap.Int64("document_id", lastId),
+				zap.Int32("user_id", targetID),
+				zap.Error(err),
+			)
+		}
 	}
 
 	grpc_audit.SetAction(ctx, audit.EventAction_EVENT_ACTION_CREATED)
@@ -859,6 +867,9 @@ func (s *Server) UpdateDocument(
 	// Commit the transaction
 	if err := tx.Commit(); err != nil {
 		return nil, errswrap.NewError(err, errorsdocuments.ErrFailedQuery)
+	}
+	if accessChanged {
+		s.notifyDocumentAccessGrants(ctx, oldDoc.GetId(), userInfo.GetUserId(), oldAccess)
 	}
 	notifi.PublishAfterCommit(
 		ctx,

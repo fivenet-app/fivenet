@@ -54,24 +54,6 @@ export interface ListCalendarEntriesResponse {
     entries: CalendarEntry[];
 }
 /**
- * @generated from protobuf message services.calendar.GetUpcomingEntriesRequest
- */
-export interface GetUpcomingEntriesRequest {
-    /**
-     * @generated from protobuf field: int32 seconds = 1
-     */
-    seconds: number;
-}
-/**
- * @generated from protobuf message services.calendar.GetUpcomingEntriesResponse
- */
-export interface GetUpcomingEntriesResponse {
-    /**
-     * @generated from protobuf field: repeated resources.calendar.entries.CalendarEntry entries = 1
-     */
-    entries: CalendarEntry[];
-}
-/**
  * @generated from protobuf message services.calendar.GetCalendarEntryRequest
  */
 export interface GetCalendarEntryRequest {
@@ -142,6 +124,50 @@ export interface ShareCalendarEntryRequest {
  * @generated from protobuf message services.calendar.ShareCalendarEntryResponse
  */
 export interface ShareCalendarEntryResponse {
+}
+/**
+ * Personal reminder settings are scoped to the currently selected character.
+ *
+ * @generated from protobuf message services.calendar.GetCalendarReminderSettingsRequest
+ */
+export interface GetCalendarReminderSettingsRequest {
+}
+/**
+ * @generated from protobuf message services.calendar.GetCalendarReminderSettingsResponse
+ */
+export interface GetCalendarReminderSettingsResponse {
+    /**
+     * @generated from protobuf field: repeated int32 reminder_times = 1
+     */
+    reminderTimes: number[];
+    /**
+     * @generated from protobuf field: bool initialized = 2
+     */
+    initialized: boolean;
+}
+/**
+ * @generated from protobuf message services.calendar.SetCalendarReminderSettingsRequest
+ */
+export interface SetCalendarReminderSettingsRequest {
+    /**
+     * @generated from protobuf field: repeated int32 reminder_times = 1
+     */
+    reminderTimes: number[];
+    /**
+     * When set, initialize only if no settings row exists (for local migration).
+     *
+     * @generated from protobuf field: bool initialize_only = 2
+     */
+    initializeOnly: boolean;
+}
+/**
+ * @generated from protobuf message services.calendar.SetCalendarReminderSettingsResponse
+ */
+export interface SetCalendarReminderSettingsResponse {
+    /**
+     * @generated from protobuf field: repeated int32 reminder_times = 1
+     */
+    reminderTimes: number[];
 }
 // RSVP
 
@@ -333,100 +359,6 @@ class ListCalendarEntriesResponse$Type extends MessageType<ListCalendarEntriesRe
  * @generated MessageType for protobuf message services.calendar.ListCalendarEntriesResponse
  */
 export const ListCalendarEntriesResponse = new ListCalendarEntriesResponse$Type();
-// @generated message type with reflection information, may provide speed optimized methods
-class GetUpcomingEntriesRequest$Type extends MessageType<GetUpcomingEntriesRequest> {
-    constructor() {
-        super("services.calendar.GetUpcomingEntriesRequest", [
-            { no: 1, name: "seconds", kind: "scalar", T: 5 /*ScalarType.INT32*/ }
-        ]);
-    }
-    create(value?: PartialMessage<GetUpcomingEntriesRequest>): GetUpcomingEntriesRequest {
-        const message = globalThis.Object.create((this.messagePrototype!));
-        message.seconds = 0;
-        if (value !== undefined)
-            reflectionMergePartial<GetUpcomingEntriesRequest>(this, message, value);
-        return message;
-    }
-    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: GetUpcomingEntriesRequest): GetUpcomingEntriesRequest {
-        let message = target ?? this.create(), end = reader.pos + length;
-        while (reader.pos < end) {
-            let [fieldNo, wireType] = reader.tag();
-            switch (fieldNo) {
-                case /* int32 seconds */ 1:
-                    message.seconds = reader.int32();
-                    break;
-                default:
-                    let u = options.readUnknownField;
-                    if (u === "throw")
-                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
-                    let d = reader.skip(wireType);
-                    if (u !== false)
-                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
-            }
-        }
-        return message;
-    }
-    internalBinaryWrite(message: GetUpcomingEntriesRequest, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
-        /* int32 seconds = 1; */
-        if (message.seconds !== 0)
-            writer.tag(1, WireType.Varint).int32(message.seconds);
-        let u = options.writeUnknownFields;
-        if (u !== false)
-            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
-        return writer;
-    }
-}
-/**
- * @generated MessageType for protobuf message services.calendar.GetUpcomingEntriesRequest
- */
-export const GetUpcomingEntriesRequest = new GetUpcomingEntriesRequest$Type();
-// @generated message type with reflection information, may provide speed optimized methods
-class GetUpcomingEntriesResponse$Type extends MessageType<GetUpcomingEntriesResponse> {
-    constructor() {
-        super("services.calendar.GetUpcomingEntriesResponse", [
-            { no: 1, name: "entries", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => CalendarEntry }
-        ]);
-    }
-    create(value?: PartialMessage<GetUpcomingEntriesResponse>): GetUpcomingEntriesResponse {
-        const message = globalThis.Object.create((this.messagePrototype!));
-        message.entries = [];
-        if (value !== undefined)
-            reflectionMergePartial<GetUpcomingEntriesResponse>(this, message, value);
-        return message;
-    }
-    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: GetUpcomingEntriesResponse): GetUpcomingEntriesResponse {
-        let message = target ?? this.create(), end = reader.pos + length;
-        while (reader.pos < end) {
-            let [fieldNo, wireType] = reader.tag();
-            switch (fieldNo) {
-                case /* repeated resources.calendar.entries.CalendarEntry entries */ 1:
-                    message.entries.push(CalendarEntry.internalBinaryRead(reader, reader.uint32(), options));
-                    break;
-                default:
-                    let u = options.readUnknownField;
-                    if (u === "throw")
-                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
-                    let d = reader.skip(wireType);
-                    if (u !== false)
-                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
-            }
-        }
-        return message;
-    }
-    internalBinaryWrite(message: GetUpcomingEntriesResponse, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
-        /* repeated resources.calendar.entries.CalendarEntry entries = 1; */
-        for (let i = 0; i < message.entries.length; i++)
-            CalendarEntry.internalBinaryWrite(message.entries[i], writer.tag(1, WireType.LengthDelimited).fork(), options).join();
-        let u = options.writeUnknownFields;
-        if (u !== false)
-            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
-        return writer;
-    }
-}
-/**
- * @generated MessageType for protobuf message services.calendar.GetUpcomingEntriesResponse
- */
-export const GetUpcomingEntriesResponse = new GetUpcomingEntriesResponse$Type();
 // @generated message type with reflection information, may provide speed optimized methods
 class GetCalendarEntryRequest$Type extends MessageType<GetCalendarEntryRequest> {
     constructor() {
@@ -815,6 +747,225 @@ class ShareCalendarEntryResponse$Type extends MessageType<ShareCalendarEntryResp
  */
 export const ShareCalendarEntryResponse = new ShareCalendarEntryResponse$Type();
 // @generated message type with reflection information, may provide speed optimized methods
+class GetCalendarReminderSettingsRequest$Type extends MessageType<GetCalendarReminderSettingsRequest> {
+    constructor() {
+        super("services.calendar.GetCalendarReminderSettingsRequest", []);
+    }
+    create(value?: PartialMessage<GetCalendarReminderSettingsRequest>): GetCalendarReminderSettingsRequest {
+        const message = globalThis.Object.create((this.messagePrototype!));
+        if (value !== undefined)
+            reflectionMergePartial<GetCalendarReminderSettingsRequest>(this, message, value);
+        return message;
+    }
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: GetCalendarReminderSettingsRequest): GetCalendarReminderSettingsRequest {
+        let message = target ?? this.create(), end = reader.pos + length;
+        while (reader.pos < end) {
+            let [fieldNo, wireType] = reader.tag();
+            switch (fieldNo) {
+                default:
+                    let u = options.readUnknownField;
+                    if (u === "throw")
+                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
+                    let d = reader.skip(wireType);
+                    if (u !== false)
+                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
+            }
+        }
+        return message;
+    }
+    internalBinaryWrite(message: GetCalendarReminderSettingsRequest, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
+        let u = options.writeUnknownFields;
+        if (u !== false)
+            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
+        return writer;
+    }
+}
+/**
+ * @generated MessageType for protobuf message services.calendar.GetCalendarReminderSettingsRequest
+ */
+export const GetCalendarReminderSettingsRequest = new GetCalendarReminderSettingsRequest$Type();
+// @generated message type with reflection information, may provide speed optimized methods
+class GetCalendarReminderSettingsResponse$Type extends MessageType<GetCalendarReminderSettingsResponse> {
+    constructor() {
+        super("services.calendar.GetCalendarReminderSettingsResponse", [
+            { no: 1, name: "reminder_times", kind: "scalar", repeat: 1 /*RepeatType.PACKED*/, T: 5 /*ScalarType.INT32*/ },
+            { no: 2, name: "initialized", kind: "scalar", T: 8 /*ScalarType.BOOL*/ }
+        ]);
+    }
+    create(value?: PartialMessage<GetCalendarReminderSettingsResponse>): GetCalendarReminderSettingsResponse {
+        const message = globalThis.Object.create((this.messagePrototype!));
+        message.reminderTimes = [];
+        message.initialized = false;
+        if (value !== undefined)
+            reflectionMergePartial<GetCalendarReminderSettingsResponse>(this, message, value);
+        return message;
+    }
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: GetCalendarReminderSettingsResponse): GetCalendarReminderSettingsResponse {
+        let message = target ?? this.create(), end = reader.pos + length;
+        while (reader.pos < end) {
+            let [fieldNo, wireType] = reader.tag();
+            switch (fieldNo) {
+                case /* repeated int32 reminder_times */ 1:
+                    if (wireType === WireType.LengthDelimited)
+                        for (let e = reader.int32() + reader.pos; reader.pos < e;)
+                            message.reminderTimes.push(reader.int32());
+                    else
+                        message.reminderTimes.push(reader.int32());
+                    break;
+                case /* bool initialized */ 2:
+                    message.initialized = reader.bool();
+                    break;
+                default:
+                    let u = options.readUnknownField;
+                    if (u === "throw")
+                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
+                    let d = reader.skip(wireType);
+                    if (u !== false)
+                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
+            }
+        }
+        return message;
+    }
+    internalBinaryWrite(message: GetCalendarReminderSettingsResponse, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
+        /* repeated int32 reminder_times = 1; */
+        if (message.reminderTimes.length) {
+            writer.tag(1, WireType.LengthDelimited).fork();
+            for (let i = 0; i < message.reminderTimes.length; i++)
+                writer.int32(message.reminderTimes[i]);
+            writer.join();
+        }
+        /* bool initialized = 2; */
+        if (message.initialized !== false)
+            writer.tag(2, WireType.Varint).bool(message.initialized);
+        let u = options.writeUnknownFields;
+        if (u !== false)
+            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
+        return writer;
+    }
+}
+/**
+ * @generated MessageType for protobuf message services.calendar.GetCalendarReminderSettingsResponse
+ */
+export const GetCalendarReminderSettingsResponse = new GetCalendarReminderSettingsResponse$Type();
+// @generated message type with reflection information, may provide speed optimized methods
+class SetCalendarReminderSettingsRequest$Type extends MessageType<SetCalendarReminderSettingsRequest> {
+    constructor() {
+        super("services.calendar.SetCalendarReminderSettingsRequest", [
+            { no: 1, name: "reminder_times", kind: "scalar", repeat: 1 /*RepeatType.PACKED*/, T: 5 /*ScalarType.INT32*/, options: { "buf.validate.field": { repeated: { maxItems: "6" } } } },
+            { no: 2, name: "initialize_only", kind: "scalar", T: 8 /*ScalarType.BOOL*/ }
+        ]);
+    }
+    create(value?: PartialMessage<SetCalendarReminderSettingsRequest>): SetCalendarReminderSettingsRequest {
+        const message = globalThis.Object.create((this.messagePrototype!));
+        message.reminderTimes = [];
+        message.initializeOnly = false;
+        if (value !== undefined)
+            reflectionMergePartial<SetCalendarReminderSettingsRequest>(this, message, value);
+        return message;
+    }
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: SetCalendarReminderSettingsRequest): SetCalendarReminderSettingsRequest {
+        let message = target ?? this.create(), end = reader.pos + length;
+        while (reader.pos < end) {
+            let [fieldNo, wireType] = reader.tag();
+            switch (fieldNo) {
+                case /* repeated int32 reminder_times */ 1:
+                    if (wireType === WireType.LengthDelimited)
+                        for (let e = reader.int32() + reader.pos; reader.pos < e;)
+                            message.reminderTimes.push(reader.int32());
+                    else
+                        message.reminderTimes.push(reader.int32());
+                    break;
+                case /* bool initialize_only */ 2:
+                    message.initializeOnly = reader.bool();
+                    break;
+                default:
+                    let u = options.readUnknownField;
+                    if (u === "throw")
+                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
+                    let d = reader.skip(wireType);
+                    if (u !== false)
+                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
+            }
+        }
+        return message;
+    }
+    internalBinaryWrite(message: SetCalendarReminderSettingsRequest, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
+        /* repeated int32 reminder_times = 1; */
+        if (message.reminderTimes.length) {
+            writer.tag(1, WireType.LengthDelimited).fork();
+            for (let i = 0; i < message.reminderTimes.length; i++)
+                writer.int32(message.reminderTimes[i]);
+            writer.join();
+        }
+        /* bool initialize_only = 2; */
+        if (message.initializeOnly !== false)
+            writer.tag(2, WireType.Varint).bool(message.initializeOnly);
+        let u = options.writeUnknownFields;
+        if (u !== false)
+            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
+        return writer;
+    }
+}
+/**
+ * @generated MessageType for protobuf message services.calendar.SetCalendarReminderSettingsRequest
+ */
+export const SetCalendarReminderSettingsRequest = new SetCalendarReminderSettingsRequest$Type();
+// @generated message type with reflection information, may provide speed optimized methods
+class SetCalendarReminderSettingsResponse$Type extends MessageType<SetCalendarReminderSettingsResponse> {
+    constructor() {
+        super("services.calendar.SetCalendarReminderSettingsResponse", [
+            { no: 1, name: "reminder_times", kind: "scalar", repeat: 1 /*RepeatType.PACKED*/, T: 5 /*ScalarType.INT32*/ }
+        ]);
+    }
+    create(value?: PartialMessage<SetCalendarReminderSettingsResponse>): SetCalendarReminderSettingsResponse {
+        const message = globalThis.Object.create((this.messagePrototype!));
+        message.reminderTimes = [];
+        if (value !== undefined)
+            reflectionMergePartial<SetCalendarReminderSettingsResponse>(this, message, value);
+        return message;
+    }
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: SetCalendarReminderSettingsResponse): SetCalendarReminderSettingsResponse {
+        let message = target ?? this.create(), end = reader.pos + length;
+        while (reader.pos < end) {
+            let [fieldNo, wireType] = reader.tag();
+            switch (fieldNo) {
+                case /* repeated int32 reminder_times */ 1:
+                    if (wireType === WireType.LengthDelimited)
+                        for (let e = reader.int32() + reader.pos; reader.pos < e;)
+                            message.reminderTimes.push(reader.int32());
+                    else
+                        message.reminderTimes.push(reader.int32());
+                    break;
+                default:
+                    let u = options.readUnknownField;
+                    if (u === "throw")
+                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
+                    let d = reader.skip(wireType);
+                    if (u !== false)
+                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
+            }
+        }
+        return message;
+    }
+    internalBinaryWrite(message: SetCalendarReminderSettingsResponse, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
+        /* repeated int32 reminder_times = 1; */
+        if (message.reminderTimes.length) {
+            writer.tag(1, WireType.LengthDelimited).fork();
+            for (let i = 0; i < message.reminderTimes.length; i++)
+                writer.int32(message.reminderTimes[i]);
+            writer.join();
+        }
+        let u = options.writeUnknownFields;
+        if (u !== false)
+            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
+        return writer;
+    }
+}
+/**
+ * @generated MessageType for protobuf message services.calendar.SetCalendarReminderSettingsResponse
+ */
+export const SetCalendarReminderSettingsResponse = new SetCalendarReminderSettingsResponse$Type();
+// @generated message type with reflection information, may provide speed optimized methods
 class ListCalendarEntryRSVPRequest$Type extends MessageType<ListCalendarEntryRSVPRequest> {
     constructor() {
         super("services.calendar.ListCalendarEntryRSVPRequest", [
@@ -1040,8 +1191,9 @@ export const RSVPCalendarEntryResponse = new RSVPCalendarEntryResponse$Type();
  * @generated ServiceType for protobuf service services.calendar.EntriesService
  */
 export const EntriesService = new ServiceType("services.calendar.EntriesService", [
+    { name: "GetCalendarReminderSettings", options: { "codegen.perms.perms": { enabled: true, name: "Any" } }, I: GetCalendarReminderSettingsRequest, O: GetCalendarReminderSettingsResponse },
+    { name: "SetCalendarReminderSettings", options: { "codegen.perms.perms": { enabled: true, name: "Any" } }, I: SetCalendarReminderSettingsRequest, O: SetCalendarReminderSettingsResponse },
     { name: "ListCalendarEntries", options: { "codegen.perms.perms": { enabled: true, name: "Any" } }, I: ListCalendarEntriesRequest, O: ListCalendarEntriesResponse },
-    { name: "GetUpcomingEntries", options: { "codegen.perms.perms": { enabled: true, name: "Any" } }, I: GetUpcomingEntriesRequest, O: GetUpcomingEntriesResponse },
     { name: "GetCalendarEntry", options: { "codegen.perms.perms": { enabled: true, name: "Any" } }, I: GetCalendarEntryRequest, O: GetCalendarEntryResponse },
     { name: "CreateOrUpdateCalendarEntry", options: { "codegen.perms.perms": { enabled: true, name: "Any" } }, I: CreateOrUpdateCalendarEntryRequest, O: CreateOrUpdateCalendarEntryResponse },
     { name: "DeleteCalendarEntry", options: { "codegen.perms.perms": { enabled: true, name: "Any" } }, I: DeleteCalendarEntryRequest, O: DeleteCalendarEntryResponse },

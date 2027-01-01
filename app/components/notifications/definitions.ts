@@ -48,6 +48,17 @@ export const notificationKindDefinitions: readonly NotificationKindDefinition[] 
     { kind: NotificationKind.DOCUMENT_REQUEST_CREATED, category: NotificationCategory.DOCUMENT },
     { kind: NotificationKind.DOCUMENT_REQUEST_DECIDED, category: NotificationCategory.DOCUMENT },
     { kind: NotificationKind.DOCUMENT_REQUEST_CANCELLED, category: NotificationCategory.DOCUMENT },
+    { kind: NotificationKind.DOCUMENT_RELATION_MENTIONED, category: NotificationCategory.DOCUMENT },
+    { kind: NotificationKind.DOCUMENT_ACCESS_GRANTED, category: NotificationCategory.DOCUMENT },
+    { kind: NotificationKind.CALENDAR_ENTRY_SHARED, category: NotificationCategory.CALENDAR },
+    { kind: NotificationKind.CALENDAR_ENTRY_REMINDER, category: NotificationCategory.CALENDAR },
+    { kind: NotificationKind.MAILER_MESSAGE_RECEIVED, category: NotificationCategory.MAILER },
+    { kind: NotificationKind.QUALIFICATION_RESULT_UPDATED, category: NotificationCategory.QUALIFICATIONS },
+    { kind: NotificationKind.QUALIFICATION_RESULT_DELETED, category: NotificationCategory.QUALIFICATIONS },
+    { kind: NotificationKind.QUALIFICATION_REQUEST_UPDATED, category: NotificationCategory.QUALIFICATIONS },
+    { kind: NotificationKind.QUALIFICATION_REQUEST_ACCEPTED, category: NotificationCategory.QUALIFICATIONS },
+    { kind: NotificationKind.QUALIFICATION_REQUEST_DENIED, category: NotificationCategory.QUALIFICATIONS },
+    { kind: NotificationKind.QUALIFICATION_REQUEST_DELETED, category: NotificationCategory.QUALIFICATIONS },
 ] as const;
 
 export function notificationCategoryDefinition(category: NotificationCategory) {

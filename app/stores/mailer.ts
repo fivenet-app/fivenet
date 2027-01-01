@@ -1,6 +1,5 @@
 import type { RpcOptions } from '@protobuf-ts/runtime-rpc';
 import type { JSONContent } from '@tiptap/core';
-import type { NotificationActionI18n } from '~/types/notifications';
 import { deepToRaw } from '~/utils/deepToRaw';
 import { getMailerMailerClient, getMailerSettingsClient, getMailerThreadClient } from '~~/gen/ts/clients';
 import type { Email } from '~~/gen/ts/resources/mailer/emails/email';
@@ -200,8 +199,6 @@ export const useMailerStore = defineStore(
 
         watch([draft, addressBook], saveActiveAccountData, { deep: true });
 
-        const notificationSound = useSounds('notification');
-
         /**
          * Handle updates to a thread.
          *
@@ -238,20 +235,6 @@ export const useMailerStore = defineStore(
                 threads.value!.threads.splice(threadIdx, 1);
                 threads.value!.threads.unshift(thread);
             }
-
-            notifications.add({
-                title: { key: 'notifications.mailer.new_email.title', parameters: {} },
-                description: {
-                    key: 'notifications.mailer.new_email.content',
-                    parameters: {
-                        title: data.title,
-                        from: data.creatorEmail?.email ?? 'N/A',
-                    },
-                },
-                type: NotificationType.INFO,
-                actions: getNotificationActions(data.id),
-            });
-            notificationSound.play();
         };
 
         /**
@@ -294,20 +277,6 @@ export const useMailerStore = defineStore(
             const state = await setThreadState({ threadId: data.threadId, unread: data.threadId !== selectedThread.value?.id });
             if (!isCurrentAccountScope(generation)) return;
             if (state?.muted) return;
-
-            notifications.add({
-                title: { key: 'notifications.mailer.new_email.title', parameters: {} },
-                description: {
-                    key: 'notifications.mailer.new_email.content',
-                    parameters: {
-                        title: data.title,
-                        from: data.sender?.email ?? 'N/A',
-                    },
-                },
-                type: NotificationType.INFO,
-                actions: getNotificationActions(data.threadId),
-            });
-            notificationSound.play();
         };
 
         // `handleEvent` processes incoming mailer events and updates the store accordingly.
@@ -1070,21 +1039,6 @@ export const useMailerStore = defineStore(
             return selectedEmail.value.settings.blockedEmails.includes(emailAddress.toLowerCase());
         };
 
-        /**
-         * Get notification actions for a specific thread.
-         *
-         * @param {number} [threadId] - The ID of the thread to generate actions for.
-         * @returns {NotificationActionI18n[]} - The list of notification actions.
-         */
-        const getNotificationActions = (threadId?: number): NotificationActionI18n[] => {
-            return [
-                {
-                    label: { key: 'common.click_here' },
-                    to: threadId ? `/mail?thread=${threadId}#` : '/mail',
-                },
-            ];
-        };
-
         // Address book
         /**
          * Add an email address to the address book.
@@ -1150,7 +1104,6 @@ export const useMailerStore = defineStore(
             getEmailSettings,
             setEmailSettings,
             checkIfEmailBlocked,
-            getNotificationActions,
             addToAddressBook,
             setAccountScope,
 

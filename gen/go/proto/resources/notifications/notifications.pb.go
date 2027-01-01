@@ -145,40 +145,73 @@ func (x NotificationCategory) Number() protoreflect.EnumNumber {
 type NotificationKind int32
 
 const (
-	NotificationKind_NOTIFICATION_KIND_UNSPECIFIED                   NotificationKind = 0
-	NotificationKind_NOTIFICATION_KIND_JOBS_GROUP_LEADERSHIP_ADDED   NotificationKind = 1
-	NotificationKind_NOTIFICATION_KIND_JOBS_GROUP_LEADERSHIP_REMOVED NotificationKind = 2
-	NotificationKind_NOTIFICATION_KIND_JOBS_GROUP_MEMBER_ADDED       NotificationKind = 3
-	NotificationKind_NOTIFICATION_KIND_JOBS_GROUP_MEMBER_REMOVED     NotificationKind = 4
-	NotificationKind_NOTIFICATION_KIND_DOCUMENT_APPROVAL_ASSIGNED    NotificationKind = 5
-	NotificationKind_NOTIFICATION_KIND_DOCUMENT_REQUEST_CREATED      NotificationKind = 6
-	NotificationKind_NOTIFICATION_KIND_DOCUMENT_REQUEST_DECIDED      NotificationKind = 7
-	NotificationKind_NOTIFICATION_KIND_DOCUMENT_REQUEST_CANCELLED    NotificationKind = 8
+	NotificationKind_NOTIFICATION_KIND_UNSPECIFIED                    NotificationKind = 0
+	NotificationKind_NOTIFICATION_KIND_JOBS_GROUP_LEADERSHIP_ADDED    NotificationKind = 1
+	NotificationKind_NOTIFICATION_KIND_JOBS_GROUP_LEADERSHIP_REMOVED  NotificationKind = 2
+	NotificationKind_NOTIFICATION_KIND_JOBS_GROUP_MEMBER_ADDED        NotificationKind = 3
+	NotificationKind_NOTIFICATION_KIND_JOBS_GROUP_MEMBER_REMOVED      NotificationKind = 4
+	NotificationKind_NOTIFICATION_KIND_DOCUMENT_APPROVAL_ASSIGNED     NotificationKind = 5
+	NotificationKind_NOTIFICATION_KIND_DOCUMENT_REQUEST_CREATED       NotificationKind = 6
+	NotificationKind_NOTIFICATION_KIND_DOCUMENT_REQUEST_DECIDED       NotificationKind = 7
+	NotificationKind_NOTIFICATION_KIND_DOCUMENT_REQUEST_CANCELLED     NotificationKind = 8
+	NotificationKind_NOTIFICATION_KIND_CALENDAR_ENTRY_SHARED          NotificationKind = 9
+	NotificationKind_NOTIFICATION_KIND_DOCUMENT_RELATION_MENTIONED    NotificationKind = 10
+	NotificationKind_NOTIFICATION_KIND_DOCUMENT_ACCESS_GRANTED        NotificationKind = 11
+	NotificationKind_NOTIFICATION_KIND_MAILER_MESSAGE_RECEIVED        NotificationKind = 12
+	NotificationKind_NOTIFICATION_KIND_CALENDAR_ENTRY_REMINDER        NotificationKind = 13
+	NotificationKind_NOTIFICATION_KIND_QUALIFICATION_RESULT_UPDATED   NotificationKind = 14
+	NotificationKind_NOTIFICATION_KIND_QUALIFICATION_RESULT_DELETED   NotificationKind = 15
+	NotificationKind_NOTIFICATION_KIND_QUALIFICATION_REQUEST_UPDATED  NotificationKind = 16
+	NotificationKind_NOTIFICATION_KIND_QUALIFICATION_REQUEST_ACCEPTED NotificationKind = 17
+	NotificationKind_NOTIFICATION_KIND_QUALIFICATION_REQUEST_DENIED   NotificationKind = 18
+	NotificationKind_NOTIFICATION_KIND_QUALIFICATION_REQUEST_DELETED  NotificationKind = 19
 )
 
 // Enum value maps for NotificationKind.
 var (
 	NotificationKind_name = map[int32]string{
-		0: "NOTIFICATION_KIND_UNSPECIFIED",
-		1: "NOTIFICATION_KIND_JOBS_GROUP_LEADERSHIP_ADDED",
-		2: "NOTIFICATION_KIND_JOBS_GROUP_LEADERSHIP_REMOVED",
-		3: "NOTIFICATION_KIND_JOBS_GROUP_MEMBER_ADDED",
-		4: "NOTIFICATION_KIND_JOBS_GROUP_MEMBER_REMOVED",
-		5: "NOTIFICATION_KIND_DOCUMENT_APPROVAL_ASSIGNED",
-		6: "NOTIFICATION_KIND_DOCUMENT_REQUEST_CREATED",
-		7: "NOTIFICATION_KIND_DOCUMENT_REQUEST_DECIDED",
-		8: "NOTIFICATION_KIND_DOCUMENT_REQUEST_CANCELLED",
+		0:  "NOTIFICATION_KIND_UNSPECIFIED",
+		1:  "NOTIFICATION_KIND_JOBS_GROUP_LEADERSHIP_ADDED",
+		2:  "NOTIFICATION_KIND_JOBS_GROUP_LEADERSHIP_REMOVED",
+		3:  "NOTIFICATION_KIND_JOBS_GROUP_MEMBER_ADDED",
+		4:  "NOTIFICATION_KIND_JOBS_GROUP_MEMBER_REMOVED",
+		5:  "NOTIFICATION_KIND_DOCUMENT_APPROVAL_ASSIGNED",
+		6:  "NOTIFICATION_KIND_DOCUMENT_REQUEST_CREATED",
+		7:  "NOTIFICATION_KIND_DOCUMENT_REQUEST_DECIDED",
+		8:  "NOTIFICATION_KIND_DOCUMENT_REQUEST_CANCELLED",
+		9:  "NOTIFICATION_KIND_CALENDAR_ENTRY_SHARED",
+		10: "NOTIFICATION_KIND_DOCUMENT_RELATION_MENTIONED",
+		11: "NOTIFICATION_KIND_DOCUMENT_ACCESS_GRANTED",
+		12: "NOTIFICATION_KIND_MAILER_MESSAGE_RECEIVED",
+		13: "NOTIFICATION_KIND_CALENDAR_ENTRY_REMINDER",
+		14: "NOTIFICATION_KIND_QUALIFICATION_RESULT_UPDATED",
+		15: "NOTIFICATION_KIND_QUALIFICATION_RESULT_DELETED",
+		16: "NOTIFICATION_KIND_QUALIFICATION_REQUEST_UPDATED",
+		17: "NOTIFICATION_KIND_QUALIFICATION_REQUEST_ACCEPTED",
+		18: "NOTIFICATION_KIND_QUALIFICATION_REQUEST_DENIED",
+		19: "NOTIFICATION_KIND_QUALIFICATION_REQUEST_DELETED",
 	}
 	NotificationKind_value = map[string]int32{
-		"NOTIFICATION_KIND_UNSPECIFIED":                   0,
-		"NOTIFICATION_KIND_JOBS_GROUP_LEADERSHIP_ADDED":   1,
-		"NOTIFICATION_KIND_JOBS_GROUP_LEADERSHIP_REMOVED": 2,
-		"NOTIFICATION_KIND_JOBS_GROUP_MEMBER_ADDED":       3,
-		"NOTIFICATION_KIND_JOBS_GROUP_MEMBER_REMOVED":     4,
-		"NOTIFICATION_KIND_DOCUMENT_APPROVAL_ASSIGNED":    5,
-		"NOTIFICATION_KIND_DOCUMENT_REQUEST_CREATED":      6,
-		"NOTIFICATION_KIND_DOCUMENT_REQUEST_DECIDED":      7,
-		"NOTIFICATION_KIND_DOCUMENT_REQUEST_CANCELLED":    8,
+		"NOTIFICATION_KIND_UNSPECIFIED":                    0,
+		"NOTIFICATION_KIND_JOBS_GROUP_LEADERSHIP_ADDED":    1,
+		"NOTIFICATION_KIND_JOBS_GROUP_LEADERSHIP_REMOVED":  2,
+		"NOTIFICATION_KIND_JOBS_GROUP_MEMBER_ADDED":        3,
+		"NOTIFICATION_KIND_JOBS_GROUP_MEMBER_REMOVED":      4,
+		"NOTIFICATION_KIND_DOCUMENT_APPROVAL_ASSIGNED":     5,
+		"NOTIFICATION_KIND_DOCUMENT_REQUEST_CREATED":       6,
+		"NOTIFICATION_KIND_DOCUMENT_REQUEST_DECIDED":       7,
+		"NOTIFICATION_KIND_DOCUMENT_REQUEST_CANCELLED":     8,
+		"NOTIFICATION_KIND_CALENDAR_ENTRY_SHARED":          9,
+		"NOTIFICATION_KIND_DOCUMENT_RELATION_MENTIONED":    10,
+		"NOTIFICATION_KIND_DOCUMENT_ACCESS_GRANTED":        11,
+		"NOTIFICATION_KIND_MAILER_MESSAGE_RECEIVED":        12,
+		"NOTIFICATION_KIND_CALENDAR_ENTRY_REMINDER":        13,
+		"NOTIFICATION_KIND_QUALIFICATION_RESULT_UPDATED":   14,
+		"NOTIFICATION_KIND_QUALIFICATION_RESULT_DELETED":   15,
+		"NOTIFICATION_KIND_QUALIFICATION_REQUEST_UPDATED":  16,
+		"NOTIFICATION_KIND_QUALIFICATION_REQUEST_ACCEPTED": 17,
+		"NOTIFICATION_KIND_QUALIFICATION_REQUEST_DENIED":   18,
+		"NOTIFICATION_KIND_QUALIFICATION_REQUEST_DELETED":  19,
 	}
 )
 
@@ -209,14 +242,15 @@ func (x NotificationKind) Number() protoreflect.EnumNumber {
 // category default; and both set is a kind-specific override. Optional fields
 // intentionally inherit from the less specific scope when absent.
 type NotificationPreference struct {
-	state         protoimpl.MessageState `protogen:"hybrid.v1"`
-	Category      NotificationCategory   `protobuf:"varint,1,opt,name=category,proto3,enum=resources.notifications.NotificationCategory" json:"category,omitempty"`
-	Kind          NotificationKind       `protobuf:"varint,2,opt,name=kind,proto3,enum=resources.notifications.NotificationKind" json:"kind,omitempty"`
-	InboxEnabled  *bool                  `protobuf:"varint,3,opt,name=inbox_enabled,json=inboxEnabled,proto3,oneof" json:"inbox_enabled,omitempty"`
-	ToastEnabled  *bool                  `protobuf:"varint,4,opt,name=toast_enabled,json=toastEnabled,proto3,oneof" json:"toast_enabled,omitempty"`
-	SoundEnabled  *bool                  `protobuf:"varint,5,opt,name=sound_enabled,json=soundEnabled,proto3,oneof" json:"sound_enabled,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state          protoimpl.MessageState `protogen:"hybrid.v1"`
+	Category       NotificationCategory   `protobuf:"varint,1,opt,name=category,proto3,enum=resources.notifications.NotificationCategory" json:"category,omitempty"`
+	Kind           NotificationKind       `protobuf:"varint,2,opt,name=kind,proto3,enum=resources.notifications.NotificationKind" json:"kind,omitempty"`
+	InboxEnabled   *bool                  `protobuf:"varint,3,opt,name=inbox_enabled,json=inboxEnabled,proto3,oneof" json:"inbox_enabled,omitempty"`
+	ToastEnabled   *bool                  `protobuf:"varint,4,opt,name=toast_enabled,json=toastEnabled,proto3,oneof" json:"toast_enabled,omitempty"`
+	SoundEnabled   *bool                  `protobuf:"varint,5,opt,name=sound_enabled,json=soundEnabled,proto3,oneof" json:"sound_enabled,omitempty"`
+	DiscordEnabled *bool                  `protobuf:"varint,6,opt,name=discord_enabled,json=discordEnabled,proto3,oneof" json:"discord_enabled,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *NotificationPreference) Reset() {
@@ -279,6 +313,13 @@ func (x *NotificationPreference) GetSoundEnabled() bool {
 	return false
 }
 
+func (x *NotificationPreference) GetDiscordEnabled() bool {
+	if x != nil && x.DiscordEnabled != nil {
+		return *x.DiscordEnabled
+	}
+	return false
+}
+
 func (x *NotificationPreference) SetCategory(v NotificationCategory) {
 	x.Category = v
 }
@@ -297,6 +338,10 @@ func (x *NotificationPreference) SetToastEnabled(v bool) {
 
 func (x *NotificationPreference) SetSoundEnabled(v bool) {
 	x.SoundEnabled = &v
+}
+
+func (x *NotificationPreference) SetDiscordEnabled(v bool) {
+	x.DiscordEnabled = &v
 }
 
 func (x *NotificationPreference) HasInboxEnabled() bool {
@@ -320,6 +365,13 @@ func (x *NotificationPreference) HasSoundEnabled() bool {
 	return x.SoundEnabled != nil
 }
 
+func (x *NotificationPreference) HasDiscordEnabled() bool {
+	if x == nil {
+		return false
+	}
+	return x.DiscordEnabled != nil
+}
+
 func (x *NotificationPreference) ClearInboxEnabled() {
 	x.InboxEnabled = nil
 }
@@ -332,14 +384,19 @@ func (x *NotificationPreference) ClearSoundEnabled() {
 	x.SoundEnabled = nil
 }
 
+func (x *NotificationPreference) ClearDiscordEnabled() {
+	x.DiscordEnabled = nil
+}
+
 type NotificationPreference_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	Category     NotificationCategory
-	Kind         NotificationKind
-	InboxEnabled *bool
-	ToastEnabled *bool
-	SoundEnabled *bool
+	Category       NotificationCategory
+	Kind           NotificationKind
+	InboxEnabled   *bool
+	ToastEnabled   *bool
+	SoundEnabled   *bool
+	DiscordEnabled *bool
 }
 
 func (b0 NotificationPreference_builder) Build() *NotificationPreference {
@@ -351,18 +408,20 @@ func (b0 NotificationPreference_builder) Build() *NotificationPreference {
 	x.InboxEnabled = b.InboxEnabled
 	x.ToastEnabled = b.ToastEnabled
 	x.SoundEnabled = b.SoundEnabled
+	x.DiscordEnabled = b.DiscordEnabled
 	return m0
 }
 
 // Delivery instructions are resolved server-side and are only attached to a
 // live notification event. They are never persisted with the notification.
 type NotificationDelivery struct {
-	state         protoimpl.MessageState `protogen:"hybrid.v1"`
-	InboxEnabled  bool                   `protobuf:"varint,1,opt,name=inbox_enabled,json=inboxEnabled,proto3" json:"inbox_enabled,omitempty"`
-	ToastEnabled  bool                   `protobuf:"varint,2,opt,name=toast_enabled,json=toastEnabled,proto3" json:"toast_enabled,omitempty"`
-	SoundEnabled  bool                   `protobuf:"varint,3,opt,name=sound_enabled,json=soundEnabled,proto3" json:"sound_enabled,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state          protoimpl.MessageState `protogen:"hybrid.v1"`
+	InboxEnabled   bool                   `protobuf:"varint,1,opt,name=inbox_enabled,json=inboxEnabled,proto3" json:"inbox_enabled,omitempty"`
+	ToastEnabled   bool                   `protobuf:"varint,2,opt,name=toast_enabled,json=toastEnabled,proto3" json:"toast_enabled,omitempty"`
+	SoundEnabled   bool                   `protobuf:"varint,3,opt,name=sound_enabled,json=soundEnabled,proto3" json:"sound_enabled,omitempty"`
+	DiscordEnabled bool                   `protobuf:"varint,4,opt,name=discord_enabled,json=discordEnabled,proto3" json:"discord_enabled,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *NotificationDelivery) Reset() {
@@ -411,6 +470,13 @@ func (x *NotificationDelivery) GetSoundEnabled() bool {
 	return false
 }
 
+func (x *NotificationDelivery) GetDiscordEnabled() bool {
+	if x != nil {
+		return x.DiscordEnabled
+	}
+	return false
+}
+
 func (x *NotificationDelivery) SetInboxEnabled(v bool) {
 	x.InboxEnabled = v
 }
@@ -423,12 +489,17 @@ func (x *NotificationDelivery) SetSoundEnabled(v bool) {
 	x.SoundEnabled = v
 }
 
+func (x *NotificationDelivery) SetDiscordEnabled(v bool) {
+	x.DiscordEnabled = v
+}
+
 type NotificationDelivery_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	InboxEnabled bool
-	ToastEnabled bool
-	SoundEnabled bool
+	InboxEnabled   bool
+	ToastEnabled   bool
+	SoundEnabled   bool
+	DiscordEnabled bool
 }
 
 func (b0 NotificationDelivery_builder) Build() *NotificationDelivery {
@@ -438,6 +509,7 @@ func (b0 NotificationDelivery_builder) Build() *NotificationDelivery {
 	x.InboxEnabled = b.InboxEnabled
 	x.ToastEnabled = b.ToastEnabled
 	x.SoundEnabled = b.SoundEnabled
+	x.DiscordEnabled = b.DiscordEnabled
 	return m0
 }
 
@@ -1151,20 +1223,23 @@ var File_resources_notifications_notifications_proto protoreflect.FileDescriptor
 
 const file_resources_notifications_notifications_proto_rawDesc = "" +
 	"\n" +
-	"+resources/notifications/notifications.proto\x12\x17resources.notifications\x1a\x1bbuf/validate/validate.proto\x1a!codegen/dbscanner/dbscanner.proto\x1a!codegen/sanitizer/sanitizer.proto\x1a\x1bresources/common/i18n.proto\x1a#resources/timestamp/timestamp.proto\x1a resources/users/short/user.proto\"\xea\x02\n" +
+	"+resources/notifications/notifications.proto\x12\x17resources.notifications\x1a\x1bbuf/validate/validate.proto\x1a!codegen/dbscanner/dbscanner.proto\x1a!codegen/sanitizer/sanitizer.proto\x1a\x1bresources/common/i18n.proto\x1a#resources/timestamp/timestamp.proto\x1a resources/users/short/user.proto\"\xac\x03\n" +
 	"\x16NotificationPreference\x12S\n" +
 	"\bcategory\x18\x01 \x01(\x0e2-.resources.notifications.NotificationCategoryB\b\xbaH\x05\x82\x01\x02\x10\x01R\bcategory\x12G\n" +
 	"\x04kind\x18\x02 \x01(\x0e2).resources.notifications.NotificationKindB\b\xbaH\x05\x82\x01\x02\x10\x01R\x04kind\x12(\n" +
 	"\rinbox_enabled\x18\x03 \x01(\bH\x00R\finboxEnabled\x88\x01\x01\x12(\n" +
 	"\rtoast_enabled\x18\x04 \x01(\bH\x01R\ftoastEnabled\x88\x01\x01\x12(\n" +
-	"\rsound_enabled\x18\x05 \x01(\bH\x02R\fsoundEnabled\x88\x01\x01B\x10\n" +
+	"\rsound_enabled\x18\x05 \x01(\bH\x02R\fsoundEnabled\x88\x01\x01\x12,\n" +
+	"\x0fdiscord_enabled\x18\x06 \x01(\bH\x03R\x0ediscordEnabled\x88\x01\x01B\x10\n" +
 	"\x0e_inbox_enabledB\x10\n" +
 	"\x0e_toast_enabledB\x10\n" +
-	"\x0e_sound_enabled\"\x85\x01\n" +
+	"\x0e_sound_enabledB\x12\n" +
+	"\x10_discord_enabled\"\xae\x01\n" +
 	"\x14NotificationDelivery\x12#\n" +
 	"\rinbox_enabled\x18\x01 \x01(\bR\finboxEnabled\x12#\n" +
 	"\rtoast_enabled\x18\x02 \x01(\bR\ftoastEnabled\x12#\n" +
-	"\rsound_enabled\x18\x03 \x01(\bR\fsoundEnabled\"\xdd\a\n" +
+	"\rsound_enabled\x18\x03 \x01(\bR\fsoundEnabled\x12'\n" +
+	"\x0fdiscord_enabled\x18\x04 \x01(\bR\x0ediscordEnabled\"\xdd\a\n" +
 	"\fNotification\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12=\n" +
 	"\n" +
@@ -1229,7 +1304,7 @@ const file_resources_notifications_notifications_proto_rawDesc = "" +
 	"$NOTIFICATION_CATEGORY_QUALIFICATIONS\x10\x05\x12 \n" +
 	"\x1cNOTIFICATION_CATEGORY_MAILER\x10\x06\x12\"\n" +
 	"\x1eNOTIFICATION_CATEGORY_DISPATCH\x10\a\x12 \n" +
-	"\x1cNOTIFICATION_CATEGORY_SYSTEM\x10\b*\xc1\x03\n" +
+	"\x1cNOTIFICATION_CATEGORY_SYSTEM\x10\b*\xea\a\n" +
 	"\x10NotificationKind\x12!\n" +
 	"\x1dNOTIFICATION_KIND_UNSPECIFIED\x10\x00\x121\n" +
 	"-NOTIFICATION_KIND_JOBS_GROUP_LEADERSHIP_ADDED\x10\x01\x123\n" +
@@ -1239,7 +1314,19 @@ const file_resources_notifications_notifications_proto_rawDesc = "" +
 	",NOTIFICATION_KIND_DOCUMENT_APPROVAL_ASSIGNED\x10\x05\x12.\n" +
 	"*NOTIFICATION_KIND_DOCUMENT_REQUEST_CREATED\x10\x06\x12.\n" +
 	"*NOTIFICATION_KIND_DOCUMENT_REQUEST_DECIDED\x10\a\x120\n" +
-	",NOTIFICATION_KIND_DOCUMENT_REQUEST_CANCELLED\x10\bBYZWgithub.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/notifications;notificationsb\x06proto3"
+	",NOTIFICATION_KIND_DOCUMENT_REQUEST_CANCELLED\x10\b\x12+\n" +
+	"'NOTIFICATION_KIND_CALENDAR_ENTRY_SHARED\x10\t\x121\n" +
+	"-NOTIFICATION_KIND_DOCUMENT_RELATION_MENTIONED\x10\n" +
+	"\x12-\n" +
+	")NOTIFICATION_KIND_DOCUMENT_ACCESS_GRANTED\x10\v\x12-\n" +
+	")NOTIFICATION_KIND_MAILER_MESSAGE_RECEIVED\x10\f\x12-\n" +
+	")NOTIFICATION_KIND_CALENDAR_ENTRY_REMINDER\x10\r\x122\n" +
+	".NOTIFICATION_KIND_QUALIFICATION_RESULT_UPDATED\x10\x0e\x122\n" +
+	".NOTIFICATION_KIND_QUALIFICATION_RESULT_DELETED\x10\x0f\x123\n" +
+	"/NOTIFICATION_KIND_QUALIFICATION_REQUEST_UPDATED\x10\x10\x124\n" +
+	"0NOTIFICATION_KIND_QUALIFICATION_REQUEST_ACCEPTED\x10\x11\x122\n" +
+	".NOTIFICATION_KIND_QUALIFICATION_REQUEST_DENIED\x10\x12\x123\n" +
+	"/NOTIFICATION_KIND_QUALIFICATION_REQUEST_DELETED\x10\x13BYZWgithub.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/notifications;notificationsb\x06proto3"
 
 var file_resources_notifications_notifications_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
 var file_resources_notifications_notifications_proto_msgTypes = make([]protoimpl.MessageInfo, 6)

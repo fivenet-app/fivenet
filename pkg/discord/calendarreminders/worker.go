@@ -64,7 +64,7 @@ func NewWorker(p Params) *Worker {
 		dc:     p.Discord,
 		i18n:   p.I18n,
 
-		enabled:   p.Config.Discord.Enabled && p.Config.Discord.CalendarReminders,
+		enabled:   p.Config.Discord.Enabled && p.Config.Discord.CalendarReminders.Enabled,
 		publicURL: p.Config.HTTP.PublicURL,
 		nowFn:     time.Now,
 	}

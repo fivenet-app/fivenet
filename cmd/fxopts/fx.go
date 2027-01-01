@@ -19,6 +19,7 @@ import (
 	"github.com/fivenet-app/fivenet/v2026/pkg/discord"
 	discordcalendarreminders "github.com/fivenet-app/fivenet/v2026/pkg/discord/calendarreminders"
 	"github.com/fivenet-app/fivenet/v2026/pkg/discord/commands"
+	discorddmnotifications "github.com/fivenet-app/fivenet/v2026/pkg/discord/dmnotifications"
 	"github.com/fivenet-app/fivenet/v2026/pkg/events"
 	pkgfilestore "github.com/fivenet-app/fivenet/v2026/pkg/filestore"
 	"github.com/fivenet-app/fivenet/v2026/pkg/grpc"
@@ -189,6 +190,7 @@ func GetFxBaseOpts(
 			commands.AsCommand(commands.NewFivenetCommand),
 			commands.AsCommand(commands.NewDebugUserCommand),
 			commands.AsCommand(commands.NewHelpCommand),
+			commands.AsCommand(commands.NewNotificationsCommand),
 			commands.AsCommand(commands.NewStatusCommand),
 			commands.AsCommand(commands.NewSyncCommand),
 		),
@@ -240,6 +242,7 @@ func GetFxBaseOpts(
 			pbcalendar.NewServer,
 			pbcalendar.NewBirthdaySyncer,
 			discordcalendarreminders.NewWorker,
+			discorddmnotifications.New,
 			pbcentrum.NewServer,
 			grpc.AsService(pbcitizens.NewServer),
 			grpc.AsService(pbcompletor.NewServer),

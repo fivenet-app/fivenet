@@ -130,7 +130,9 @@ func (s *Server) RegisterServer(srv *grpc.Server) {
 // and upgrade to full char auth when the user selects a character.
 func (s *Server) AuthFuncOverride(ctx context.Context, fullMethod string) (context.Context, error) {
 	switch fullMethod {
-	case pbnotifications.NotificationsService_Stream_FullMethodName:
+	case pbnotifications.NotificationsService_Stream_FullMethodName,
+		pbnotifications.NotificationsService_GetAccountNotificationSettings_FullMethodName,
+		pbnotifications.NotificationsService_UpdateAccountNotificationSettings_FullMethodName:
 		if hasUserTokenInContext(ctx) {
 			return s.auth.GRPCAuthFunc(ctx, fullMethod)
 		}

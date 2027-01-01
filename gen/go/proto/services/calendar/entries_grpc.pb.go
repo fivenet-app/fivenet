@@ -19,8 +19,9 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
+	EntriesService_GetCalendarReminderSettings_FullMethodName = "/services.calendar.EntriesService/GetCalendarReminderSettings"
+	EntriesService_SetCalendarReminderSettings_FullMethodName = "/services.calendar.EntriesService/SetCalendarReminderSettings"
 	EntriesService_ListCalendarEntries_FullMethodName         = "/services.calendar.EntriesService/ListCalendarEntries"
-	EntriesService_GetUpcomingEntries_FullMethodName          = "/services.calendar.EntriesService/GetUpcomingEntries"
 	EntriesService_GetCalendarEntry_FullMethodName            = "/services.calendar.EntriesService/GetCalendarEntry"
 	EntriesService_CreateOrUpdateCalendarEntry_FullMethodName = "/services.calendar.EntriesService/CreateOrUpdateCalendarEntry"
 	EntriesService_DeleteCalendarEntry_FullMethodName         = "/services.calendar.EntriesService/DeleteCalendarEntry"
@@ -33,8 +34,9 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type EntriesServiceClient interface {
+	GetCalendarReminderSettings(ctx context.Context, in *GetCalendarReminderSettingsRequest, opts ...grpc.CallOption) (*GetCalendarReminderSettingsResponse, error)
+	SetCalendarReminderSettings(ctx context.Context, in *SetCalendarReminderSettingsRequest, opts ...grpc.CallOption) (*SetCalendarReminderSettingsResponse, error)
 	ListCalendarEntries(ctx context.Context, in *ListCalendarEntriesRequest, opts ...grpc.CallOption) (*ListCalendarEntriesResponse, error)
-	GetUpcomingEntries(ctx context.Context, in *GetUpcomingEntriesRequest, opts ...grpc.CallOption) (*GetUpcomingEntriesResponse, error)
 	GetCalendarEntry(ctx context.Context, in *GetCalendarEntryRequest, opts ...grpc.CallOption) (*GetCalendarEntryResponse, error)
 	CreateOrUpdateCalendarEntry(ctx context.Context, in *CreateOrUpdateCalendarEntryRequest, opts ...grpc.CallOption) (*CreateOrUpdateCalendarEntryResponse, error)
 	DeleteCalendarEntry(ctx context.Context, in *DeleteCalendarEntryRequest, opts ...grpc.CallOption) (*DeleteCalendarEntryResponse, error)
@@ -51,20 +53,30 @@ func NewEntriesServiceClient(cc grpc.ClientConnInterface) EntriesServiceClient {
 	return &entriesServiceClient{cc}
 }
 
-func (c *entriesServiceClient) ListCalendarEntries(ctx context.Context, in *ListCalendarEntriesRequest, opts ...grpc.CallOption) (*ListCalendarEntriesResponse, error) {
+func (c *entriesServiceClient) GetCalendarReminderSettings(ctx context.Context, in *GetCalendarReminderSettingsRequest, opts ...grpc.CallOption) (*GetCalendarReminderSettingsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListCalendarEntriesResponse)
-	err := c.cc.Invoke(ctx, EntriesService_ListCalendarEntries_FullMethodName, in, out, cOpts...)
+	out := new(GetCalendarReminderSettingsResponse)
+	err := c.cc.Invoke(ctx, EntriesService_GetCalendarReminderSettings_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *entriesServiceClient) GetUpcomingEntries(ctx context.Context, in *GetUpcomingEntriesRequest, opts ...grpc.CallOption) (*GetUpcomingEntriesResponse, error) {
+func (c *entriesServiceClient) SetCalendarReminderSettings(ctx context.Context, in *SetCalendarReminderSettingsRequest, opts ...grpc.CallOption) (*SetCalendarReminderSettingsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetUpcomingEntriesResponse)
-	err := c.cc.Invoke(ctx, EntriesService_GetUpcomingEntries_FullMethodName, in, out, cOpts...)
+	out := new(SetCalendarReminderSettingsResponse)
+	err := c.cc.Invoke(ctx, EntriesService_SetCalendarReminderSettings_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *entriesServiceClient) ListCalendarEntries(ctx context.Context, in *ListCalendarEntriesRequest, opts ...grpc.CallOption) (*ListCalendarEntriesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListCalendarEntriesResponse)
+	err := c.cc.Invoke(ctx, EntriesService_ListCalendarEntries_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -135,8 +147,9 @@ func (c *entriesServiceClient) RSVPCalendarEntry(ctx context.Context, in *RSVPCa
 // All implementations must embed UnimplementedEntriesServiceServer
 // for forward compatibility.
 type EntriesServiceServer interface {
+	GetCalendarReminderSettings(context.Context, *GetCalendarReminderSettingsRequest) (*GetCalendarReminderSettingsResponse, error)
+	SetCalendarReminderSettings(context.Context, *SetCalendarReminderSettingsRequest) (*SetCalendarReminderSettingsResponse, error)
 	ListCalendarEntries(context.Context, *ListCalendarEntriesRequest) (*ListCalendarEntriesResponse, error)
-	GetUpcomingEntries(context.Context, *GetUpcomingEntriesRequest) (*GetUpcomingEntriesResponse, error)
 	GetCalendarEntry(context.Context, *GetCalendarEntryRequest) (*GetCalendarEntryResponse, error)
 	CreateOrUpdateCalendarEntry(context.Context, *CreateOrUpdateCalendarEntryRequest) (*CreateOrUpdateCalendarEntryResponse, error)
 	DeleteCalendarEntry(context.Context, *DeleteCalendarEntryRequest) (*DeleteCalendarEntryResponse, error)
@@ -153,11 +166,14 @@ type EntriesServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedEntriesServiceServer struct{}
 
+func (UnimplementedEntriesServiceServer) GetCalendarReminderSettings(context.Context, *GetCalendarReminderSettingsRequest) (*GetCalendarReminderSettingsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetCalendarReminderSettings not implemented")
+}
+func (UnimplementedEntriesServiceServer) SetCalendarReminderSettings(context.Context, *SetCalendarReminderSettingsRequest) (*SetCalendarReminderSettingsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetCalendarReminderSettings not implemented")
+}
 func (UnimplementedEntriesServiceServer) ListCalendarEntries(context.Context, *ListCalendarEntriesRequest) (*ListCalendarEntriesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListCalendarEntries not implemented")
-}
-func (UnimplementedEntriesServiceServer) GetUpcomingEntries(context.Context, *GetUpcomingEntriesRequest) (*GetUpcomingEntriesResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetUpcomingEntries not implemented")
 }
 func (UnimplementedEntriesServiceServer) GetCalendarEntry(context.Context, *GetCalendarEntryRequest) (*GetCalendarEntryResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetCalendarEntry not implemented")
@@ -198,6 +214,42 @@ func RegisterEntriesServiceServer(s grpc.ServiceRegistrar, srv EntriesServiceSer
 	s.RegisterService(&EntriesService_ServiceDesc, srv)
 }
 
+func _EntriesService_GetCalendarReminderSettings_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetCalendarReminderSettingsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(EntriesServiceServer).GetCalendarReminderSettings(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: EntriesService_GetCalendarReminderSettings_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(EntriesServiceServer).GetCalendarReminderSettings(ctx, req.(*GetCalendarReminderSettingsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _EntriesService_SetCalendarReminderSettings_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetCalendarReminderSettingsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(EntriesServiceServer).SetCalendarReminderSettings(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: EntriesService_SetCalendarReminderSettings_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(EntriesServiceServer).SetCalendarReminderSettings(ctx, req.(*SetCalendarReminderSettingsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _EntriesService_ListCalendarEntries_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ListCalendarEntriesRequest)
 	if err := dec(in); err != nil {
@@ -212,24 +264,6 @@ func _EntriesService_ListCalendarEntries_Handler(srv interface{}, ctx context.Co
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(EntriesServiceServer).ListCalendarEntries(ctx, req.(*ListCalendarEntriesRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _EntriesService_GetUpcomingEntries_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetUpcomingEntriesRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(EntriesServiceServer).GetUpcomingEntries(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: EntriesService_GetUpcomingEntries_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(EntriesServiceServer).GetUpcomingEntries(ctx, req.(*GetUpcomingEntriesRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -350,12 +384,16 @@ var EntriesService_ServiceDesc = grpc.ServiceDesc{
 	HandlerType: (*EntriesServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
-			MethodName: "ListCalendarEntries",
-			Handler:    _EntriesService_ListCalendarEntries_Handler,
+			MethodName: "GetCalendarReminderSettings",
+			Handler:    _EntriesService_GetCalendarReminderSettings_Handler,
 		},
 		{
-			MethodName: "GetUpcomingEntries",
-			Handler:    _EntriesService_GetUpcomingEntries_Handler,
+			MethodName: "SetCalendarReminderSettings",
+			Handler:    _EntriesService_SetCalendarReminderSettings_Handler,
+		},
+		{
+			MethodName: "ListCalendarEntries",
+			Handler:    _EntriesService_ListCalendarEntries_Handler,
 		},
 		{
 			MethodName: "GetCalendarEntry",

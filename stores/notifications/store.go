@@ -5,6 +5,7 @@ import (
 	"database/sql"
 
 	resourcesnotifications "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/notifications"
+	"github.com/go-jet/jet/v2/qrm"
 )
 
 type IStore interface {
@@ -33,6 +34,7 @@ type IStore interface {
 		userID int32,
 		category resourcesnotifications.NotificationCategory,
 		kind resourcesnotifications.NotificationKind,
+		db ...qrm.DB,
 	) (*resourcesnotifications.NotificationDelivery, error)
 }
 

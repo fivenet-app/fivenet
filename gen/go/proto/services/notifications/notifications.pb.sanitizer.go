@@ -5,6 +5,25 @@ package notifications
 
 // Sanitize sanitizes the message's fields, in case of complex types it calls
 // their Sanitize() method recursively.
+func (m *GetAccountNotificationSettingsResponse) Sanitize() error {
+	if m == nil {
+		return nil
+	}
+
+	// Field: Settings
+	if m.Settings != nil {
+		if v, ok := any(m.GetSettings()).(interface{ Sanitize() error }); ok {
+			if err := v.Sanitize(); err != nil {
+				return err
+			}
+		}
+	}
+
+	return nil
+}
+
+// Sanitize sanitizes the message's fields, in case of complex types it calls
+// their Sanitize() method recursively.
 func (m *GetNotificationPreferencesResponse) Sanitize() error {
 	if m == nil {
 		return nil
@@ -119,9 +138,20 @@ func (m *StreamResponse) Sanitize() error {
 		return nil
 	}
 
-	// Field: JobEvent
+	// Field: AccountEvent
 	switch v := m.Data.(type) {
 
+	case *StreamResponse_AccountEvent:
+
+		if v.AccountEvent != nil {
+			if s, ok := any(v.AccountEvent).(interface{ Sanitize() error }); ok {
+				if err := s.Sanitize(); err != nil {
+					return err
+				}
+			}
+		}
+
+		// Field: JobEvent
 	case *StreamResponse_JobEvent:
 
 		if v.JobEvent != nil {
@@ -187,6 +217,25 @@ func (m *StreamResponse) Sanitize() error {
 			}
 		}
 
+	}
+
+	return nil
+}
+
+// Sanitize sanitizes the message's fields, in case of complex types it calls
+// their Sanitize() method recursively.
+func (m *UpdateAccountNotificationSettingsResponse) Sanitize() error {
+	if m == nil {
+		return nil
+	}
+
+	// Field: Settings
+	if m.Settings != nil {
+		if v, ok := any(m.GetSettings()).(interface{ Sanitize() error }); ok {
+			if err := v.Sanitize(); err != nil {
+				return err
+			}
+		}
 	}
 
 	return nil

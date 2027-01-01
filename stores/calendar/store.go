@@ -166,6 +166,7 @@ type IStore interface {
 		ctx context.Context,
 		userInfo *userinfo.UserInfo,
 		condition mysql.BoolExpression,
+		db ...qrm.DB,
 	) (*calendarentries.CalendarEntry, error)
 	UpsertCalendarEntry(
 		ctx context.Context,

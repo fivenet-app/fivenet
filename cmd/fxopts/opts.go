@@ -30,6 +30,7 @@ const DefaultStopTimeout = time.Minute
 func FxServerOpts() []fx.Option {
 	return []fx.Option{
 		fx.Invoke(func(server.HTTPServer) {}),
+		fx.Invoke(pbcalendar.StartPersonalReminderWorker),
 		// The HTTP server owns gRPC's transport. This hook is registered after
 		// the HTTP server's hook, so Fx runs it first during shutdown and active
 		// gRPC streams cannot keep http.Server.Shutdown waiting.

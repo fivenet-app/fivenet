@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { breakpointsTailwind, createReusableTemplate, useBreakpoints } from '@vueuse/core';
+import DNBToggle from './DNBToggle.vue';
 import { notificationEntryComponent } from './entries/registry';
 import { getNotificationsNotificationsClient } from '~~/gen/ts/clients';
 import type { Notification } from '~~/gen/ts/resources/notifications/notifications';
@@ -80,21 +81,27 @@ function navigate(notification: Notification): void {
 
     <DefineContentTemplate v-slot="{ showHeader = true }">
         <section class="flex max-h-[min(34rem,calc(100vh-5rem))] flex-col">
-            <header v-if="showHeader" class="flex items-center gap-3 border-b border-default px-4 py-3">
-                <div class="min-w-0 flex-1">
+            <header class="flex items-center gap-3 border-b border-default px-4 py-3">
+                <div v-if="showHeader" class="min-w-0 flex-1">
                     <h2 class="font-semibold text-highlighted">{{ $t('components.notifications.title') }}</h2>
                     <p class="text-xs text-muted">{{ unreadCount }} {{ $t('components.notifications.unread') }}</p>
                 </div>
-                <UTooltip :text="$t('components.notifications.mark_all_read')">
-                    <UButton
-                        color="neutral"
-                        variant="ghost"
-                        size="sm"
-                        icon="i-mdi-notification-clear-all"
-                        :disabled="unreadCount === 0"
-                        @click="markAllRead"
-                    />
-                </UTooltip>
+                <div class="ml-auto flex items-center gap-1">
+                    <UTooltip :text="$t('components.notifications.do_not_disturb')">
+                        <DNBToggle :show-label="false" />
+                    </UTooltip>
+                    <UTooltip :text="$t('components.notifications.mark_all_read')">
+                        <UButton
+                            color="neutral"
+                            variant="ghost"
+                            size="sm"
+                            icon="i-mdi-notification-clear-all"
+                            :aria-label="$t('components.notifications.mark_all_read')"
+                            :disabled="unreadCount === 0"
+                            @click="markAllRead"
+                        />
+                    </UTooltip>
+                </div>
             </header>
 
             <div v-if="newNotificationsAvailable && !loading" class="border-b border-default p-2">

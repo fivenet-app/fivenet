@@ -14,6 +14,7 @@ import (
 	"github.com/fivenet-app/fivenet/v2026/pkg/grpc/auth"
 	"github.com/fivenet-app/fivenet/v2026/pkg/grpc/errswrap"
 	grpc_audit "github.com/fivenet-app/fivenet/v2026/pkg/grpc/interceptors/audit"
+	"github.com/fivenet-app/fivenet/v2026/pkg/notifi"
 	"github.com/fivenet-app/fivenet/v2026/query/fivenet/table"
 	errorsmailer "github.com/fivenet-app/fivenet/v2026/services/mailer/errors"
 	mailerstore "github.com/fivenet-app/fivenet/v2026/stores/mailer"
@@ -227,9 +228,11 @@ func (s *Server) CreateThread(
 	msg.SetSender(senderEmail)
 	msg.SetCreatorId(userInfo.GetUserId())
 	msg.SetCreatorJob(userInfo.GetJob())
-	if _, err := s.store.CreateMessage(ctx, tx, msg); err != nil {
+	messageID, err := s.store.CreateMessage(ctx, tx, msg)
+	if err != nil {
 		return nil, errswrap.NewError(err, errorsmailer.ErrFailedQuery)
 	}
+	msg.SetId(messageID)
 
 	// Add creator of email to recipients
 	emails = append(emails, &mailerthreads.ThreadRecipientEmail{
@@ -254,10 +257,31 @@ func (s *Server) CreateThread(
 		return nil, errswrap.NewError(err, errorsmailer.ErrFailedQuery)
 	}
 
+	recipientEmailIDs := make([]int64, 0, len(emailIds))
+	for _, emailID := range emailIds {
+		if emailID != senderEmail.GetId() {
+			recipientEmailIDs = append(recipientEmailIDs, emailID)
+		}
+	}
+	publishNotifications, err := s.prepareMessageNotifications(
+		ctx,
+		tx,
+		userInfo.GetUserId(),
+		messageID,
+		thread.GetId(),
+		senderEmail.GetEmail(),
+		recipientEmailIDs,
+	)
+	if err != nil {
+		return nil, errswrap.NewError(err, errorsmailer.ErrFailedQuery)
+	}
+
 	// Commit the transaction
 	if err := tx.Commit(); err != nil {
 		return nil, errswrap.NewError(err, errorsmailer.ErrFailedQuery)
 	}
+
+	notifi.PublishAfterCommit(ctx, s.logger, "mail_message_received", publishNotifications...)
 
 	grpc_audit.SetAction(ctx, audit.EventAction_EVENT_ACTION_CREATED)
 

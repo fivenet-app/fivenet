@@ -81,7 +81,23 @@ function deliverySettings(
         inboxEnabled: deliverySetting(category, kind, 'inboxEnabled'),
         toastEnabled: deliverySetting(category, kind, 'toastEnabled'),
         soundEnabled: deliverySetting(category, kind, 'soundEnabled'),
+        discordEnabled: deliverySetting(category, kind, 'discordEnabled'),
     };
+}
+
+function supportsDiscord(category: NotificationCategory): boolean {
+    return [
+        NotificationCategory.UNSPECIFIED,
+        NotificationCategory.CALENDAR,
+        NotificationCategory.DOCUMENT,
+        NotificationCategory.MAILER,
+        NotificationCategory.JOBS,
+        NotificationCategory.QUALIFICATIONS,
+    ].includes(category);
+}
+
+function showDiscord(category: NotificationCategory): boolean {
+    return ![NotificationCategory.GENERAL, NotificationCategory.DISPATCH, NotificationCategory.SYSTEM].includes(category);
 }
 
 async function updateDeliverySetting(
@@ -144,7 +160,7 @@ async function resetDeliveryPreference(category: NotificationCategory, kind = No
                     :unmount-on-hide="false"
                     :ui="{ root: 'w-full', content: 'w-full' }"
                 >
-                    <div class="grid gap-2 lg:grid-cols-[minmax(12rem,1fr)_auto_auto_auto_auto] lg:items-center">
+                    <div class="grid gap-2 xl:grid-cols-[minmax(12rem,1fr)_minmax(32rem,2fr)] xl:items-center">
                         <div class="flex h-5 items-center gap-1.5">
                             <UIcon :name="notificationCategoryToIcon(scope.category)" class="size-5 text-muted" />
 
@@ -162,9 +178,10 @@ async function resetDeliveryPreference(category: NotificationCategory, kind = No
                         </div>
 
                         <NotificationDeliverySettingsRow
-                            class="lg:col-span-4"
                             :settings="deliverySettings(scope.category, NotificationKind.UNSPECIFIED)"
                             :pending="isPreferencePending(scope.category)"
+                            :discord-supported="supportsDiscord(scope.category)"
+                            :show-discord="showDiscord(scope.category)"
                             :can-reset="notificationPreference(scope.category) !== undefined"
                             @update="
                                 (setting, value) =>
@@ -179,10 +196,11 @@ async function resetDeliveryPreference(category: NotificationCategory, kind = No
                             <NotificationDeliverySettingsRow
                                 v-for="definition in notificationKindsForCategory(scope.category)"
                                 :key="definition.kind"
-                                class="grid gap-2 lg:grid-cols-[minmax(12rem,1fr)_auto_auto_auto_auto] lg:items-center"
                                 :label="$t(`enums.notifications.NotificationKind.${NotificationKind[definition.kind]}`)"
                                 :settings="deliverySettings(scope.category, definition.kind)"
                                 :pending="isPreferencePending(scope.category, definition.kind)"
+                                :discord-supported="supportsDiscord(scope.category)"
+                                :show-discord="showDiscord(scope.category)"
                                 :can-reset="notificationPreference(scope.category, definition.kind) !== undefined"
                                 @update="
                                     (setting, value) => updateDeliverySetting(scope.category, definition.kind, setting, value)
@@ -193,16 +211,17 @@ async function resetDeliveryPreference(category: NotificationCategory, kind = No
                     </template>
                 </UCollapsible>
 
-                <div v-else class="grid gap-2 lg:grid-cols-[minmax(12rem,1fr)_auto_auto_auto_auto] lg:items-center">
+                <div v-else class="grid gap-2 xl:grid-cols-[minmax(12rem,1fr)_minmax(32rem,2fr)] xl:items-center">
                     <div class="flex h-5 items-center gap-2">
                         <UIcon :name="notificationCategoryToIcon(scope.category)" class="size-5 text-muted" />
                         <span class="font-medium">{{ scope.label }}</span>
                     </div>
 
                     <NotificationDeliverySettingsRow
-                        class="lg:col-span-4"
                         :settings="deliverySettings(scope.category, NotificationKind.UNSPECIFIED)"
                         :pending="isPreferencePending(scope.category)"
+                        :discord-supported="supportsDiscord(scope.category)"
+                        :show-discord="showDiscord(scope.category)"
                         :can-reset="notificationPreference(scope.category) !== undefined"
                         @update="
                             (setting, value) =>
@@ -213,5 +232,22 @@ async function resetDeliveryPreference(category: NotificationCategory, kind = No
                 </div>
             </div>
         </div>
+        <UAlert
+            class="mt-4"
+            color="info"
+            variant="subtle"
+            icon="i-mdi-information-outline"
+            :title="$t('components.auth.user_settings.notification_delivery.explanation_title')"
+        >
+            <template #description>
+                <ul class="list-disc space-y-1 pl-4">
+                    <li v-for="channel in ['inbox', 'toast', 'sound', 'discord']" :key="channel">
+                        <strong>{{ $t(`components.auth.user_settings.notification_delivery.${channel}`) }}:</strong>
+                        {{ $t(`components.auth.user_settings.notification_delivery.explanation_${channel}`) }}
+                    </li>
+                </ul>
+                <p class="mt-2">{{ $t('components.auth.user_settings.notification_delivery.explanation_independent') }}</p>
+            </template>
+        </UAlert>
     </UPageCard>
 </template>

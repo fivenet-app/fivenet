@@ -4,8 +4,12 @@ import (
 	"context"
 
 	resourcesnotifications "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/notifications"
+	"github.com/fivenet-app/fivenet/v2026/query/fivenet/table"
 	"github.com/go-jet/jet/v2/mysql"
+	"github.com/go-jet/jet/v2/qrm"
 )
+
+var tPreferences = table.FivenetUserNotificationPreferences
 
 func (s *Store) ListPreferences(
 	ctx context.Context,
@@ -18,6 +22,7 @@ func (s *Store) ListPreferences(
 			tPreferences.InboxEnabled.AS("NotificationPreference.inbox_enabled"),
 			tPreferences.ToastEnabled.AS("NotificationPreference.toast_enabled"),
 			tPreferences.SoundEnabled.AS("NotificationPreference.sound_enabled"),
+			tPreferences.DiscordEnabled.AS("NotificationPreference.discord_enabled"),
 		).
 		FROM(tPreferences).
 		WHERE(tPreferences.UserID.EQ(mysql.Int32(userID))).
@@ -45,6 +50,7 @@ func (s *Store) UpsertPreference(
 			tPreferences.InboxEnabled,
 			tPreferences.ToastEnabled,
 			tPreferences.SoundEnabled,
+			tPreferences.DiscordEnabled,
 		).
 		VALUES(
 			userID,
@@ -53,11 +59,13 @@ func (s *Store) UpsertPreference(
 			preference.InboxEnabled,
 			preference.ToastEnabled,
 			preference.SoundEnabled,
+			preference.DiscordEnabled,
 		).
 		ON_DUPLICATE_KEY_UPDATE(
 			tPreferences.InboxEnabled.SET(mysql.BoolExp(mysql.RawString("VALUES(`inbox_enabled`)"))),
 			tPreferences.ToastEnabled.SET(mysql.BoolExp(mysql.RawString("VALUES(`toast_enabled`)"))),
 			tPreferences.SoundEnabled.SET(mysql.BoolExp(mysql.RawString("VALUES(`sound_enabled`)"))),
+			tPreferences.DiscordEnabled.SET(mysql.BoolExp(mysql.RawString("VALUES(`discord_enabled`)"))),
 		)
 
 	_, err := stmt.ExecContext(ctx, s.db)
@@ -89,6 +97,7 @@ func (s *Store) ResolveDelivery(
 	userID int32,
 	category resourcesnotifications.NotificationCategory,
 	kind resourcesnotifications.NotificationKind,
+	db ...qrm.DB,
 ) (*resourcesnotifications.NotificationDelivery, error) {
 	target := mysql.SELECT(mysql.Int32(userID).AS("user_id")).AsTable("target")
 	targetUserID := mysql.IntegerColumn("user_id").From(target)
@@ -104,6 +113,8 @@ func (s *Store) ResolveDelivery(
 				AS("NotificationDelivery.toast_enabled"),
 			mysql.BoolExp(mysql.COALESCE(kindPreference.SoundEnabled, categoryPreference.SoundEnabled, global.SoundEnabled, mysql.Bool(true))).
 				AS("NotificationDelivery.sound_enabled"),
+			mysql.BoolExp(mysql.COALESCE(kindPreference.DiscordEnabled, categoryPreference.DiscordEnabled, global.DiscordEnabled, mysql.Bool(true))).
+				AS("NotificationDelivery.discord_enabled"),
 		).
 		FROM(
 			target.
@@ -119,7 +130,11 @@ func (s *Store) ResolveDelivery(
 		)
 
 	delivery := &resourcesnotifications.NotificationDelivery{}
-	if err := stmt.QueryContext(ctx, s.db, delivery); err != nil {
+	var queryDB qrm.DB = s.db
+	if len(db) > 0 && db[0] != nil {
+		queryDB = db[0]
+	}
+	if err := stmt.QueryContext(ctx, queryDB, delivery); err != nil {
 		return nil, err
 	}
 

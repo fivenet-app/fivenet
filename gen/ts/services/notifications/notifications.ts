@@ -12,6 +12,7 @@ import { WireType } from "@protobuf-ts/runtime";
 import type { PartialMessage } from "@protobuf-ts/runtime";
 import { reflectionMergePartial } from "@protobuf-ts/runtime";
 import { MessageType } from "@protobuf-ts/runtime";
+import { AccountEvent } from "../../resources/notifications/events/events";
 import { ObjectEvent } from "../../resources/notifications/clientview/clientview";
 import { MailerEvent } from "../../resources/mailer/events/events";
 import { SystemEvent } from "../../resources/notifications/events/events";
@@ -19,6 +20,7 @@ import { JobGradeEvent } from "../../resources/notifications/events/events";
 import { JobEvent } from "../../resources/notifications/events/events";
 import { UserEvent } from "../../resources/notifications/events/events";
 import { ClientView } from "../../resources/notifications/clientview/clientview";
+import { AccountNotificationSettings } from "../../resources/notifications/events/events";
 import { NotificationPreference } from "../../resources/notifications/notifications";
 import { Notification } from "../../resources/notifications/notifications";
 import { PaginationResponse } from "../../resources/common/database/database";
@@ -177,6 +179,38 @@ export interface UpdateNotificationPreferenceResponse {
     preferences: NotificationPreference[];
 }
 /**
+ * @generated from protobuf message services.notifications.GetAccountNotificationSettingsRequest
+ */
+export interface GetAccountNotificationSettingsRequest {
+}
+/**
+ * @generated from protobuf message services.notifications.GetAccountNotificationSettingsResponse
+ */
+export interface GetAccountNotificationSettingsResponse {
+    /**
+     * @generated from protobuf field: resources.notifications.events.AccountNotificationSettings settings = 1
+     */
+    settings?: AccountNotificationSettings;
+}
+/**
+ * @generated from protobuf message services.notifications.UpdateAccountNotificationSettingsRequest
+ */
+export interface UpdateAccountNotificationSettingsRequest {
+    /**
+     * @generated from protobuf field: optional bool browser_dnd = 1
+     */
+    browserDnd?: boolean;
+}
+/**
+ * @generated from protobuf message services.notifications.UpdateAccountNotificationSettingsResponse
+ */
+export interface UpdateAccountNotificationSettingsResponse {
+    /**
+     * @generated from protobuf field: resources.notifications.events.AccountNotificationSettings settings = 1
+     */
+    settings?: AccountNotificationSettings;
+}
+/**
  * @generated from protobuf message services.notifications.StreamRequest
  */
 export interface StreamRequest {
@@ -253,6 +287,12 @@ export interface StreamResponse {
          * @generated from protobuf field: bool notification_state = 9
          */
         notificationState: boolean;
+    } | {
+        oneofKind: "accountEvent";
+        /**
+         * @generated from protobuf field: resources.notifications.events.AccountEvent account_event = 10
+         */
+        accountEvent: AccountEvent;
     } | {
         oneofKind: undefined;
     };
@@ -859,6 +899,182 @@ class UpdateNotificationPreferenceResponse$Type extends MessageType<UpdateNotifi
  */
 export const UpdateNotificationPreferenceResponse = new UpdateNotificationPreferenceResponse$Type();
 // @generated message type with reflection information, may provide speed optimized methods
+class GetAccountNotificationSettingsRequest$Type extends MessageType<GetAccountNotificationSettingsRequest> {
+    constructor() {
+        super("services.notifications.GetAccountNotificationSettingsRequest", []);
+    }
+    create(value?: PartialMessage<GetAccountNotificationSettingsRequest>): GetAccountNotificationSettingsRequest {
+        const message = globalThis.Object.create((this.messagePrototype!));
+        if (value !== undefined)
+            reflectionMergePartial<GetAccountNotificationSettingsRequest>(this, message, value);
+        return message;
+    }
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: GetAccountNotificationSettingsRequest): GetAccountNotificationSettingsRequest {
+        let message = target ?? this.create(), end = reader.pos + length;
+        while (reader.pos < end) {
+            let [fieldNo, wireType] = reader.tag();
+            switch (fieldNo) {
+                default:
+                    let u = options.readUnknownField;
+                    if (u === "throw")
+                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
+                    let d = reader.skip(wireType);
+                    if (u !== false)
+                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
+            }
+        }
+        return message;
+    }
+    internalBinaryWrite(message: GetAccountNotificationSettingsRequest, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
+        let u = options.writeUnknownFields;
+        if (u !== false)
+            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
+        return writer;
+    }
+}
+/**
+ * @generated MessageType for protobuf message services.notifications.GetAccountNotificationSettingsRequest
+ */
+export const GetAccountNotificationSettingsRequest = new GetAccountNotificationSettingsRequest$Type();
+// @generated message type with reflection information, may provide speed optimized methods
+class GetAccountNotificationSettingsResponse$Type extends MessageType<GetAccountNotificationSettingsResponse> {
+    constructor() {
+        super("services.notifications.GetAccountNotificationSettingsResponse", [
+            { no: 1, name: "settings", kind: "message", T: () => AccountNotificationSettings }
+        ]);
+    }
+    create(value?: PartialMessage<GetAccountNotificationSettingsResponse>): GetAccountNotificationSettingsResponse {
+        const message = globalThis.Object.create((this.messagePrototype!));
+        if (value !== undefined)
+            reflectionMergePartial<GetAccountNotificationSettingsResponse>(this, message, value);
+        return message;
+    }
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: GetAccountNotificationSettingsResponse): GetAccountNotificationSettingsResponse {
+        let message = target ?? this.create(), end = reader.pos + length;
+        while (reader.pos < end) {
+            let [fieldNo, wireType] = reader.tag();
+            switch (fieldNo) {
+                case /* resources.notifications.events.AccountNotificationSettings settings */ 1:
+                    message.settings = AccountNotificationSettings.internalBinaryRead(reader, reader.uint32(), options, message.settings);
+                    break;
+                default:
+                    let u = options.readUnknownField;
+                    if (u === "throw")
+                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
+                    let d = reader.skip(wireType);
+                    if (u !== false)
+                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
+            }
+        }
+        return message;
+    }
+    internalBinaryWrite(message: GetAccountNotificationSettingsResponse, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
+        /* resources.notifications.events.AccountNotificationSettings settings = 1; */
+        if (message.settings)
+            AccountNotificationSettings.internalBinaryWrite(message.settings, writer.tag(1, WireType.LengthDelimited).fork(), options).join();
+        let u = options.writeUnknownFields;
+        if (u !== false)
+            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
+        return writer;
+    }
+}
+/**
+ * @generated MessageType for protobuf message services.notifications.GetAccountNotificationSettingsResponse
+ */
+export const GetAccountNotificationSettingsResponse = new GetAccountNotificationSettingsResponse$Type();
+// @generated message type with reflection information, may provide speed optimized methods
+class UpdateAccountNotificationSettingsRequest$Type extends MessageType<UpdateAccountNotificationSettingsRequest> {
+    constructor() {
+        super("services.notifications.UpdateAccountNotificationSettingsRequest", [
+            { no: 1, name: "browser_dnd", kind: "scalar", opt: true, T: 8 /*ScalarType.BOOL*/ }
+        ]);
+    }
+    create(value?: PartialMessage<UpdateAccountNotificationSettingsRequest>): UpdateAccountNotificationSettingsRequest {
+        const message = globalThis.Object.create((this.messagePrototype!));
+        if (value !== undefined)
+            reflectionMergePartial<UpdateAccountNotificationSettingsRequest>(this, message, value);
+        return message;
+    }
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: UpdateAccountNotificationSettingsRequest): UpdateAccountNotificationSettingsRequest {
+        let message = target ?? this.create(), end = reader.pos + length;
+        while (reader.pos < end) {
+            let [fieldNo, wireType] = reader.tag();
+            switch (fieldNo) {
+                case /* optional bool browser_dnd */ 1:
+                    message.browserDnd = reader.bool();
+                    break;
+                default:
+                    let u = options.readUnknownField;
+                    if (u === "throw")
+                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
+                    let d = reader.skip(wireType);
+                    if (u !== false)
+                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
+            }
+        }
+        return message;
+    }
+    internalBinaryWrite(message: UpdateAccountNotificationSettingsRequest, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
+        /* optional bool browser_dnd = 1; */
+        if (message.browserDnd !== undefined)
+            writer.tag(1, WireType.Varint).bool(message.browserDnd);
+        let u = options.writeUnknownFields;
+        if (u !== false)
+            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
+        return writer;
+    }
+}
+/**
+ * @generated MessageType for protobuf message services.notifications.UpdateAccountNotificationSettingsRequest
+ */
+export const UpdateAccountNotificationSettingsRequest = new UpdateAccountNotificationSettingsRequest$Type();
+// @generated message type with reflection information, may provide speed optimized methods
+class UpdateAccountNotificationSettingsResponse$Type extends MessageType<UpdateAccountNotificationSettingsResponse> {
+    constructor() {
+        super("services.notifications.UpdateAccountNotificationSettingsResponse", [
+            { no: 1, name: "settings", kind: "message", T: () => AccountNotificationSettings }
+        ]);
+    }
+    create(value?: PartialMessage<UpdateAccountNotificationSettingsResponse>): UpdateAccountNotificationSettingsResponse {
+        const message = globalThis.Object.create((this.messagePrototype!));
+        if (value !== undefined)
+            reflectionMergePartial<UpdateAccountNotificationSettingsResponse>(this, message, value);
+        return message;
+    }
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: UpdateAccountNotificationSettingsResponse): UpdateAccountNotificationSettingsResponse {
+        let message = target ?? this.create(), end = reader.pos + length;
+        while (reader.pos < end) {
+            let [fieldNo, wireType] = reader.tag();
+            switch (fieldNo) {
+                case /* resources.notifications.events.AccountNotificationSettings settings */ 1:
+                    message.settings = AccountNotificationSettings.internalBinaryRead(reader, reader.uint32(), options, message.settings);
+                    break;
+                default:
+                    let u = options.readUnknownField;
+                    if (u === "throw")
+                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
+                    let d = reader.skip(wireType);
+                    if (u !== false)
+                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
+            }
+        }
+        return message;
+    }
+    internalBinaryWrite(message: UpdateAccountNotificationSettingsResponse, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
+        /* resources.notifications.events.AccountNotificationSettings settings = 1; */
+        if (message.settings)
+            AccountNotificationSettings.internalBinaryWrite(message.settings, writer.tag(1, WireType.LengthDelimited).fork(), options).join();
+        let u = options.writeUnknownFields;
+        if (u !== false)
+            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
+        return writer;
+    }
+}
+/**
+ * @generated MessageType for protobuf message services.notifications.UpdateAccountNotificationSettingsResponse
+ */
+export const UpdateAccountNotificationSettingsResponse = new UpdateAccountNotificationSettingsResponse$Type();
+// @generated message type with reflection information, may provide speed optimized methods
 class StreamRequest$Type extends MessageType<StreamRequest> {
     constructor() {
         super("services.notifications.StreamRequest", [
@@ -920,7 +1136,8 @@ class StreamResponse$Type extends MessageType<StreamResponse> {
             { no: 6, name: "system_event", kind: "message", oneof: "data", T: () => SystemEvent },
             { no: 7, name: "mailer_event", kind: "message", oneof: "data", T: () => MailerEvent },
             { no: 8, name: "object_event", kind: "message", oneof: "data", T: () => ObjectEvent },
-            { no: 9, name: "notification_state", kind: "scalar", oneof: "data", T: 8 /*ScalarType.BOOL*/ }
+            { no: 9, name: "notification_state", kind: "scalar", oneof: "data", T: 8 /*ScalarType.BOOL*/ },
+            { no: 10, name: "account_event", kind: "message", oneof: "data", T: () => AccountEvent }
         ]);
     }
     create(value?: PartialMessage<StreamResponse>): StreamResponse {
@@ -984,6 +1201,12 @@ class StreamResponse$Type extends MessageType<StreamResponse> {
                         notificationState: reader.bool()
                     };
                     break;
+                case /* resources.notifications.events.AccountEvent account_event */ 10:
+                    message.data = {
+                        oneofKind: "accountEvent",
+                        accountEvent: AccountEvent.internalBinaryRead(reader, reader.uint32(), options, (message.data as any).accountEvent)
+                    };
+                    break;
                 default:
                     let u = options.readUnknownField;
                     if (u === "throw")
@@ -1023,6 +1246,9 @@ class StreamResponse$Type extends MessageType<StreamResponse> {
         /* bool notification_state = 9; */
         if (message.data.oneofKind === "notificationState")
             writer.tag(9, WireType.Varint).bool(message.data.notificationState);
+        /* resources.notifications.events.AccountEvent account_event = 10; */
+        if (message.data.oneofKind === "accountEvent")
+            AccountEvent.internalBinaryWrite(message.data.accountEvent, writer.tag(10, WireType.LengthDelimited).fork(), options).join();
         let u = options.writeUnknownFields;
         if (u !== false)
             (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
@@ -1042,5 +1268,7 @@ export const NotificationsService = new ServiceType("services.notifications.Noti
     { name: "UpdateNotificationState", options: { "codegen.perms.perms": { enabled: true, name: "Any" } }, I: UpdateNotificationStateRequest, O: UpdateNotificationStateResponse },
     { name: "GetNotificationPreferences", options: { "codegen.perms.perms": { enabled: true, name: "Any" } }, I: GetNotificationPreferencesRequest, O: GetNotificationPreferencesResponse },
     { name: "UpdateNotificationPreference", options: { "codegen.perms.perms": { enabled: true, name: "Any" } }, I: UpdateNotificationPreferenceRequest, O: UpdateNotificationPreferenceResponse },
+    { name: "GetAccountNotificationSettings", options: { "codegen.perms.perms": { enabled: true, name: "Any" } }, I: GetAccountNotificationSettingsRequest, O: GetAccountNotificationSettingsResponse },
+    { name: "UpdateAccountNotificationSettings", options: { "codegen.perms.perms": { enabled: true, name: "Any" } }, I: UpdateAccountNotificationSettingsRequest, O: UpdateAccountNotificationSettingsResponse },
     { name: "Stream", serverStreaming: true, clientStreaming: true, options: { "codegen.perms.perms": { enabled: true, name: "Any" } }, I: StreamRequest, O: StreamResponse }
 ]);

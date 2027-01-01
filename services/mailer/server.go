@@ -9,11 +9,13 @@ import (
 	"github.com/fivenet-app/fivenet/v2026/pkg/filestore"
 	"github.com/fivenet-app/fivenet/v2026/pkg/housekeeper"
 	"github.com/fivenet-app/fivenet/v2026/pkg/mstlystcdata"
+	"github.com/fivenet-app/fivenet/v2026/pkg/notifi"
 	"github.com/fivenet-app/fivenet/v2026/pkg/perms"
 	"github.com/fivenet-app/fivenet/v2026/query/fivenet/table"
 	citizenshydrator "github.com/fivenet-app/fivenet/v2026/stores/citizens/hydrator"
 	mailerstore "github.com/fivenet-app/fivenet/v2026/stores/mailer"
 	"go.uber.org/fx"
+	"go.uber.org/zap"
 	"google.golang.org/grpc"
 )
 
@@ -65,6 +67,8 @@ type Server struct {
 	pbmailer.SettingsServiceServer
 	pbmailer.ThreadServiceServer
 
+	logger   *zap.Logger
+	notif    notifi.INotifi
 	db       *sql.DB
 	store    mailerstore.IStore
 	hydrator citizenshydrator.IHydrator
@@ -79,6 +83,8 @@ type Server struct {
 type Params struct {
 	fx.In
 
+	Logger   *zap.Logger
+	Notif    notifi.INotifi
 	DB       *sql.DB
 	P        perms.Permissions
 	Enricher mstlystcdata.IUserAwareEnricher
@@ -90,6 +96,8 @@ type Params struct {
 
 func NewServer(p Params) *Server {
 	return &Server{
+		logger:   p.Logger.Named("mailer"),
+		notif:    p.Notif,
 		db:       p.DB,
 		store:    p.Store,
 		hydrator: p.Hydrator,

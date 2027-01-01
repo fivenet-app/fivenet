@@ -8,6 +8,7 @@ import { notificationToastEvents } from '~/composables/useNotificationToasts';
 import type { Notification } from '~/types/notifications';
 import { getNotificationsNotificationsClient } from '~~/gen/ts/clients';
 import type { ObjectEvent, ObjectType } from '~~/gen/ts/resources/notifications/clientview/clientview';
+import type { AccountNotificationSettings } from '~~/gen/ts/resources/notifications/events/events';
 import {
     NotificationCategory,
     NotificationType,
@@ -74,6 +75,19 @@ export const shouldRestartNotificationStream = (
     streamAbort: AbortController,
 ): boolean => currentAbort === streamAbort && !streamAbort.signal.aborted;
 
+export function shouldApplyAccountSettings(
+    currentAccountId: number | null,
+    incomingAccountId: number,
+    currentRevision: number,
+    incomingRevision: number,
+): boolean {
+    return currentAccountId === incomingAccountId && incomingRevision > currentRevision;
+}
+
+export function shouldAnnounceBrowserDND(loaded: boolean, current: boolean, next: boolean): boolean {
+    return loaded && current !== next;
+}
+
 export const handleAccountGroupsChangedEvent = async (
     accountGroupsChanged: AccountGroupsChanged,
     authStore: AccountCapabilityAuthStore,
@@ -118,6 +132,78 @@ export const useNotificationsStore = defineStore(
          * Indicates whether the user has enabled Do Not Disturb mode.
          */
         const doNotDisturb = ref<boolean>(false);
+        const accountNotificationSettingsLoaded = ref(false);
+        const accountNotificationSettingsSaving = ref(false);
+        const discordDoNotDisturb = ref(false);
+        const discordNotificationsOptIn = ref(false);
+        let accountSettingsRevision = -1;
+        let accountSettingsAccountId: number | null = null;
+        let accountSettingsInitialized = false;
+
+        function selectAccountSettingsScope(accountId: number | null): void {
+            if (accountSettingsAccountId === accountId) return;
+            accountSettingsAccountId = accountId;
+            accountSettingsRevision = -1;
+            accountSettingsInitialized = false;
+            accountNotificationSettingsLoaded.value = false;
+            doNotDisturb.value = false;
+            discordDoNotDisturb.value = false;
+            discordNotificationsOptIn.value = false;
+        }
+
+        function applyAccountNotificationSettings(settings: AccountNotificationSettings, accountId: number): void {
+            if (!shouldApplyAccountSettings(accountSettingsAccountId, accountId, accountSettingsRevision, settings.revision))
+                return;
+            const changed = shouldAnnounceBrowserDND(accountSettingsInitialized, doNotDisturb.value, settings.browserDnd);
+            accountSettingsRevision = settings.revision;
+            doNotDisturb.value = settings.browserDnd;
+            discordDoNotDisturb.value = settings.discordDnd;
+            discordNotificationsOptIn.value = settings.discordOptIn;
+            accountNotificationSettingsLoaded.value = true;
+            accountSettingsInitialized = true;
+            if (changed)
+                add({
+                    title: {
+                        key: settings.browserDnd
+                            ? 'components.notifications.dnd_enabled'
+                            : 'components.notifications.dnd_disabled',
+                    },
+                    description: '',
+                    type: NotificationType.INFO,
+                    duration: 2500,
+                });
+        }
+
+        async function loadAccountNotificationSettings(): Promise<void> {
+            const accountId = useAuthStore().accountId;
+            if (!accountId || (accountSettingsAccountId === accountId && accountNotificationSettingsLoaded.value)) return;
+            selectAccountSettingsScope(accountId);
+            try {
+                const client = await getNotificationsNotificationsClient();
+                const { response } = await client.getAccountNotificationSettings({});
+                if (!response.settings) throw new Error('Missing account notification settings');
+                if (useAuthStore().accountId === accountId) applyAccountNotificationSettings(response.settings, accountId);
+            } catch (e) {
+                logger.warn('Failed to load account notification settings', e);
+            }
+        }
+
+        async function setDoNotDisturb(value: boolean): Promise<void> {
+            const accountId = useAuthStore().accountId;
+            if (!accountId || !accountNotificationSettingsLoaded.value || accountNotificationSettingsSaving.value) return;
+            accountNotificationSettingsSaving.value = true;
+            try {
+                const client = await getNotificationsNotificationsClient();
+                if (useAuthStore().accountId !== accountId) return;
+                const { response } = await client.updateAccountNotificationSettings({ browserDnd: value });
+                if (useAuthStore().accountId === accountId && response.settings)
+                    applyAccountNotificationSettings(response.settings, accountId);
+            } catch (e) {
+                handleGRPCError(e as RpcError);
+            } finally {
+                accountNotificationSettingsSaving.value = false;
+            }
+        }
 
         /**
          * List of notifications currently displayed to the user.
@@ -187,6 +273,7 @@ export const useNotificationsStore = defineStore(
         const reset = (): void => {
             notificationCount.value = 0;
             notifications.value = [];
+            selectAccountSettingsScope(null);
             useNotificationCenterStore().reset();
         };
 
@@ -394,6 +481,10 @@ export const useNotificationsStore = defineStore(
             abort.value = streamAbort;
 
             const authStore = useAuthStore();
+            const scopeAccountId = authStore.accountId;
+            selectAccountSettingsScope(scopeAccountId);
+            // Live events wait for a fresh snapshot below. Keep known settings
+            // available to the toggle while the stream reconnects.
             const { activeChar, can } = useAuth();
             const scope: StreamScope = {
                 activeChar: activeChar.value,
@@ -413,6 +504,15 @@ export const useNotificationsStore = defineStore(
                 for await (const resp of currentStream.responses) {
                     if (!receivedFirstResponse) {
                         receivedFirstResponse = true;
+                        if (!scopeAccountId) throw new Error('Notification stream has no account');
+                        const { response } = await notificationsNotificationsClient.getAccountNotificationSettings(
+                            {},
+                            { abort: streamAbort.signal },
+                        );
+                        if (abort.value !== streamAbort || streamAbort.signal.aborted || authStore.accountId !== scopeAccountId)
+                            return;
+                        if (!response.settings) throw new Error('Missing account notification settings');
+                        applyAccountNotificationSettings(response.settings, scopeAccountId);
                         reconnectBackoffTime.value = 0;
                         setStreamReadyState(true);
                         logger.debug('Notification stream is ready');
@@ -423,7 +523,15 @@ export const useNotificationsStore = defineStore(
 
                     if (!resp || !resp.data || resp.data.oneofKind === undefined) continue;
 
-                    if (resp.data.oneofKind === 'userEvent') {
+                    if (resp.data.oneofKind === 'accountEvent') {
+                        if (
+                            scopeAccountId &&
+                            authStore.accountId === scopeAccountId &&
+                            resp.data.accountEvent.notificationSettings
+                        ) {
+                            applyAccountNotificationSettings(resp.data.accountEvent.notificationSettings, scopeAccountId);
+                        }
+                    } else if (resp.data.oneofKind === 'userEvent') {
                         await handleUserEvent(resp, authStore, scope);
                     } else if (resp.data.oneofKind === 'jobEvent') {
                         if (!hasCharScope(scope)) continue;
@@ -622,6 +730,12 @@ export const useNotificationsStore = defineStore(
 
         return {
             doNotDisturb,
+            accountNotificationSettingsLoaded,
+            accountNotificationSettingsSaving,
+            discordDoNotDisturb,
+            discordNotificationsOptIn,
+            loadAccountNotificationSettings,
+            setDoNotDisturb,
             notifications,
             notificationCount,
             abort,
@@ -645,7 +759,7 @@ export const useNotificationsStore = defineStore(
     },
     {
         persist: {
-            pick: ['doNotDisturb', 'dismissedBannerMessageID'],
+            pick: ['dismissedBannerMessageID'],
         },
     },
 );

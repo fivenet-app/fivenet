@@ -2,11 +2,35 @@
 import NotificationPreferences from '~/components/user-settings/NotificationPreferences.vue';
 import NotificationSounds from '~/components/user-settings/NotificationSounds.vue';
 import { reminderTimes } from '~/types/calendar';
+import { useServerUserSettingsStore } from '~/stores/server_user_settings';
 
 const { t } = useI18n();
 
-const settingsStore = useSettingsStore();
-const { calendar } = storeToRefs(settingsStore);
+const serverUserSettings = useServerUserSettingsStore();
+const reminders = serverUserSettings.calendarReminders;
+const { activeChar } = useAuth();
+
+watch(
+    () => activeChar.value?.userId,
+    async (userId) => {
+        if (!userId) return;
+        try {
+            await serverUserSettings.loadCalendarReminders(userId);
+        } catch (e) {
+            handleGRPCError(e as RpcError);
+        }
+    },
+    { immediate: true },
+);
+
+async function saveReminderTimes(times: number[]) {
+    try {
+        await serverUserSettings.saveCalendarReminders(times);
+    } catch (e) {
+        handleGRPCError(e as RpcError);
+    }
+}
+
 const calendarReminderTimes = computed(() => [
     ...reminderTimes.map((n) => ({
         label:
@@ -35,16 +59,18 @@ const calendarReminderTimes = computed(() => [
             >
                 <ClientOnly>
                     <USelectMenu
-                        v-model="calendar.reminderTimes"
+                        :model-value="reminders.reminderTimes"
+                        :disabled="reminders.loading || !reminders.loadedUserId"
                         class="w-full"
                         multiple
                         :items="calendarReminderTimes"
                         value-key="value"
+                        @update:model-value="saveReminderTimes"
                     >
                         <template #default>
                             {{
-                                calendar.reminderTimes.length > 0
-                                    ? [...calendar.reminderTimes]
+                                reminders.reminderTimes.length > 0
+                                    ? [...reminders.reminderTimes]
                                           .sort()
                                           .map(
                                               (n) =>

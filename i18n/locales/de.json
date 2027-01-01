@@ -2261,6 +2261,8 @@
             "include_read": "Gelesene Benachrichtigungen",
             "unread": "Ungelesen",
             "do_not_disturb": "Bitte nicht stören",
+            "dnd_enabled": "Bitte nicht stören aktiviert",
+            "dnd_disabled": "Bitte nicht stören deaktiviert",
             "mark_unread": "Als ungelesen markieren",
             "all_categories": "Alle Kategorien",
             "all": "Alle",
@@ -2568,11 +2570,18 @@
                 },
                 "notification_delivery": {
                     "title": "Benachrichtigungszustellung",
-                    "description": "Lege fest, welche Kategorien in der Benachrichtigungszentrale erscheinen, einen Hinweis anzeigen oder einen Ton abspielen dürfen. Audiodateien und Lautstärke bleiben browserspezifisch.",
+                    "description": "Wähle, wie Benachrichtigungen zugestellt werden. Für Discord-Direktnachrichten musst du sie zusätzlich mit dem Bot-Befehl /notifications aktivieren. Discord unterstützt Kalender-, Dokumenten-, E-Mail-, Job- und Qualifikationsbenachrichtigungen.",
                     "all": "Alle Benachrichtigungen",
-                    "inbox": "Benachrichtigungszentrale",
-                    "toast": "Hinweis",
-                    "sound": "Ton"
+                    "inbox": "Benachrichtigungsliste",
+                    "toast": "Popup",
+                    "sound": "Ton",
+                    "discord": "Discord",
+                    "explanation_title": "Zustellungsarten",
+                    "explanation_inbox": "Speichert die Benachrichtigung in deiner Benachrichtigungsliste.",
+                    "explanation_toast": "Zeigt kurz ein Popup in FiveNet an.",
+                    "explanation_sound": "Spielt einen Benachrichtigungston ab.",
+                    "explanation_discord": "Sendet eine Direktnachricht über den Discord-Bot.",
+                    "explanation_independent": "Du kannst die Zustellungsarten unabhängig voneinander auswählen."
                 },
                 "streamer_mode": {
                     "title": "Streamer-Modus",
@@ -2588,7 +2597,7 @@
                 },
                 "calendar_notifications": {
                     "title": "Kalender Benachrichtigungen",
-                    "description": "Legen Sie die Erinnerungszeiten für Kalenderereignisse fest, auf die Sie mit \"Ja\" und \"Vielleicht\" geantwortet haben.",
+                    "description": "Wähle Erinnerungszeiten für deine Termine und Einladungen, auch für noch nicht beantwortete Einladungen. Abgesagte Einladungen und Geburtstage sind ausgeschlossen.",
                     "reminder_times": {
                         "name": "Vor dem Termin zu versendende Erinnerungen",
                         "start": "Beginn des Termines"
@@ -3861,6 +3870,10 @@
             }
         },
         "calendar": {
+            "personal_reminder": {
+                "title": "Terminerinnerung",
+                "content": "Dein Termin \"{title}\" beginnt bald."
+            },
             "entry_shared_with_you": {
                 "title": "Eingeladen zu \"{title}\" von {name}",
                 "content": "Sie wurden zu \"{title}\" eingeladen, schaue im Kalender nach um zu Antworten."
@@ -3871,6 +3884,10 @@
             }
         },
         "mailer": {
+            "message_received": {
+                "title": "Neue E-Mail",
+                "content": "Du hast eine neue E-Mail erhalten."
+            },
             "new_email": {
                 "title": "Neue E-Mail erhalten!",
                 "content": "\"{title}\" von \"{from}\""
@@ -3932,6 +3949,10 @@
                     "title": "Dokumentenanfrage aktualisiert!",
                     "content": "Die Dokumentenanfrage wurde erfolgreich aktualisiert."
                 }
+            },
+            "document_access_granted": {
+                "title": "Dokument mit dir geteilt",
+                "content": "Du hast Zugriff auf ein Dokument erhalten."
             },
             "document_relation_mentioned": {
                 "title": "Dokument: Sie wurden erwähnt",
@@ -5087,7 +5108,18 @@
                 "DOCUMENT_APPROVAL_ASSIGNED": "Dokumentenfreigabe zugewiesen",
                 "DOCUMENT_REQUEST_CREATED": "Dokumentenanfrage erstellt",
                 "DOCUMENT_REQUEST_DECIDED": "Dokumentenanfrage entschieden",
-                "DOCUMENT_REQUEST_CANCELLED": "Dokumentenanfrage abgebrochen"
+                "DOCUMENT_REQUEST_CANCELLED": "Dokumentenanfrage abgebrochen",
+                "CALENDAR_ENTRY_SHARED": "Termin mit dir geteilt",
+                "CALENDAR_ENTRY_REMINDER": "Terminerinnerung",
+                "DOCUMENT_RELATION_MENTIONED": "In einem Dokument erwähnt",
+                "DOCUMENT_ACCESS_GRANTED": "Dokument mit dir geteilt",
+                "MAILER_MESSAGE_RECEIVED": "Neue E-Mail",
+                "QUALIFICATION_RESULT_UPDATED": "Qualifikationsergebnis aktualisiert",
+                "QUALIFICATION_RESULT_DELETED": "Qualifikationsergebnis gelöscht",
+                "QUALIFICATION_REQUEST_UPDATED": "Qualifikationsanfrage aktualisiert",
+                "QUALIFICATION_REQUEST_ACCEPTED": "Qualifikationsanfrage angenommen",
+                "QUALIFICATION_REQUEST_DENIED": "Qualifikationsanfrage abgelehnt",
+                "QUALIFICATION_REQUEST_DELETED": "Qualifikationsanfrage gelöscht"
             }
         },
         "wiki": {
@@ -5319,7 +5351,93 @@
         "footer": "Tippe {key1} für Bürger,- {key2} für Dokumenten-Suche."
     },
     "discord": {
+        "notifications": {
+            "open": "FiveNet öffnen",
+            "general": {
+                "title": "FiveNet-Benachrichtigung",
+                "description": "Du hast eine neue Benachrichtigung in FiveNet."
+            },
+            "calendar": {
+                "title": "Kalenderbenachrichtigung",
+                "description": "Du hast eine Kalenderbenachrichtigung in FiveNet."
+            },
+            "calendar_shared": {
+                "title": "Termin geteilt",
+                "description": "Ein Termin wurde in FiveNet mit dir geteilt."
+            },
+            "calendar_reminder": {
+                "title": "Terminerinnerung",
+                "description": "Ein Termin in FiveNet steht bevor."
+            },
+            "document": {
+                "title": "Dokumentenbenachrichtigung",
+                "description": "Du hast eine Dokumentenbenachrichtigung in FiveNet."
+            },
+            "document_approval": {
+                "title": "Dokumentenfreigabe",
+                "description": "Dir wurde in FiveNet eine Dokumentenfreigabe zugewiesen."
+            },
+            "document_request": {
+                "title": "Dokumentenanfrage",
+                "description": "Du hast eine neue Dokumentenanfrage in FiveNet."
+            },
+            "document_decided": {
+                "title": "Dokumentenanfrage aktualisiert",
+                "description": "Über eine Dokumentenanfrage wurde in FiveNet entschieden."
+            },
+            "document_cancelled": {
+                "title": "Dokumentenanfrage abgebrochen",
+                "description": "Eine Dokumentenanfrage wurde in FiveNet abgebrochen."
+            },
+            "document_mentioned": {
+                "title": "In Dokument erwähnt",
+                "description": "Du wurdest in FiveNet in einem Dokument erwähnt."
+            },
+            "document_access": {
+                "title": "Dokument geteilt",
+                "description": "Ein Dokument wurde in FiveNet mit dir geteilt."
+            },
+            "jobs": {
+                "title": "Gruppenbenachrichtigung",
+                "description": "Du hast eine Gruppenbenachrichtigung in FiveNet."
+            },
+            "qualifications": {
+                "title": "Qualifikationsbenachrichtigung",
+                "description": "Du hast eine Qualifikationsbenachrichtigung in FiveNet."
+            },
+            "qualification_result": {
+                "title": "Qualifikationsergebnis",
+                "description": "Dein Qualifikationsergebnis wurde in FiveNet geändert."
+            },
+            "qualification_request": {
+                "title": "Qualifikationsanfrage",
+                "description": "Deine Qualifikationsanfrage wurde in FiveNet geändert."
+            },
+            "mail": {
+                "title": "Neue E-Mail",
+                "description": "Du hast eine neue E-Mail in FiveNet erhalten."
+            }
+        },
         "commands": {
+            "notifications": {
+                "desc": "FiveNet-Direktnachrichten verwalten",
+                "action": "Aktion auswählen",
+                "enable": "Benachrichtigungen aktivieren",
+                "disable": "Benachrichtigungen deaktivieren",
+                "pause": "Benachrichtigungen pausieren",
+                "resume": "Benachrichtigungen fortsetzen",
+                "status": "Status anzeigen",
+                "dm_only": "Verwende diesen Befehl in einer Direktnachricht an den Bot.",
+                "not_linked": "Verbinde zuerst deinen Discord-Account in FiveNet.",
+                "failed": "Die Einstellungen konnten nicht geändert werden. Bitte versuche es erneut.",
+                "status_disabled": "Discord-Benachrichtigungen sind deaktiviert.",
+                "status_paused": "Discord-Benachrichtigungen sind aktiviert, aber pausiert.",
+                "status_enabled": "Discord-Benachrichtigungen sind aktiviert.",
+                "enable_done": "Discord-Benachrichtigungen aktiviert.",
+                "disable_done": "Discord-Benachrichtigungen deaktiviert.",
+                "pause_done": "Discord-Benachrichtigungen bis zur Fortsetzung pausiert.",
+                "resume_done": "Discord-Benachrichtigungen fortgesetzt."
+            },
             "fivenet": {
                 "desc": "Link zur FiveNet Web App.",
                 "summary": "FiveNet auch im Browser nutzen! Link zur FiveNet Web App.",
@@ -5513,8 +5631,8 @@
         "messages": {
             "private_message": {
                 "title": "👋 Hi! Ich bin nur ein automatisierter Bot und kein guter Gesprächspartner.",
-                "desc": "Wenn du Hilfe zu FiveNet brauchst, nutze den Help-Button unten oder verwende `/help` auf einem Server mit dem FiveNet Bot.",
-                "help_button": "Hilfe-Befehl (/help)"
+                "desc": "Wenn du Hilfe zu FiveNet brauchst, nutze den Help-Button unten oder verwende `/help` auf einem Server mit dem FiveNet Bot. Nutze hier `/notifications`, um Direktnachrichten zu aktivieren, zu pausieren oder fortzusetzen.",
+                "help_button": "Hilfe-Befehl (`/help`)"
             }
         },
         "calendar": {

@@ -1,13 +1,10 @@
 import type { RpcOptions } from '@protobuf-ts/runtime-rpc';
-import { format } from 'date-fns';
 import { defineStore } from 'pinia';
 import { checkCalendarAccess } from '~/components/calendar/helpers';
-import { getCalendarEntryDisplayStartDate } from '~/utils/calendar';
 import { getCalendarCalendarClient, getCalendarEntriesClient } from '~~/gen/ts/clients';
 import { AccessLevel } from '~~/gen/ts/resources/calendar/access/access';
 import type { Calendar } from '~~/gen/ts/resources/calendar/calendar';
 import type { CalendarEntry } from '~~/gen/ts/resources/calendar/entries/entries';
-import { NotificationCategory, NotificationType } from '~~/gen/ts/resources/notifications/notifications';
 import type {
     CreateCalendarResponse,
     GetCalendarRequest,
@@ -19,8 +16,6 @@ import type {
 import type {
     CreateOrUpdateCalendarEntryResponse,
     GetCalendarEntryRequest,
-    GetUpcomingEntriesRequest,
-    GetUpcomingEntriesResponse,
     ListCalendarEntriesRequest,
     ListCalendarEntriesResponse,
     ListCalendarEntryRSVPRequest,
@@ -29,14 +24,9 @@ import type {
     RSVPCalendarEntryResponse,
 } from '~~/gen/ts/services/calendar/entries';
 
-const logger = useLogger('📅 Calendar');
-
 export const useCalendarStore = defineStore(
     'calendar',
     () => {
-        const notifications = useNotificationsStore();
-        const settingsStore = useSettingsStore();
-
         /**
          * List of active calendar IDs selected by the user.
          */
@@ -65,87 +55,6 @@ export const useCalendarStore = defineStore(
          */
         const entries = ref<CalendarEntry[]>([]);
 
-        /**
-         * Map of event reminders (occurrence key -> reminder time).
-         */
-        const eventReminders = ref<Map<string, number>>(new Map());
-
-        /**
-         * Notification sound for calendar events.
-         */
-        const notificationSound = useSounds('notification');
-
-        /**
-         * Checks for upcoming calendar appointments and triggers notifications/reminders.
-         * @returns {Promise<void>} A promise that resolves when the appointments are checked.
-         */
-        const checkAppointments = async (): Promise<void> => {
-            try {
-                const reminderTimes = settingsStore.calendar.reminderTimes;
-                if (reminderTimes.length === 0) return;
-
-                const highestReminder = Math.max(...reminderTimes);
-
-                const response = await getUpcomingEntries({
-                    seconds: highestReminder + 10,
-                });
-
-                const now = new Date();
-                response.entries.forEach((entry) => {
-                    const startTime = getCalendarEntryDisplayStartDate(entry);
-                    const time = startTime.getTime() - now.getTime();
-
-                    const closestTime = reminderTimes.reduce((prev, curr) =>
-                        Math.abs(curr - time) < Math.abs(prev - time) ? curr : prev,
-                    );
-
-                    const reminderKey = entry.occurrence?.key ?? `entry:${entry.id}`;
-
-                    if (eventReminders.value.get(reminderKey) === closestTime) return;
-                    if (closestTime > time) return;
-
-                    if (time <= 0) {
-                        eventReminders.value.delete(reminderKey);
-                    } else {
-                        eventReminders.value.set(reminderKey, closestTime);
-                    }
-
-                    notifications.add({
-                        title: {
-                            key: 'notifications.calendar.event_starting.title',
-                            parameters: {
-                                title: entry.title,
-                                name: entry.creator ? `${entry.creator.firstname} ${entry.creator.lastname}` : 'N/A',
-                            },
-                        },
-                        description: {
-                            key: 'notifications.calendar.event_starting.content',
-                            parameters: {
-                                time: format(startTime, 'HH:mm'),
-                                ago: useTimeAgo(startTime).value,
-                            },
-                        },
-                        type: NotificationType.INFO,
-                        category: NotificationCategory.CALENDAR,
-                        actions: [
-                            {
-                                label: { key: 'common.open' },
-                                icon: 'i-mdi-calendar',
-                                to: entry.occurrence?.key
-                                    ? `/calendar?entryKey=${encodeURIComponent(entry.occurrence.key)}`
-                                    : `/calendar?entryId=${entry.id}`,
-                            },
-                        ],
-                    });
-
-                    notificationSound.play();
-                });
-            } catch (e) {
-                logger.error('error while getting upcoming events', e);
-            }
-        };
-
-        // Calendar CRUD Methods
         /**
          * Retrieves a calendar by its request parameters.
          * @param {GetCalendarRequest} req - The request parameters to fetch the calendar.
@@ -336,25 +245,6 @@ export const useCalendarStore = defineStore(
         };
 
         /**
-         * Retrieves upcoming calendar entries based on the provided request parameters.
-         * @param {GetUpcomingEntriesRequest} req - The request parameters to fetch upcoming entries.
-         * @returns {Promise<GetUpcomingEntriesResponse>} A promise that resolves with the upcoming entries response.
-         */
-        const getUpcomingEntries = async (req: GetUpcomingEntriesRequest): Promise<GetUpcomingEntriesResponse> => {
-            const calendarEntriesClient = await getCalendarEntriesClient();
-
-            try {
-                const call = calendarEntriesClient.getUpcomingEntries(req);
-                const { response } = await call;
-
-                return response;
-            } catch (e) {
-                handleGRPCError(e as RpcError);
-                throw e;
-            }
-        };
-
-        /**
          * Creates or updates a calendar entry.
          * @param {CalendarEntry} entryParam - The calendar entry object to create or update.
          * @param {number[]} [users] - The list of user IDs associated with the entry.
@@ -465,16 +355,13 @@ export const useCalendarStore = defineStore(
             currentDate,
             calendars,
             entries,
-            eventReminders,
 
-            checkAppointments,
             getCalendar,
             listCalendars,
             createOrUpdateCalendar,
             deleteCalendar,
             getCalendarEntry,
             listCalendarEntries,
-            getUpcomingEntries,
             createOrUpdateCalendarEntry,
             deleteCalendarEntry,
             listCalendarEntryRSVP,

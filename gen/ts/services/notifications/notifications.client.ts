@@ -8,6 +8,10 @@ import { NotificationsService } from "./notifications";
 import type { StreamResponse } from "./notifications";
 import type { StreamRequest } from "./notifications";
 import type { DuplexStreamingCall } from "@protobuf-ts/runtime-rpc";
+import type { UpdateAccountNotificationSettingsResponse } from "./notifications";
+import type { UpdateAccountNotificationSettingsRequest } from "./notifications";
+import type { GetAccountNotificationSettingsResponse } from "./notifications";
+import type { GetAccountNotificationSettingsRequest } from "./notifications";
 import type { UpdateNotificationPreferenceResponse } from "./notifications";
 import type { UpdateNotificationPreferenceRequest } from "./notifications";
 import type { GetNotificationPreferencesResponse } from "./notifications";
@@ -45,6 +49,14 @@ export interface INotificationsServiceClient {
      * @generated from protobuf rpc: UpdateNotificationPreference
      */
     updateNotificationPreference(input: UpdateNotificationPreferenceRequest, options?: RpcOptions): UnaryCall<UpdateNotificationPreferenceRequest, UpdateNotificationPreferenceResponse>;
+    /**
+     * @generated from protobuf rpc: GetAccountNotificationSettings
+     */
+    getAccountNotificationSettings(input: GetAccountNotificationSettingsRequest, options?: RpcOptions): UnaryCall<GetAccountNotificationSettingsRequest, GetAccountNotificationSettingsResponse>;
+    /**
+     * @generated from protobuf rpc: UpdateAccountNotificationSettings
+     */
+    updateAccountNotificationSettings(input: UpdateAccountNotificationSettingsRequest, options?: RpcOptions): UnaryCall<UpdateAccountNotificationSettingsRequest, UpdateAccountNotificationSettingsResponse>;
     /**
      * @generated from protobuf rpc: Stream
      */
@@ -95,10 +107,24 @@ export class NotificationsServiceClient implements INotificationsServiceClient, 
         return stackIntercept<UpdateNotificationPreferenceRequest, UpdateNotificationPreferenceResponse>("unary", this._transport, method, opt, input);
     }
     /**
+     * @generated from protobuf rpc: GetAccountNotificationSettings
+     */
+    getAccountNotificationSettings(input: GetAccountNotificationSettingsRequest, options?: RpcOptions): UnaryCall<GetAccountNotificationSettingsRequest, GetAccountNotificationSettingsResponse> {
+        const method = this.methods[5], opt = this._transport.mergeOptions(options);
+        return stackIntercept<GetAccountNotificationSettingsRequest, GetAccountNotificationSettingsResponse>("unary", this._transport, method, opt, input);
+    }
+    /**
+     * @generated from protobuf rpc: UpdateAccountNotificationSettings
+     */
+    updateAccountNotificationSettings(input: UpdateAccountNotificationSettingsRequest, options?: RpcOptions): UnaryCall<UpdateAccountNotificationSettingsRequest, UpdateAccountNotificationSettingsResponse> {
+        const method = this.methods[6], opt = this._transport.mergeOptions(options);
+        return stackIntercept<UpdateAccountNotificationSettingsRequest, UpdateAccountNotificationSettingsResponse>("unary", this._transport, method, opt, input);
+    }
+    /**
      * @generated from protobuf rpc: Stream
      */
     stream(options?: RpcOptions): DuplexStreamingCall<StreamRequest, StreamResponse> {
-        const method = this.methods[5], opt = this._transport.mergeOptions(options);
+        const method = this.methods[7], opt = this._transport.mergeOptions(options);
         return stackIntercept<StreamRequest, StreamResponse>("duplex", this._transport, method, opt);
     }
 }

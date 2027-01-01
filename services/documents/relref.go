@@ -22,6 +22,7 @@ import (
 	citizenshydrator "github.com/fivenet-app/fivenet/v2026/stores/citizens/hydrator"
 	"github.com/go-jet/jet/v2/mysql"
 	"github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/logging"
+	"go.uber.org/zap"
 )
 
 func (s *Server) GetDocumentReferences(
@@ -338,7 +339,7 @@ func (s *Server) AddDocumentRelation(
 			return nil, errswrap.NewError(err, errorsdocuments.ErrFailedQuery)
 		}
 
-		if req.GetRelation().
+		if req.GetRelation().GetTargetUserId() != userInfo.GetUserId() && req.GetRelation().
 			GetRelation() ==
 			documentsrelations.DocRelation_DOC_RELATION_MENTIONED {
 			if err := s.notifyMentionedUser(
@@ -347,7 +348,11 @@ func (s *Server) AddDocumentRelation(
 				userInfo.GetUserId(),
 				req.GetRelation().GetTargetUserId(),
 			); err != nil {
-				return nil, errswrap.NewError(err, errorsdocuments.ErrFailedQuery)
+				s.logger.Warn("failed to notify mentioned user",
+					zap.Int64("document_id", req.GetRelation().GetDocumentId()),
+					zap.Int32("user_id", req.GetRelation().GetTargetUserId()),
+					zap.Error(err),
+				)
 			}
 		}
 	}
@@ -472,6 +477,7 @@ func (s *Server) notifyMentionedUser(
 		},
 		Type:     notifications.NotificationType_NOTIFICATION_TYPE_INFO,
 		Category: notifications.NotificationCategory_NOTIFICATION_CATEGORY_DOCUMENT,
+		Kind:     notifications.NotificationKind_NOTIFICATION_KIND_DOCUMENT_RELATION_MENTIONED,
 		Data: &notifications.Data{
 			Link: &notifications.Link{
 				To: fmt.Sprintf("/documents/%d", doc.GetId()),

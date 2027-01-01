@@ -7074,6 +7074,7 @@ Delivery instructions are resolved server-side and are only attached to a live n
 | `inbox_enabled` | [bool](#bool) |  |  |
 | `toast_enabled` | [bool](#bool) |  |  |
 | `sound_enabled` | [bool](#bool) |  |  |
+| `discord_enabled` | [bool](#bool) |  |  |
 
 
 
@@ -7091,6 +7092,7 @@ A per-user override for notification delivery. An unspecified category and kind 
 | `inbox_enabled` | [bool](#bool) | optional |  |
 | `toast_enabled` | [bool](#bool) | optional |  |
 | `sound_enabled` | [bool](#bool) | optional |  |
+| `discord_enabled` | [bool](#bool) | optional |  |
 
 
 
@@ -7129,6 +7131,17 @@ A precise, typed event within a notification category. Categories remain intenti
 | `NOTIFICATION_KIND_DOCUMENT_REQUEST_CREATED` | 6 |  |
 | `NOTIFICATION_KIND_DOCUMENT_REQUEST_DECIDED` | 7 |  |
 | `NOTIFICATION_KIND_DOCUMENT_REQUEST_CANCELLED` | 8 |  |
+| `NOTIFICATION_KIND_CALENDAR_ENTRY_SHARED` | 9 |  |
+| `NOTIFICATION_KIND_DOCUMENT_RELATION_MENTIONED` | 10 |  |
+| `NOTIFICATION_KIND_DOCUMENT_ACCESS_GRANTED` | 11 |  |
+| `NOTIFICATION_KIND_MAILER_MESSAGE_RECEIVED` | 12 |  |
+| `NOTIFICATION_KIND_CALENDAR_ENTRY_REMINDER` | 13 |  |
+| `NOTIFICATION_KIND_QUALIFICATION_RESULT_UPDATED` | 14 |  |
+| `NOTIFICATION_KIND_QUALIFICATION_RESULT_DELETED` | 15 |  |
+| `NOTIFICATION_KIND_QUALIFICATION_REQUEST_UPDATED` | 16 |  |
+| `NOTIFICATION_KIND_QUALIFICATION_REQUEST_ACCEPTED` | 17 |  |
+| `NOTIFICATION_KIND_QUALIFICATION_REQUEST_DENIED` | 18 |  |
+| `NOTIFICATION_KIND_QUALIFICATION_REQUEST_DELETED` | 19 |  |
 
 
 
@@ -7248,6 +7261,33 @@ UserInfoChanged used to signal live primary job or job grade changes.
 
 
 ## resources/notifications/events/events.proto
+
+
+### resources.notifications.events.AccountEvent
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| `notification_settings` | [AccountNotificationSettings](#resourcesnotificationseventsAccountNotificationSettings) |  |  |
+
+
+
+
+
+### resources.notifications.events.AccountNotificationSettings
+Account-scoped notification settings, shared across characters and sessions.
+
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| `browser_dnd` | [bool](#bool) |  |  |
+| `discord_dnd` | [bool](#bool) |  |  |
+| `discord_opt_in` | [bool](#bool) |  |  |
+| `revision` | [int64](#int64) |  |  |
+
+
+
 
 
 ### resources.notifications.events.JobEvent
@@ -9376,23 +9416,21 @@ Auth Service handles user authentication, character selection and oauth2 connect
 
 
 
-### services.calendar.GetUpcomingEntriesRequest
+### services.calendar.GetCalendarReminderSettingsRequest
+Personal reminder settings are scoped to the currently selected character.
+
+
+
+
+
+
+### services.calendar.GetCalendarReminderSettingsResponse
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| `seconds` | [int32](#int32) |  |  |
-
-
-
-
-
-### services.calendar.GetUpcomingEntriesResponse
-
-
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
-| `entries` | [resources.calendar.entries.CalendarEntry](#resourcescalendarentriesCalendarEntry) | repeated |  |
+| `reminder_times` | [int32](#int32) | repeated |  |
+| `initialized` | [bool](#bool) |  |  |
 
 
 
@@ -9473,6 +9511,29 @@ Auth Service handles user authentication, character selection and oauth2 connect
 
 
 
+### services.calendar.SetCalendarReminderSettingsRequest
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| `reminder_times` | [int32](#int32) | repeated |  |
+| `initialize_only` | [bool](#bool) |  | When set, initialize only if no settings row exists (for local migration). |
+
+
+
+
+
+### services.calendar.SetCalendarReminderSettingsResponse
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| `reminder_times` | [int32](#int32) | repeated |  |
+
+
+
+
+
 ### services.calendar.ShareCalendarEntryRequest
 
 
@@ -9501,8 +9562,9 @@ Auth Service handles user authentication, character selection and oauth2 connect
 
 | Method Name | Request Type | Response Type | Description |
 | ----------- | ------------ | ------------- | ------------|
+| `GetCalendarReminderSettings` | [GetCalendarReminderSettingsRequest](#servicescalendarGetCalendarReminderSettingsRequest) | [GetCalendarReminderSettingsResponse](#servicescalendarGetCalendarReminderSettingsResponse) | |
+| `SetCalendarReminderSettings` | [SetCalendarReminderSettingsRequest](#servicescalendarSetCalendarReminderSettingsRequest) | [SetCalendarReminderSettingsResponse](#servicescalendarSetCalendarReminderSettingsResponse) | |
 | `ListCalendarEntries` | [ListCalendarEntriesRequest](#servicescalendarListCalendarEntriesRequest) | [ListCalendarEntriesResponse](#servicescalendarListCalendarEntriesResponse) | |
-| `GetUpcomingEntries` | [GetUpcomingEntriesRequest](#servicescalendarGetUpcomingEntriesRequest) | [GetUpcomingEntriesResponse](#servicescalendarGetUpcomingEntriesResponse) | |
 | `GetCalendarEntry` | [GetCalendarEntryRequest](#servicescalendarGetCalendarEntryRequest) | [GetCalendarEntryResponse](#servicescalendarGetCalendarEntryResponse) | |
 | `CreateOrUpdateCalendarEntry` | [CreateOrUpdateCalendarEntryRequest](#servicescalendarCreateOrUpdateCalendarEntryRequest) | [CreateOrUpdateCalendarEntryResponse](#servicescalendarCreateOrUpdateCalendarEntryResponse) | |
 | `DeleteCalendarEntry` | [DeleteCalendarEntryRequest](#servicescalendarDeleteCalendarEntryRequest) | [DeleteCalendarEntryResponse](#servicescalendarDeleteCalendarEntryResponse) | |
@@ -14102,6 +14164,23 @@ A roll-up of the entire USERLOC bucket. Published every N seconds on `$KV.user_l
 ## services/notifications/notifications.proto
 
 
+### services.notifications.GetAccountNotificationSettingsRequest
+
+
+
+
+
+### services.notifications.GetAccountNotificationSettingsResponse
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| `settings` | [resources.notifications.events.AccountNotificationSettings](#resourcesnotificationseventsAccountNotificationSettings) |  |  |
+
+
+
+
+
 ### services.notifications.GetNotificationPreferencesRequest
 
 
@@ -14198,6 +14277,29 @@ A roll-up of the entire USERLOC bucket. Published every N seconds on `$KV.user_l
 | `mailer_event` | [resources.mailer.events.MailerEvent](#resourcesmailereventsMailerEvent) |  |  |
 | `object_event` | [resources.notifications.clientview.ObjectEvent](#resourcesnotificationsclientviewObjectEvent) |  |  |
 | `notification_state` | [bool](#bool) |  | Sent immediately after a stream is established so clients can render notification state without waiting for a later event. |
+| `account_event` | [resources.notifications.events.AccountEvent](#resourcesnotificationseventsAccountEvent) |  |  |
+
+
+
+
+
+### services.notifications.UpdateAccountNotificationSettingsRequest
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| `browser_dnd` | [bool](#bool) | optional |  |
+
+
+
+
+
+### services.notifications.UpdateAccountNotificationSettingsResponse
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| `settings` | [resources.notifications.events.AccountNotificationSettings](#resourcesnotificationseventsAccountNotificationSettings) |  |  |
 
 
 
@@ -14269,6 +14371,8 @@ Updates one preference scope. Fields omitted from preference inherit from a less
 | `UpdateNotificationState` | [UpdateNotificationStateRequest](#servicesnotificationsUpdateNotificationStateRequest) | [UpdateNotificationStateResponse](#servicesnotificationsUpdateNotificationStateResponse) | |
 | `GetNotificationPreferences` | [GetNotificationPreferencesRequest](#servicesnotificationsGetNotificationPreferencesRequest) | [GetNotificationPreferencesResponse](#servicesnotificationsGetNotificationPreferencesResponse) | |
 | `UpdateNotificationPreference` | [UpdateNotificationPreferenceRequest](#servicesnotificationsUpdateNotificationPreferenceRequest) | [UpdateNotificationPreferenceResponse](#servicesnotificationsUpdateNotificationPreferenceResponse) | |
+| `GetAccountNotificationSettings` | [GetAccountNotificationSettingsRequest](#servicesnotificationsGetAccountNotificationSettingsRequest) | [GetAccountNotificationSettingsResponse](#servicesnotificationsGetAccountNotificationSettingsResponse) | |
+| `UpdateAccountNotificationSettings` | [UpdateAccountNotificationSettingsRequest](#servicesnotificationsUpdateAccountNotificationSettingsRequest) | [UpdateAccountNotificationSettingsResponse](#servicesnotificationsUpdateAccountNotificationSettingsResponse) | |
 | `Stream` | [StreamRequest](#servicesnotificationsStreamRequest) stream | [StreamResponse](#servicesnotificationsStreamResponse) stream | |
 
  <!-- end services -->

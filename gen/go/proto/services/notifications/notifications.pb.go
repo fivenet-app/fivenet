@@ -937,6 +937,253 @@ func (b0 UpdateNotificationPreferenceResponse_builder) Build() *UpdateNotificati
 	return m0
 }
 
+type GetAccountNotificationSettingsRequest struct {
+	state         protoimpl.MessageState `protogen:"hybrid.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAccountNotificationSettingsRequest) Reset() {
+	*x = GetAccountNotificationSettingsRequest{}
+	mi := &file_services_notifications_notifications_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAccountNotificationSettingsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAccountNotificationSettingsRequest) ProtoMessage() {}
+
+func (x *GetAccountNotificationSettingsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_services_notifications_notifications_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+type GetAccountNotificationSettingsRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+}
+
+func (b0 GetAccountNotificationSettingsRequest_builder) Build() *GetAccountNotificationSettingsRequest {
+	m0 := &GetAccountNotificationSettingsRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	return m0
+}
+
+type GetAccountNotificationSettingsResponse struct {
+	state         protoimpl.MessageState              `protogen:"hybrid.v1"`
+	Settings      *events.AccountNotificationSettings `protobuf:"bytes,1,opt,name=settings,proto3" json:"settings,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAccountNotificationSettingsResponse) Reset() {
+	*x = GetAccountNotificationSettingsResponse{}
+	mi := &file_services_notifications_notifications_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAccountNotificationSettingsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAccountNotificationSettingsResponse) ProtoMessage() {}
+
+func (x *GetAccountNotificationSettingsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_services_notifications_notifications_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *GetAccountNotificationSettingsResponse) GetSettings() *events.AccountNotificationSettings {
+	if x != nil {
+		return x.Settings
+	}
+	return nil
+}
+
+func (x *GetAccountNotificationSettingsResponse) SetSettings(v *events.AccountNotificationSettings) {
+	x.Settings = v
+}
+
+func (x *GetAccountNotificationSettingsResponse) HasSettings() bool {
+	if x == nil {
+		return false
+	}
+	return x.Settings != nil
+}
+
+func (x *GetAccountNotificationSettingsResponse) ClearSettings() {
+	x.Settings = nil
+}
+
+type GetAccountNotificationSettingsResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Settings *events.AccountNotificationSettings
+}
+
+func (b0 GetAccountNotificationSettingsResponse_builder) Build() *GetAccountNotificationSettingsResponse {
+	m0 := &GetAccountNotificationSettingsResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.Settings = b.Settings
+	return m0
+}
+
+type UpdateAccountNotificationSettingsRequest struct {
+	state         protoimpl.MessageState `protogen:"hybrid.v1"`
+	BrowserDnd    *bool                  `protobuf:"varint,1,opt,name=browser_dnd,json=browserDnd,proto3,oneof" json:"browser_dnd,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateAccountNotificationSettingsRequest) Reset() {
+	*x = UpdateAccountNotificationSettingsRequest{}
+	mi := &file_services_notifications_notifications_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateAccountNotificationSettingsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateAccountNotificationSettingsRequest) ProtoMessage() {}
+
+func (x *UpdateAccountNotificationSettingsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_services_notifications_notifications_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *UpdateAccountNotificationSettingsRequest) GetBrowserDnd() bool {
+	if x != nil && x.BrowserDnd != nil {
+		return *x.BrowserDnd
+	}
+	return false
+}
+
+func (x *UpdateAccountNotificationSettingsRequest) SetBrowserDnd(v bool) {
+	x.BrowserDnd = &v
+}
+
+func (x *UpdateAccountNotificationSettingsRequest) HasBrowserDnd() bool {
+	if x == nil {
+		return false
+	}
+	return x.BrowserDnd != nil
+}
+
+func (x *UpdateAccountNotificationSettingsRequest) ClearBrowserDnd() {
+	x.BrowserDnd = nil
+}
+
+type UpdateAccountNotificationSettingsRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	BrowserDnd *bool
+}
+
+func (b0 UpdateAccountNotificationSettingsRequest_builder) Build() *UpdateAccountNotificationSettingsRequest {
+	m0 := &UpdateAccountNotificationSettingsRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.BrowserDnd = b.BrowserDnd
+	return m0
+}
+
+type UpdateAccountNotificationSettingsResponse struct {
+	state         protoimpl.MessageState              `protogen:"hybrid.v1"`
+	Settings      *events.AccountNotificationSettings `protobuf:"bytes,1,opt,name=settings,proto3" json:"settings,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateAccountNotificationSettingsResponse) Reset() {
+	*x = UpdateAccountNotificationSettingsResponse{}
+	mi := &file_services_notifications_notifications_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateAccountNotificationSettingsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateAccountNotificationSettingsResponse) ProtoMessage() {}
+
+func (x *UpdateAccountNotificationSettingsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_services_notifications_notifications_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *UpdateAccountNotificationSettingsResponse) GetSettings() *events.AccountNotificationSettings {
+	if x != nil {
+		return x.Settings
+	}
+	return nil
+}
+
+func (x *UpdateAccountNotificationSettingsResponse) SetSettings(v *events.AccountNotificationSettings) {
+	x.Settings = v
+}
+
+func (x *UpdateAccountNotificationSettingsResponse) HasSettings() bool {
+	if x == nil {
+		return false
+	}
+	return x.Settings != nil
+}
+
+func (x *UpdateAccountNotificationSettingsResponse) ClearSettings() {
+	x.Settings = nil
+}
+
+type UpdateAccountNotificationSettingsResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Settings *events.AccountNotificationSettings
+}
+
+func (b0 UpdateAccountNotificationSettingsResponse_builder) Build() *UpdateAccountNotificationSettingsResponse {
+	m0 := &UpdateAccountNotificationSettingsResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.Settings = b.Settings
+	return m0
+}
+
 type StreamRequest struct {
 	state protoimpl.MessageState `protogen:"hybrid.v1"`
 	// Types that are valid to be assigned to Data:
@@ -949,7 +1196,7 @@ type StreamRequest struct {
 
 func (x *StreamRequest) Reset() {
 	*x = StreamRequest{}
-	mi := &file_services_notifications_notifications_proto_msgTypes[10]
+	mi := &file_services_notifications_notifications_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -961,7 +1208,7 @@ func (x *StreamRequest) String() string {
 func (*StreamRequest) ProtoMessage() {}
 
 func (x *StreamRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_services_notifications_notifications_proto_msgTypes[10]
+	mi := &file_services_notifications_notifications_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1057,7 +1304,7 @@ func (b0 StreamRequest_builder) Build() *StreamRequest {
 type case_StreamRequest_Data protoreflect.FieldNumber
 
 func (x case_StreamRequest_Data) String() string {
-	md := file_services_notifications_notifications_proto_msgTypes[10].Descriptor()
+	md := file_services_notifications_notifications_proto_msgTypes[14].Descriptor()
 	if x == 0 {
 		return "not set"
 	}
@@ -1087,6 +1334,7 @@ type StreamResponse struct {
 	//	*StreamResponse_MailerEvent
 	//	*StreamResponse_ObjectEvent
 	//	*StreamResponse_NotificationState
+	//	*StreamResponse_AccountEvent
 	Data          isStreamResponse_Data `protobuf_oneof:"data"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1094,7 +1342,7 @@ type StreamResponse struct {
 
 func (x *StreamResponse) Reset() {
 	*x = StreamResponse{}
-	mi := &file_services_notifications_notifications_proto_msgTypes[11]
+	mi := &file_services_notifications_notifications_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1106,7 +1354,7 @@ func (x *StreamResponse) String() string {
 func (*StreamResponse) ProtoMessage() {}
 
 func (x *StreamResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_services_notifications_notifications_proto_msgTypes[11]
+	mi := &file_services_notifications_notifications_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1201,6 +1449,15 @@ func (x *StreamResponse) GetNotificationState() bool {
 	return false
 }
 
+func (x *StreamResponse) GetAccountEvent() *events.AccountEvent {
+	if x != nil {
+		if x, ok := x.Data.(*StreamResponse_AccountEvent); ok {
+			return x.AccountEvent
+		}
+	}
+	return nil
+}
+
 func (x *StreamResponse) SetNotificationCount(v int64) {
 	x.NotificationCount = v
 }
@@ -1259,6 +1516,14 @@ func (x *StreamResponse) SetObjectEvent(v *clientview.ObjectEvent) {
 
 func (x *StreamResponse) SetNotificationState(v bool) {
 	x.Data = &StreamResponse_NotificationState{v}
+}
+
+func (x *StreamResponse) SetAccountEvent(v *events.AccountEvent) {
+	if v == nil {
+		x.Data = nil
+		return
+	}
+	x.Data = &StreamResponse_AccountEvent{v}
 }
 
 func (x *StreamResponse) HasRestart() bool {
@@ -1331,6 +1596,14 @@ func (x *StreamResponse) HasNotificationState() bool {
 	return ok
 }
 
+func (x *StreamResponse) HasAccountEvent() bool {
+	if x == nil {
+		return false
+	}
+	_, ok := x.Data.(*StreamResponse_AccountEvent)
+	return ok
+}
+
 func (x *StreamResponse) ClearRestart() {
 	x.Restart = nil
 }
@@ -1381,6 +1654,12 @@ func (x *StreamResponse) ClearNotificationState() {
 	}
 }
 
+func (x *StreamResponse) ClearAccountEvent() {
+	if _, ok := x.Data.(*StreamResponse_AccountEvent); ok {
+		x.Data = nil
+	}
+}
+
 const StreamResponse_Data_not_set_case case_StreamResponse_Data = 0
 const StreamResponse_UserEvent_case case_StreamResponse_Data = 3
 const StreamResponse_JobEvent_case case_StreamResponse_Data = 4
@@ -1389,6 +1668,7 @@ const StreamResponse_SystemEvent_case case_StreamResponse_Data = 6
 const StreamResponse_MailerEvent_case case_StreamResponse_Data = 7
 const StreamResponse_ObjectEvent_case case_StreamResponse_Data = 8
 const StreamResponse_NotificationState_case case_StreamResponse_Data = 9
+const StreamResponse_AccountEvent_case case_StreamResponse_Data = 10
 
 func (x *StreamResponse) WhichData() case_StreamResponse_Data {
 	if x == nil {
@@ -1409,6 +1689,8 @@ func (x *StreamResponse) WhichData() case_StreamResponse_Data {
 		return StreamResponse_ObjectEvent_case
 	case *StreamResponse_NotificationState:
 		return StreamResponse_NotificationState_case
+	case *StreamResponse_AccountEvent:
+		return StreamResponse_AccountEvent_case
 	default:
 		return StreamResponse_Data_not_set_case
 	}
@@ -1429,6 +1711,7 @@ type StreamResponse_builder struct {
 	// Sent immediately after a stream is established so clients can render
 	// notification state without waiting for a later event.
 	NotificationState *bool
+	AccountEvent      *events.AccountEvent
 	// -- end of Data
 }
 
@@ -1459,13 +1742,16 @@ func (b0 StreamResponse_builder) Build() *StreamResponse {
 	if b.NotificationState != nil {
 		x.Data = &StreamResponse_NotificationState{*b.NotificationState}
 	}
+	if b.AccountEvent != nil {
+		x.Data = &StreamResponse_AccountEvent{b.AccountEvent}
+	}
 	return m0
 }
 
 type case_StreamResponse_Data protoreflect.FieldNumber
 
 func (x case_StreamResponse_Data) String() string {
-	md := file_services_notifications_notifications_proto_msgTypes[11].Descriptor()
+	md := file_services_notifications_notifications_proto_msgTypes[15].Descriptor()
 	if x == 0 {
 		return "not set"
 	}
@@ -1506,6 +1792,10 @@ type StreamResponse_NotificationState struct {
 	NotificationState bool `protobuf:"varint,9,opt,name=notification_state,json=notificationState,proto3,oneof"`
 }
 
+type StreamResponse_AccountEvent struct {
+	AccountEvent *events.AccountEvent `protobuf:"bytes,10,opt,name=account_event,json=accountEvent,proto3,oneof"`
+}
+
 func (*StreamResponse_UserEvent) isStreamResponse_Data() {}
 
 func (*StreamResponse_JobEvent) isStreamResponse_Data() {}
@@ -1519,6 +1809,8 @@ func (*StreamResponse_MailerEvent) isStreamResponse_Data() {}
 func (*StreamResponse_ObjectEvent) isStreamResponse_Data() {}
 
 func (*StreamResponse_NotificationState) isStreamResponse_Data() {}
+
+func (*StreamResponse_AccountEvent) isStreamResponse_Data() {}
 
 var File_services_notifications_notifications_proto protoreflect.FileDescriptor
 
@@ -1578,12 +1870,21 @@ const file_services_notifications_notifications_proto_rawDesc = "" +
 	"\x05reset\x18\x02 \x01(\bH\x00R\x05reset\x88\x01\x01B\b\n" +
 	"\x06_reset\"\x7f\n" +
 	"$UpdateNotificationPreferenceResponse\x12W\n" +
-	"\vpreferences\x18\x01 \x03(\v2/.resources.notifications.NotificationPreferenceB\x04\xc8\xf3\x18\x01R\vpreferences\"p\n" +
+	"\vpreferences\x18\x01 \x03(\v2/.resources.notifications.NotificationPreferenceB\x04\xc8\xf3\x18\x01R\vpreferences\"'\n" +
+	"%GetAccountNotificationSettingsRequest\"\x81\x01\n" +
+	"&GetAccountNotificationSettingsResponse\x12W\n" +
+	"\bsettings\x18\x01 \x01(\v2;.resources.notifications.events.AccountNotificationSettingsR\bsettings\"`\n" +
+	"(UpdateAccountNotificationSettingsRequest\x12$\n" +
+	"\vbrowser_dnd\x18\x01 \x01(\bH\x00R\n" +
+	"browserDnd\x88\x01\x01B\x0e\n" +
+	"\f_browser_dnd\"\x84\x01\n" +
+	")UpdateAccountNotificationSettingsResponse\x12W\n" +
+	"\bsettings\x18\x01 \x01(\v2;.resources.notifications.events.AccountNotificationSettingsR\bsettings\"p\n" +
 	"\rStreamRequest\x12P\n" +
 	"\n" +
 	"clientview\x18\x01 \x01(\v2..resources.notifications.clientview.ClientViewH\x00R\n" +
 	"clientviewB\r\n" +
-	"\x04data\x12\x05\xbaH\x02\b\x01\"\x8b\x05\n" +
+	"\x04data\x12\x05\xbaH\x02\b\x01\"\xe0\x05\n" +
 	"\x0eStreamResponse\x12-\n" +
 	"\x12notification_count\x18\x01 \x01(\x03R\x11notificationCount\x12\x1d\n" +
 	"\arestart\x18\x02 \x01(\bH\x01R\arestart\x88\x01\x01\x12J\n" +
@@ -1594,79 +1895,96 @@ const file_services_notifications_notifications_proto_rawDesc = "" +
 	"\fsystem_event\x18\x06 \x01(\v2+.resources.notifications.events.SystemEventH\x00R\vsystemEvent\x12I\n" +
 	"\fmailer_event\x18\a \x01(\v2$.resources.mailer.events.MailerEventH\x00R\vmailerEvent\x12T\n" +
 	"\fobject_event\x18\b \x01(\v2/.resources.notifications.clientview.ObjectEventH\x00R\vobjectEvent\x12/\n" +
-	"\x12notification_state\x18\t \x01(\bH\x00R\x11notificationStateB\r\n" +
+	"\x12notification_state\x18\t \x01(\bH\x00R\x11notificationState\x12S\n" +
+	"\raccount_event\x18\n" +
+	" \x01(\v2,.resources.notifications.events.AccountEventH\x00R\faccountEventB\r\n" +
 	"\x04data\x12\x05\xbaH\x02\b\x01B\n" +
 	"\n" +
-	"\b_restart2\xf3\x06\n" +
+	"\b_restart2\xda\t\n" +
 	"\x14NotificationsService\x12\x82\x01\n" +
 	"\x10GetNotifications\x12/.services.notifications.GetNotificationsRequest\x1a0.services.notifications.GetNotificationsResponse\"\v\xd2\xf3\x18\a\b\x01\"\x03Any\x12\x85\x01\n" +
 	"\x11MarkNotifications\x120.services.notifications.MarkNotificationsRequest\x1a1.services.notifications.MarkNotificationsResponse\"\v\xd2\xf3\x18\a\b\x01\"\x03Any\x12\x97\x01\n" +
 	"\x17UpdateNotificationState\x126.services.notifications.UpdateNotificationStateRequest\x1a7.services.notifications.UpdateNotificationStateResponse\"\v\xd2\xf3\x18\a\b\x01\"\x03Any\x12\xa0\x01\n" +
 	"\x1aGetNotificationPreferences\x129.services.notifications.GetNotificationPreferencesRequest\x1a:.services.notifications.GetNotificationPreferencesResponse\"\v\xd2\xf3\x18\a\b\x01\"\x03Any\x12\xa6\x01\n" +
-	"\x1cUpdateNotificationPreference\x12;.services.notifications.UpdateNotificationPreferenceRequest\x1a<.services.notifications.UpdateNotificationPreferenceResponse\"\v\xd2\xf3\x18\a\b\x01\"\x03Any\x12h\n" +
+	"\x1cUpdateNotificationPreference\x12;.services.notifications.UpdateNotificationPreferenceRequest\x1a<.services.notifications.UpdateNotificationPreferenceResponse\"\v\xd2\xf3\x18\a\b\x01\"\x03Any\x12\xac\x01\n" +
+	"\x1eGetAccountNotificationSettings\x12=.services.notifications.GetAccountNotificationSettingsRequest\x1a>.services.notifications.GetAccountNotificationSettingsResponse\"\v\xd2\xf3\x18\a\b\x01\"\x03Any\x12\xb5\x01\n" +
+	"!UpdateAccountNotificationSettings\x12@.services.notifications.UpdateAccountNotificationSettingsRequest\x1aA.services.notifications.UpdateAccountNotificationSettingsResponse\"\v\xd2\xf3\x18\a\b\x01\"\x03Any\x12h\n" +
 	"\x06Stream\x12%.services.notifications.StreamRequest\x1a&.services.notifications.StreamResponse\"\v\xd2\xf3\x18\a\b\x01\"\x03Any(\x010\x01BXZVgithub.com/fivenet-app/fivenet/v2026/gen/go/proto/services/notifications;notificationsb\x06proto3"
 
-var file_services_notifications_notifications_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
+var file_services_notifications_notifications_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
 var file_services_notifications_notifications_proto_goTypes = []any{
-	(*GetNotificationsRequest)(nil),              // 0: services.notifications.GetNotificationsRequest
-	(*GetNotificationsResponse)(nil),             // 1: services.notifications.GetNotificationsResponse
-	(*MarkNotificationsRequest)(nil),             // 2: services.notifications.MarkNotificationsRequest
-	(*MarkNotificationsResponse)(nil),            // 3: services.notifications.MarkNotificationsResponse
-	(*UpdateNotificationStateRequest)(nil),       // 4: services.notifications.UpdateNotificationStateRequest
-	(*UpdateNotificationStateResponse)(nil),      // 5: services.notifications.UpdateNotificationStateResponse
-	(*GetNotificationPreferencesRequest)(nil),    // 6: services.notifications.GetNotificationPreferencesRequest
-	(*GetNotificationPreferencesResponse)(nil),   // 7: services.notifications.GetNotificationPreferencesResponse
-	(*UpdateNotificationPreferenceRequest)(nil),  // 8: services.notifications.UpdateNotificationPreferenceRequest
-	(*UpdateNotificationPreferenceResponse)(nil), // 9: services.notifications.UpdateNotificationPreferenceResponse
-	(*StreamRequest)(nil),                        // 10: services.notifications.StreamRequest
-	(*StreamResponse)(nil),                       // 11: services.notifications.StreamResponse
-	(*database.PaginationRequest)(nil),           // 12: resources.common.database.PaginationRequest
-	(notifications.NotificationCategory)(0),      // 13: resources.notifications.NotificationCategory
-	(notifications.NotificationKind)(0),          // 14: resources.notifications.NotificationKind
-	(*database.PaginationResponse)(nil),          // 15: resources.common.database.PaginationResponse
-	(*notifications.Notification)(nil),           // 16: resources.notifications.Notification
-	(*notifications.NotificationPreference)(nil), // 17: resources.notifications.NotificationPreference
-	(*clientview.ClientView)(nil),                // 18: resources.notifications.clientview.ClientView
-	(*events.UserEvent)(nil),                     // 19: resources.notifications.events.UserEvent
-	(*events.JobEvent)(nil),                      // 20: resources.notifications.events.JobEvent
-	(*events.JobGradeEvent)(nil),                 // 21: resources.notifications.events.JobGradeEvent
-	(*events.SystemEvent)(nil),                   // 22: resources.notifications.events.SystemEvent
-	(*events1.MailerEvent)(nil),                  // 23: resources.mailer.events.MailerEvent
-	(*clientview.ObjectEvent)(nil),               // 24: resources.notifications.clientview.ObjectEvent
+	(*GetNotificationsRequest)(nil),                   // 0: services.notifications.GetNotificationsRequest
+	(*GetNotificationsResponse)(nil),                  // 1: services.notifications.GetNotificationsResponse
+	(*MarkNotificationsRequest)(nil),                  // 2: services.notifications.MarkNotificationsRequest
+	(*MarkNotificationsResponse)(nil),                 // 3: services.notifications.MarkNotificationsResponse
+	(*UpdateNotificationStateRequest)(nil),            // 4: services.notifications.UpdateNotificationStateRequest
+	(*UpdateNotificationStateResponse)(nil),           // 5: services.notifications.UpdateNotificationStateResponse
+	(*GetNotificationPreferencesRequest)(nil),         // 6: services.notifications.GetNotificationPreferencesRequest
+	(*GetNotificationPreferencesResponse)(nil),        // 7: services.notifications.GetNotificationPreferencesResponse
+	(*UpdateNotificationPreferenceRequest)(nil),       // 8: services.notifications.UpdateNotificationPreferenceRequest
+	(*UpdateNotificationPreferenceResponse)(nil),      // 9: services.notifications.UpdateNotificationPreferenceResponse
+	(*GetAccountNotificationSettingsRequest)(nil),     // 10: services.notifications.GetAccountNotificationSettingsRequest
+	(*GetAccountNotificationSettingsResponse)(nil),    // 11: services.notifications.GetAccountNotificationSettingsResponse
+	(*UpdateAccountNotificationSettingsRequest)(nil),  // 12: services.notifications.UpdateAccountNotificationSettingsRequest
+	(*UpdateAccountNotificationSettingsResponse)(nil), // 13: services.notifications.UpdateAccountNotificationSettingsResponse
+	(*StreamRequest)(nil),                             // 14: services.notifications.StreamRequest
+	(*StreamResponse)(nil),                            // 15: services.notifications.StreamResponse
+	(*database.PaginationRequest)(nil),                // 16: resources.common.database.PaginationRequest
+	(notifications.NotificationCategory)(0),           // 17: resources.notifications.NotificationCategory
+	(notifications.NotificationKind)(0),               // 18: resources.notifications.NotificationKind
+	(*database.PaginationResponse)(nil),               // 19: resources.common.database.PaginationResponse
+	(*notifications.Notification)(nil),                // 20: resources.notifications.Notification
+	(*notifications.NotificationPreference)(nil),      // 21: resources.notifications.NotificationPreference
+	(*events.AccountNotificationSettings)(nil),        // 22: resources.notifications.events.AccountNotificationSettings
+	(*clientview.ClientView)(nil),                     // 23: resources.notifications.clientview.ClientView
+	(*events.UserEvent)(nil),                          // 24: resources.notifications.events.UserEvent
+	(*events.JobEvent)(nil),                           // 25: resources.notifications.events.JobEvent
+	(*events.JobGradeEvent)(nil),                      // 26: resources.notifications.events.JobGradeEvent
+	(*events.SystemEvent)(nil),                        // 27: resources.notifications.events.SystemEvent
+	(*events1.MailerEvent)(nil),                       // 28: resources.mailer.events.MailerEvent
+	(*clientview.ObjectEvent)(nil),                    // 29: resources.notifications.clientview.ObjectEvent
+	(*events.AccountEvent)(nil),                       // 30: resources.notifications.events.AccountEvent
 }
 var file_services_notifications_notifications_proto_depIdxs = []int32{
-	12, // 0: services.notifications.GetNotificationsRequest.pagination:type_name -> resources.common.database.PaginationRequest
-	13, // 1: services.notifications.GetNotificationsRequest.categories:type_name -> resources.notifications.NotificationCategory
-	14, // 2: services.notifications.GetNotificationsRequest.kinds:type_name -> resources.notifications.NotificationKind
-	15, // 3: services.notifications.GetNotificationsResponse.pagination:type_name -> resources.common.database.PaginationResponse
-	16, // 4: services.notifications.GetNotificationsResponse.notifications:type_name -> resources.notifications.Notification
-	17, // 5: services.notifications.GetNotificationPreferencesResponse.preferences:type_name -> resources.notifications.NotificationPreference
-	17, // 6: services.notifications.UpdateNotificationPreferenceRequest.preference:type_name -> resources.notifications.NotificationPreference
-	17, // 7: services.notifications.UpdateNotificationPreferenceResponse.preferences:type_name -> resources.notifications.NotificationPreference
-	18, // 8: services.notifications.StreamRequest.clientview:type_name -> resources.notifications.clientview.ClientView
-	19, // 9: services.notifications.StreamResponse.user_event:type_name -> resources.notifications.events.UserEvent
-	20, // 10: services.notifications.StreamResponse.job_event:type_name -> resources.notifications.events.JobEvent
-	21, // 11: services.notifications.StreamResponse.job_grade_event:type_name -> resources.notifications.events.JobGradeEvent
-	22, // 12: services.notifications.StreamResponse.system_event:type_name -> resources.notifications.events.SystemEvent
-	23, // 13: services.notifications.StreamResponse.mailer_event:type_name -> resources.mailer.events.MailerEvent
-	24, // 14: services.notifications.StreamResponse.object_event:type_name -> resources.notifications.clientview.ObjectEvent
-	0,  // 15: services.notifications.NotificationsService.GetNotifications:input_type -> services.notifications.GetNotificationsRequest
-	2,  // 16: services.notifications.NotificationsService.MarkNotifications:input_type -> services.notifications.MarkNotificationsRequest
-	4,  // 17: services.notifications.NotificationsService.UpdateNotificationState:input_type -> services.notifications.UpdateNotificationStateRequest
-	6,  // 18: services.notifications.NotificationsService.GetNotificationPreferences:input_type -> services.notifications.GetNotificationPreferencesRequest
-	8,  // 19: services.notifications.NotificationsService.UpdateNotificationPreference:input_type -> services.notifications.UpdateNotificationPreferenceRequest
-	10, // 20: services.notifications.NotificationsService.Stream:input_type -> services.notifications.StreamRequest
-	1,  // 21: services.notifications.NotificationsService.GetNotifications:output_type -> services.notifications.GetNotificationsResponse
-	3,  // 22: services.notifications.NotificationsService.MarkNotifications:output_type -> services.notifications.MarkNotificationsResponse
-	5,  // 23: services.notifications.NotificationsService.UpdateNotificationState:output_type -> services.notifications.UpdateNotificationStateResponse
-	7,  // 24: services.notifications.NotificationsService.GetNotificationPreferences:output_type -> services.notifications.GetNotificationPreferencesResponse
-	9,  // 25: services.notifications.NotificationsService.UpdateNotificationPreference:output_type -> services.notifications.UpdateNotificationPreferenceResponse
-	11, // 26: services.notifications.NotificationsService.Stream:output_type -> services.notifications.StreamResponse
-	21, // [21:27] is the sub-list for method output_type
-	15, // [15:21] is the sub-list for method input_type
-	15, // [15:15] is the sub-list for extension type_name
-	15, // [15:15] is the sub-list for extension extendee
-	0,  // [0:15] is the sub-list for field type_name
+	16, // 0: services.notifications.GetNotificationsRequest.pagination:type_name -> resources.common.database.PaginationRequest
+	17, // 1: services.notifications.GetNotificationsRequest.categories:type_name -> resources.notifications.NotificationCategory
+	18, // 2: services.notifications.GetNotificationsRequest.kinds:type_name -> resources.notifications.NotificationKind
+	19, // 3: services.notifications.GetNotificationsResponse.pagination:type_name -> resources.common.database.PaginationResponse
+	20, // 4: services.notifications.GetNotificationsResponse.notifications:type_name -> resources.notifications.Notification
+	21, // 5: services.notifications.GetNotificationPreferencesResponse.preferences:type_name -> resources.notifications.NotificationPreference
+	21, // 6: services.notifications.UpdateNotificationPreferenceRequest.preference:type_name -> resources.notifications.NotificationPreference
+	21, // 7: services.notifications.UpdateNotificationPreferenceResponse.preferences:type_name -> resources.notifications.NotificationPreference
+	22, // 8: services.notifications.GetAccountNotificationSettingsResponse.settings:type_name -> resources.notifications.events.AccountNotificationSettings
+	22, // 9: services.notifications.UpdateAccountNotificationSettingsResponse.settings:type_name -> resources.notifications.events.AccountNotificationSettings
+	23, // 10: services.notifications.StreamRequest.clientview:type_name -> resources.notifications.clientview.ClientView
+	24, // 11: services.notifications.StreamResponse.user_event:type_name -> resources.notifications.events.UserEvent
+	25, // 12: services.notifications.StreamResponse.job_event:type_name -> resources.notifications.events.JobEvent
+	26, // 13: services.notifications.StreamResponse.job_grade_event:type_name -> resources.notifications.events.JobGradeEvent
+	27, // 14: services.notifications.StreamResponse.system_event:type_name -> resources.notifications.events.SystemEvent
+	28, // 15: services.notifications.StreamResponse.mailer_event:type_name -> resources.mailer.events.MailerEvent
+	29, // 16: services.notifications.StreamResponse.object_event:type_name -> resources.notifications.clientview.ObjectEvent
+	30, // 17: services.notifications.StreamResponse.account_event:type_name -> resources.notifications.events.AccountEvent
+	0,  // 18: services.notifications.NotificationsService.GetNotifications:input_type -> services.notifications.GetNotificationsRequest
+	2,  // 19: services.notifications.NotificationsService.MarkNotifications:input_type -> services.notifications.MarkNotificationsRequest
+	4,  // 20: services.notifications.NotificationsService.UpdateNotificationState:input_type -> services.notifications.UpdateNotificationStateRequest
+	6,  // 21: services.notifications.NotificationsService.GetNotificationPreferences:input_type -> services.notifications.GetNotificationPreferencesRequest
+	8,  // 22: services.notifications.NotificationsService.UpdateNotificationPreference:input_type -> services.notifications.UpdateNotificationPreferenceRequest
+	10, // 23: services.notifications.NotificationsService.GetAccountNotificationSettings:input_type -> services.notifications.GetAccountNotificationSettingsRequest
+	12, // 24: services.notifications.NotificationsService.UpdateAccountNotificationSettings:input_type -> services.notifications.UpdateAccountNotificationSettingsRequest
+	14, // 25: services.notifications.NotificationsService.Stream:input_type -> services.notifications.StreamRequest
+	1,  // 26: services.notifications.NotificationsService.GetNotifications:output_type -> services.notifications.GetNotificationsResponse
+	3,  // 27: services.notifications.NotificationsService.MarkNotifications:output_type -> services.notifications.MarkNotificationsResponse
+	5,  // 28: services.notifications.NotificationsService.UpdateNotificationState:output_type -> services.notifications.UpdateNotificationStateResponse
+	7,  // 29: services.notifications.NotificationsService.GetNotificationPreferences:output_type -> services.notifications.GetNotificationPreferencesResponse
+	9,  // 30: services.notifications.NotificationsService.UpdateNotificationPreference:output_type -> services.notifications.UpdateNotificationPreferenceResponse
+	11, // 31: services.notifications.NotificationsService.GetAccountNotificationSettings:output_type -> services.notifications.GetAccountNotificationSettingsResponse
+	13, // 32: services.notifications.NotificationsService.UpdateAccountNotificationSettings:output_type -> services.notifications.UpdateAccountNotificationSettingsResponse
+	15, // 33: services.notifications.NotificationsService.Stream:output_type -> services.notifications.StreamResponse
+	26, // [26:34] is the sub-list for method output_type
+	18, // [18:26] is the sub-list for method input_type
+	18, // [18:18] is the sub-list for extension type_name
+	18, // [18:18] is the sub-list for extension extendee
+	0,  // [0:18] is the sub-list for field type_name
 }
 
 func init() { file_services_notifications_notifications_proto_init() }
@@ -1678,10 +1996,11 @@ func file_services_notifications_notifications_proto_init() {
 	file_services_notifications_notifications_proto_msgTypes[2].OneofWrappers = []any{}
 	file_services_notifications_notifications_proto_msgTypes[4].OneofWrappers = []any{}
 	file_services_notifications_notifications_proto_msgTypes[8].OneofWrappers = []any{}
-	file_services_notifications_notifications_proto_msgTypes[10].OneofWrappers = []any{
+	file_services_notifications_notifications_proto_msgTypes[12].OneofWrappers = []any{}
+	file_services_notifications_notifications_proto_msgTypes[14].OneofWrappers = []any{
 		(*StreamRequest_Clientview)(nil),
 	}
-	file_services_notifications_notifications_proto_msgTypes[11].OneofWrappers = []any{
+	file_services_notifications_notifications_proto_msgTypes[15].OneofWrappers = []any{
 		(*StreamResponse_UserEvent)(nil),
 		(*StreamResponse_JobEvent)(nil),
 		(*StreamResponse_JobGradeEvent)(nil),
@@ -1689,6 +2008,7 @@ func file_services_notifications_notifications_proto_init() {
 		(*StreamResponse_MailerEvent)(nil),
 		(*StreamResponse_ObjectEvent)(nil),
 		(*StreamResponse_NotificationState)(nil),
+		(*StreamResponse_AccountEvent)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
@@ -1696,7 +2016,7 @@ func file_services_notifications_notifications_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_services_notifications_notifications_proto_rawDesc), len(file_services_notifications_notifications_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   12,
+			NumMessages:   16,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

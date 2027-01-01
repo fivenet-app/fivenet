@@ -34,6 +34,18 @@ message UserEvent {
   }
 }
 
+// Account-scoped notification settings, shared across characters and sessions.
+message AccountNotificationSettings {
+  bool browser_dnd = 1;
+  bool discord_dnd = 2;
+  bool discord_opt_in = 3;
+  int64 revision = 4;
+}
+
+message AccountEvent {
+  AccountNotificationSettings notification_settings = 1;
+}
+
 // Job related events
 message JobEvent {
   oneof data {

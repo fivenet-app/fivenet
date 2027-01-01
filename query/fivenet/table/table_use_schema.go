@@ -10,6 +10,7 @@ package table
 // UseSchema sets a new schema name for all generated table SQL builder types. It is recommended to invoke
 // this method only once at the beginning of the program.
 func UseSchema(schema string) {
+	FivenetAccountNotificationSettings = FivenetAccountNotificationSettings.FromSchema(schema)
 	FivenetAccounts = FivenetAccounts.FromSchema(schema)
 	FivenetAccountsOauth2 = FivenetAccountsOauth2.FromSchema(schema)
 	FivenetACLSubjectJobGradeScopes = FivenetACLSubjectJobGradeScopes.FromSchema(schema)
@@ -21,6 +22,7 @@ func UseSchema(schema string) {
 	FivenetCalendarAccess = FivenetCalendarAccess.FromSchema(schema)
 	FivenetCalendarDiscordReminderSends = FivenetCalendarDiscordReminderSends.FromSchema(schema)
 	FivenetCalendarEntries = FivenetCalendarEntries.FromSchema(schema)
+	FivenetCalendarPersonalReminderSends = FivenetCalendarPersonalReminderSends.FromSchema(schema)
 	FivenetCalendarRsvp = FivenetCalendarRsvp.FromSchema(schema)
 	FivenetCalendarRsvpOccurrence = FivenetCalendarRsvpOccurrence.FromSchema(schema)
 	FivenetCalendarSubs = FivenetCalendarSubs.FromSchema(schema)
@@ -40,6 +42,7 @@ func UseSchema(schema string) {
 	FivenetCentrumUnitsUsers = FivenetCentrumUnitsUsers.FromSchema(schema)
 	FivenetCentrumUserLocations = FivenetCentrumUserLocations.FromSchema(schema)
 	FivenetConfig = FivenetConfig.FromSchema(schema)
+	FivenetDiscordNotificationOutbox = FivenetDiscordNotificationOutbox.FromSchema(schema)
 	FivenetDocuments = FivenetDocuments.FromSchema(schema)
 	FivenetDocumentsAccess = FivenetDocumentsAccess.FromSchema(schema)
 	FivenetDocumentsActivity = FivenetDocumentsActivity.FromSchema(schema)
@@ -136,6 +139,7 @@ func UseSchema(schema string) {
 	FivenetUser = FivenetUser.FromSchema(schema)
 	FivenetUserAccounts = FivenetUserAccounts.FromSchema(schema)
 	FivenetUserActivity = FivenetUserActivity.FromSchema(schema)
+	FivenetUserCalendarReminderSettings = FivenetUserCalendarReminderSettings.FromSchema(schema)
 	FivenetUserFiles = FivenetUserFiles.FromSchema(schema)
 	FivenetUserJobs = FivenetUserJobs.FromSchema(schema)
 	FivenetUserLabels = FivenetUserLabels.FromSchema(schema)

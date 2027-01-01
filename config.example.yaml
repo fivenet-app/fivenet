@@ -356,8 +356,18 @@ discord:
     # Sync enables the sync command.
     sync: true
 
-  # CalendarReminders enables calendar reminders in Discord.
-  calendarReminders: true
+  # CalendarReminders configures calendar reminders in Discord channels.
+  calendarReminders:
+    # Enabled enables calendar reminders in Discord channels.
+    enabled: true
+  # UserNotifications configures notification DMs to linked users.
+  userNotifications:
+    # Enabled enables user notification DMs.
+    enabled: true
+    # Number of retries after the first failed DM attempt.
+    retries: 1
+    # Delay before retrying a temporary DM delivery failure.
+    retryDelaySeconds: 60
 
 # Game configures game-server conventions.
 game:

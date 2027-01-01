@@ -28,14 +28,6 @@ message ListCalendarEntriesResponse {
   repeated resources.calendar.entries.CalendarEntry entries = 1;
 }
 
-message GetUpcomingEntriesRequest {
-  int32 seconds = 1;
-}
-
-message GetUpcomingEntriesResponse {
-  repeated resources.calendar.entries.CalendarEntry entries = 1;
-}
-
 message GetCalendarEntryRequest {
   int64 entry_id = 1;
 }
@@ -66,6 +58,21 @@ message ShareCalendarEntryRequest {
 
 message ShareCalendarEntryResponse {}
 
+// Personal reminder settings are scoped to the currently selected character.
+message GetCalendarReminderSettingsRequest {}
+message GetCalendarReminderSettingsResponse {
+  repeated int32 reminder_times = 1;
+  bool initialized = 2;
+}
+message SetCalendarReminderSettingsRequest {
+  repeated int32 reminder_times = 1 [(buf.validate.field).repeated.max_items = 6];
+  // When set, initialize only if no settings row exists (for local migration).
+  bool initialize_only = 2;
+}
+message SetCalendarReminderSettingsResponse {
+  repeated int32 reminder_times = 1;
+}
+
 // RSVP
 
 message ListCalendarEntryRSVPRequest {
@@ -95,13 +102,14 @@ service EntriesService {
     service: "CalendarService"
   };
 
-  rpc ListCalendarEntries(ListCalendarEntriesRequest) returns (ListCalendarEntriesResponse) {
-    option (codegen.perms.perms) = {
-      enabled: true
-      name: "Any"
-    };
+  rpc GetCalendarReminderSettings(GetCalendarReminderSettingsRequest) returns (GetCalendarReminderSettingsResponse) {
+    option (codegen.perms.perms) = { enabled: true name: "Any" };
   }
-  rpc GetUpcomingEntries(GetUpcomingEntriesRequest) returns (GetUpcomingEntriesResponse) {
+  rpc SetCalendarReminderSettings(SetCalendarReminderSettingsRequest) returns (SetCalendarReminderSettingsResponse) {
+    option (codegen.perms.perms) = { enabled: true name: "Any" };
+  }
+
+  rpc ListCalendarEntries(ListCalendarEntriesRequest) returns (ListCalendarEntriesResponse) {
     option (codegen.perms.perms) = {
       enabled: true
       name: "Any"

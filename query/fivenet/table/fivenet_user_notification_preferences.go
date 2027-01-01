@@ -17,14 +17,15 @@ type fivenetUserNotificationPreferencesTable struct {
 	mysql.Table
 
 	// Columns
-	UserID       mysql.ColumnInteger
-	Category     mysql.ColumnInteger
-	Kind         mysql.ColumnInteger
-	InboxEnabled mysql.ColumnBool
-	ToastEnabled mysql.ColumnBool
-	SoundEnabled mysql.ColumnBool
-	CreatedAt    mysql.ColumnTimestamp
-	UpdatedAt    mysql.ColumnTimestamp
+	UserID         mysql.ColumnInteger
+	Category       mysql.ColumnInteger
+	Kind           mysql.ColumnInteger
+	InboxEnabled   mysql.ColumnBool
+	ToastEnabled   mysql.ColumnBool
+	SoundEnabled   mysql.ColumnBool
+	DiscordEnabled mysql.ColumnBool
+	CreatedAt      mysql.ColumnTimestamp
+	UpdatedAt      mysql.ColumnTimestamp
 
 	AllColumns     mysql.ColumnList
 	MutableColumns mysql.ColumnList
@@ -66,31 +67,33 @@ func newFivenetUserNotificationPreferencesTable(schemaName, tableName, alias str
 
 func newFivenetUserNotificationPreferencesTableImpl(schemaName, tableName, alias string) fivenetUserNotificationPreferencesTable {
 	var (
-		UserIDColumn       = mysql.IntegerColumn("user_id")
-		CategoryColumn     = mysql.IntegerColumn("category")
-		KindColumn         = mysql.IntegerColumn("kind")
-		InboxEnabledColumn = mysql.BoolColumn("inbox_enabled")
-		ToastEnabledColumn = mysql.BoolColumn("toast_enabled")
-		SoundEnabledColumn = mysql.BoolColumn("sound_enabled")
-		CreatedAtColumn    = mysql.TimestampColumn("created_at")
-		UpdatedAtColumn    = mysql.TimestampColumn("updated_at")
-		allColumns         = mysql.ColumnList{UserIDColumn, CategoryColumn, KindColumn, InboxEnabledColumn, ToastEnabledColumn, SoundEnabledColumn, CreatedAtColumn, UpdatedAtColumn}
-		mutableColumns     = mysql.ColumnList{InboxEnabledColumn, ToastEnabledColumn, SoundEnabledColumn, CreatedAtColumn, UpdatedAtColumn}
-		defaultColumns     = mysql.ColumnList{CategoryColumn, KindColumn, CreatedAtColumn, UpdatedAtColumn}
+		UserIDColumn         = mysql.IntegerColumn("user_id")
+		CategoryColumn       = mysql.IntegerColumn("category")
+		KindColumn           = mysql.IntegerColumn("kind")
+		InboxEnabledColumn   = mysql.BoolColumn("inbox_enabled")
+		ToastEnabledColumn   = mysql.BoolColumn("toast_enabled")
+		SoundEnabledColumn   = mysql.BoolColumn("sound_enabled")
+		DiscordEnabledColumn = mysql.BoolColumn("discord_enabled")
+		CreatedAtColumn      = mysql.TimestampColumn("created_at")
+		UpdatedAtColumn      = mysql.TimestampColumn("updated_at")
+		allColumns           = mysql.ColumnList{UserIDColumn, CategoryColumn, KindColumn, InboxEnabledColumn, ToastEnabledColumn, SoundEnabledColumn, DiscordEnabledColumn, CreatedAtColumn, UpdatedAtColumn}
+		mutableColumns       = mysql.ColumnList{InboxEnabledColumn, ToastEnabledColumn, SoundEnabledColumn, DiscordEnabledColumn, CreatedAtColumn, UpdatedAtColumn}
+		defaultColumns       = mysql.ColumnList{CategoryColumn, KindColumn, CreatedAtColumn, UpdatedAtColumn}
 	)
 
 	return fivenetUserNotificationPreferencesTable{
 		Table: mysql.NewTable(schemaName, tableName, alias, allColumns...),
 
 		//Columns
-		UserID:       UserIDColumn,
-		Category:     CategoryColumn,
-		Kind:         KindColumn,
-		InboxEnabled: InboxEnabledColumn,
-		ToastEnabled: ToastEnabledColumn,
-		SoundEnabled: SoundEnabledColumn,
-		CreatedAt:    CreatedAtColumn,
-		UpdatedAt:    UpdatedAtColumn,
+		UserID:         UserIDColumn,
+		Category:       CategoryColumn,
+		Kind:           KindColumn,
+		InboxEnabled:   InboxEnabledColumn,
+		ToastEnabled:   ToastEnabledColumn,
+		SoundEnabled:   SoundEnabledColumn,
+		DiscordEnabled: DiscordEnabledColumn,
+		CreatedAt:      CreatedAtColumn,
+		UpdatedAt:      UpdatedAtColumn,
 
 		AllColumns:     allColumns,
 		MutableColumns: mutableColumns,

@@ -3,10 +3,9 @@ import { v4 as uuidv4 } from 'uuid';
 import { notificationTypeToColor, notificationTypeToIcon } from '~/components/notifications/helpers';
 import { useGRPCWebsocketTransport } from '~/composables/grpcws';
 import { notificationToastEvents } from '~/composables/useNotificationToasts';
-import { useCalendarStore } from '~/stores/calendar';
+import { useServerUserSettingsStore } from '~/stores/server_user_settings';
 import { useMailerStore } from '~/stores/mailer';
 import { logger } from '~/stores/notifications';
-import { useSettingsStore } from '~/stores/settings';
 import type { Notification } from '~/types/notifications';
 
 const { t } = useI18n();
@@ -21,45 +20,23 @@ const notificationsStore = useNotificationsStore();
 const { startStream, stopStream } = notificationsStore;
 const { notifications, abort, ready } = storeToRefs(notificationsStore);
 
-const settingsStore = useSettingsStore();
-const { calendar } = storeToRefs(settingsStore);
-
-const calendarStore = useCalendarStore();
+const serverUserSettings = useServerUserSettingsStore();
 const mailerStore = useMailerStore();
-
-async function checkAppointments(): Promise<void> {
-    try {
-        await calendarStore.checkAppointments();
-    } catch (e) {
-        logger.error('Exception during check appointments call', e);
-    }
-}
-
-const { pause, resume } = useIntervalFn(
-    async () => {
-        pause();
-
-        if (calendar.value.reminderTimes.length > 0) checkAppointments();
-
-        resume();
-    },
-    (300 + randomNumber(1, 17)) * 1000,
-    { immediate: false },
-);
 
 const { start, stop } = useTimeoutFn(
     async () => {
         if (!activeChar.value) {
             stop();
-            pause();
             return;
         }
 
         if (can('mailer.MailerService/ListEmails').value) await mailerStore.checkEmails();
 
-        if (calendar.value.reminderTimes.length > 0) checkAppointments();
-
-        resume();
+        try {
+            await serverUserSettings.loadCalendarReminders(activeChar.value.userId);
+        } catch (e) {
+            logger.error('Failed to initialize calendar reminder settings', e);
+        }
     },
     randomNumber(1, 7) * 1000,
     {
@@ -71,7 +48,6 @@ async function syncStream(previousActiveChar: typeof activeChar.value): Promise<
     const sessionReady = username.value !== null && webSocket.status.value === 'OPEN';
 
     if (!sessionReady) {
-        pause();
         stop();
         await stopStream(true);
         notificationsStore.reset();
@@ -80,7 +56,6 @@ async function syncStream(previousActiveChar: typeof activeChar.value): Promise<
 
     const shouldRestart = ready.value && previousActiveChar !== activeChar.value;
     if (shouldRestart) {
-        pause();
         stop();
         await stopStream(true);
     }
@@ -92,7 +67,6 @@ async function syncStream(previousActiveChar: typeof activeChar.value): Promise<
     if (activeChar.value !== null) {
         start();
     } else {
-        pause();
         stop();
     }
 

@@ -19,12 +19,14 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	NotificationsService_GetNotifications_FullMethodName             = "/services.notifications.NotificationsService/GetNotifications"
-	NotificationsService_MarkNotifications_FullMethodName            = "/services.notifications.NotificationsService/MarkNotifications"
-	NotificationsService_UpdateNotificationState_FullMethodName      = "/services.notifications.NotificationsService/UpdateNotificationState"
-	NotificationsService_GetNotificationPreferences_FullMethodName   = "/services.notifications.NotificationsService/GetNotificationPreferences"
-	NotificationsService_UpdateNotificationPreference_FullMethodName = "/services.notifications.NotificationsService/UpdateNotificationPreference"
-	NotificationsService_Stream_FullMethodName                       = "/services.notifications.NotificationsService/Stream"
+	NotificationsService_GetNotifications_FullMethodName                  = "/services.notifications.NotificationsService/GetNotifications"
+	NotificationsService_MarkNotifications_FullMethodName                 = "/services.notifications.NotificationsService/MarkNotifications"
+	NotificationsService_UpdateNotificationState_FullMethodName           = "/services.notifications.NotificationsService/UpdateNotificationState"
+	NotificationsService_GetNotificationPreferences_FullMethodName        = "/services.notifications.NotificationsService/GetNotificationPreferences"
+	NotificationsService_UpdateNotificationPreference_FullMethodName      = "/services.notifications.NotificationsService/UpdateNotificationPreference"
+	NotificationsService_GetAccountNotificationSettings_FullMethodName    = "/services.notifications.NotificationsService/GetAccountNotificationSettings"
+	NotificationsService_UpdateAccountNotificationSettings_FullMethodName = "/services.notifications.NotificationsService/UpdateAccountNotificationSettings"
+	NotificationsService_Stream_FullMethodName                            = "/services.notifications.NotificationsService/Stream"
 )
 
 // NotificationsServiceClient is the client API for NotificationsService service.
@@ -36,6 +38,8 @@ type NotificationsServiceClient interface {
 	UpdateNotificationState(ctx context.Context, in *UpdateNotificationStateRequest, opts ...grpc.CallOption) (*UpdateNotificationStateResponse, error)
 	GetNotificationPreferences(ctx context.Context, in *GetNotificationPreferencesRequest, opts ...grpc.CallOption) (*GetNotificationPreferencesResponse, error)
 	UpdateNotificationPreference(ctx context.Context, in *UpdateNotificationPreferenceRequest, opts ...grpc.CallOption) (*UpdateNotificationPreferenceResponse, error)
+	GetAccountNotificationSettings(ctx context.Context, in *GetAccountNotificationSettingsRequest, opts ...grpc.CallOption) (*GetAccountNotificationSettingsResponse, error)
+	UpdateAccountNotificationSettings(ctx context.Context, in *UpdateAccountNotificationSettingsRequest, opts ...grpc.CallOption) (*UpdateAccountNotificationSettingsResponse, error)
 	Stream(ctx context.Context, opts ...grpc.CallOption) (grpc.BidiStreamingClient[StreamRequest, StreamResponse], error)
 }
 
@@ -97,6 +101,26 @@ func (c *notificationsServiceClient) UpdateNotificationPreference(ctx context.Co
 	return out, nil
 }
 
+func (c *notificationsServiceClient) GetAccountNotificationSettings(ctx context.Context, in *GetAccountNotificationSettingsRequest, opts ...grpc.CallOption) (*GetAccountNotificationSettingsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetAccountNotificationSettingsResponse)
+	err := c.cc.Invoke(ctx, NotificationsService_GetAccountNotificationSettings_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notificationsServiceClient) UpdateAccountNotificationSettings(ctx context.Context, in *UpdateAccountNotificationSettingsRequest, opts ...grpc.CallOption) (*UpdateAccountNotificationSettingsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateAccountNotificationSettingsResponse)
+	err := c.cc.Invoke(ctx, NotificationsService_UpdateAccountNotificationSettings_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *notificationsServiceClient) Stream(ctx context.Context, opts ...grpc.CallOption) (grpc.BidiStreamingClient[StreamRequest, StreamResponse], error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	stream, err := c.cc.NewStream(ctx, &NotificationsService_ServiceDesc.Streams[0], NotificationsService_Stream_FullMethodName, cOpts...)
@@ -119,6 +143,8 @@ type NotificationsServiceServer interface {
 	UpdateNotificationState(context.Context, *UpdateNotificationStateRequest) (*UpdateNotificationStateResponse, error)
 	GetNotificationPreferences(context.Context, *GetNotificationPreferencesRequest) (*GetNotificationPreferencesResponse, error)
 	UpdateNotificationPreference(context.Context, *UpdateNotificationPreferenceRequest) (*UpdateNotificationPreferenceResponse, error)
+	GetAccountNotificationSettings(context.Context, *GetAccountNotificationSettingsRequest) (*GetAccountNotificationSettingsResponse, error)
+	UpdateAccountNotificationSettings(context.Context, *UpdateAccountNotificationSettingsRequest) (*UpdateAccountNotificationSettingsResponse, error)
 	Stream(grpc.BidiStreamingServer[StreamRequest, StreamResponse]) error
 	mustEmbedUnimplementedNotificationsServiceServer()
 }
@@ -144,6 +170,12 @@ func (UnimplementedNotificationsServiceServer) GetNotificationPreferences(contex
 }
 func (UnimplementedNotificationsServiceServer) UpdateNotificationPreference(context.Context, *UpdateNotificationPreferenceRequest) (*UpdateNotificationPreferenceResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateNotificationPreference not implemented")
+}
+func (UnimplementedNotificationsServiceServer) GetAccountNotificationSettings(context.Context, *GetAccountNotificationSettingsRequest) (*GetAccountNotificationSettingsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetAccountNotificationSettings not implemented")
+}
+func (UnimplementedNotificationsServiceServer) UpdateAccountNotificationSettings(context.Context, *UpdateAccountNotificationSettingsRequest) (*UpdateAccountNotificationSettingsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateAccountNotificationSettings not implemented")
 }
 func (UnimplementedNotificationsServiceServer) Stream(grpc.BidiStreamingServer[StreamRequest, StreamResponse]) error {
 	return status.Error(codes.Unimplemented, "method Stream not implemented")
@@ -259,6 +291,42 @@ func _NotificationsService_UpdateNotificationPreference_Handler(srv interface{},
 	return interceptor(ctx, in, info, handler)
 }
 
+func _NotificationsService_GetAccountNotificationSettings_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetAccountNotificationSettingsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotificationsServiceServer).GetAccountNotificationSettings(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: NotificationsService_GetAccountNotificationSettings_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotificationsServiceServer).GetAccountNotificationSettings(ctx, req.(*GetAccountNotificationSettingsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _NotificationsService_UpdateAccountNotificationSettings_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateAccountNotificationSettingsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotificationsServiceServer).UpdateAccountNotificationSettings(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: NotificationsService_UpdateAccountNotificationSettings_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotificationsServiceServer).UpdateAccountNotificationSettings(ctx, req.(*UpdateAccountNotificationSettingsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _NotificationsService_Stream_Handler(srv interface{}, stream grpc.ServerStream) error {
 	return srv.(NotificationsServiceServer).Stream(&grpc.GenericServerStream[StreamRequest, StreamResponse]{ServerStream: stream})
 }
@@ -292,6 +360,14 @@ var NotificationsService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UpdateNotificationPreference",
 			Handler:    _NotificationsService_UpdateNotificationPreference_Handler,
+		},
+		{
+			MethodName: "GetAccountNotificationSettings",
+			Handler:    _NotificationsService_GetAccountNotificationSettings_Handler,
+		},
+		{
+			MethodName: "UpdateAccountNotificationSettings",
+			Handler:    _NotificationsService_UpdateAccountNotificationSettings_Handler,
 		},
 	},
 	Streams: []grpc.StreamDesc{

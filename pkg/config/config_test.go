@@ -129,3 +129,48 @@ func TestValidateConfigSecrets(t *testing.T) {
 		require.Error(t, validate.Struct(cfg))
 	}
 }
+
+func TestDiscordCalendarRemindersEnabledConfig(t *testing.T) {
+	t.Parallel()
+
+	cfg := &Config{}
+	require.NoError(t, defaults.Set(cfg))
+	assert.True(t, cfg.Discord.CalendarReminders.Enabled)
+
+	v := viper.NewWithOptions(viper.ExperimentalBindStruct())
+	v.SetConfigType("yaml")
+	require.NoError(t, v.ReadConfig(strings.NewReader(`
+discord:
+  calendarReminders:
+    enabled: false
+`)))
+	require.NoError(t, v.Unmarshal(cfg))
+	assert.False(t, cfg.Discord.CalendarReminders.Enabled)
+}
+
+func TestDiscordNotificationSettings(t *testing.T) {
+	t.Parallel()
+	cfg := &Config{}
+	require.NoError(t, defaults.Set(cfg))
+	assert.True(t, cfg.Discord.CalendarReminders.Enabled)
+	assert.True(t, cfg.Discord.UserNotifications.Enabled)
+	assert.Equal(t, 1, cfg.Discord.UserNotifications.Retries)
+	assert.Equal(t, 60, cfg.Discord.UserNotifications.RetryDelaySeconds)
+
+	v := viper.NewWithOptions(viper.ExperimentalBindStruct())
+	v.SetConfigType("yaml")
+	require.NoError(t, v.ReadConfig(strings.NewReader(`
+discord:
+  calendarReminders:
+    enabled: true
+  userNotifications:
+    enabled: false
+    retries: 3
+    retryDelaySeconds: 120
+`)))
+	require.NoError(t, v.Unmarshal(cfg))
+	assert.True(t, cfg.Discord.CalendarReminders.Enabled)
+	assert.False(t, cfg.Discord.UserNotifications.Enabled)
+	assert.Equal(t, 3, cfg.Discord.UserNotifications.Retries)
+	assert.Equal(t, 120, cfg.Discord.UserNotifications.RetryDelaySeconds)
+}

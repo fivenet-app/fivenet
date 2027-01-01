@@ -330,3 +330,27 @@ func TestFilterUpcomingCalendarEntries(t *testing.T) {
 	assert.Equal(t, "override yes", filtered[1].GetTitle())
 	assert.Equal(t, "own entry", filtered[2].GetTitle())
 }
+
+func TestFilterUpcomingCalendarEntriesIncludesInvitationsAndExcludesDeclines(t *testing.T) {
+	t.Parallel()
+
+	user := &userinfo.UserInfo{UserId: 7}
+	mk := func(id int64, response calendarentries.RsvpResponses) *calendarentries.CalendarEntry {
+		return &calendarentries.CalendarEntry{
+			Id:   id,
+			Rsvp: &calendarentries.CalendarEntryRSVP{Response: response},
+		}
+	}
+	entries := []*calendarentries.CalendarEntry{
+		mk(1, calendarentries.RsvpResponses_RSVP_RESPONSES_INVITED),
+		mk(2, calendarentries.RsvpResponses_RSVP_RESPONSES_NO),
+		mk(3, calendarentries.RsvpResponses_RSVP_RESPONSES_MAYBE),
+		mk(4, calendarentries.RsvpResponses_RSVP_RESPONSES_YES),
+		mk(5, calendarentries.RsvpResponses_RSVP_RESPONSES_HIDDEN),
+	}
+	result := (&Store{}).FilterUpcomingCalendarEntries(entries, user)
+	require.Len(t, result, 3)
+	assert.Equal(t, int64(1), result[0].GetId())
+	assert.Equal(t, int64(3), result[1].GetId())
+	assert.Equal(t, int64(4), result[2].GetId())
+}

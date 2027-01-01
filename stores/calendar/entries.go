@@ -396,7 +396,7 @@ func (s *Store) GetUpcomingEntries(
 					WHERE(mysql.AND(
 						tCalendarRSVP.UserID.EQ(mysql.Int32(userInfo.GetUserId())),
 						tCalendarRSVP.Response.GT(
-							mysql.Int32(int32(calendarentries.RsvpResponses_RSVP_RESPONSES_NO)),
+							mysql.Int32(int32(calendarentries.RsvpResponses_RSVP_RESPONSES_HIDDEN)),
 						),
 					)),
 			),
@@ -407,7 +407,7 @@ func (s *Store) GetUpcomingEntries(
 					WHERE(mysql.AND(
 						tCalendarRSVPOccurrence.UserID.EQ(mysql.Int32(userInfo.GetUserId())),
 						tCalendarRSVPOccurrence.Response.GT(
-							mysql.Int32(int32(calendarentries.RsvpResponses_RSVP_RESPONSES_NO)),
+							mysql.Int32(int32(calendarentries.RsvpResponses_RSVP_RESPONSES_HIDDEN)),
 						),
 						tCalendarRSVPOccurrence.RecurrenceVersion.EQ(
 							tCalendarEntry.RecurrenceVersion,
@@ -418,6 +418,22 @@ func (s *Store) GetUpcomingEntries(
 			tCalendarEntry.CreatorID.EQ(mysql.Int32(userInfo.GetUserId())),
 		),
 		tCalendarEntry.StartTime.LT_EQ(mysql.TimestampT(rangeEnd)),
+		mysql.OR(
+			mysql.AND(
+				tCalendarEntry.Recurring.IS_NULL(),
+				mysql.OR(
+					tCalendarEntry.StartTime.GT_EQ(mysql.TimestampT(rangeStart)),
+					tCalendarEntry.EndTime.GT_EQ(mysql.TimestampT(rangeStart)),
+				),
+			),
+			mysql.AND(
+				tCalendarEntry.Recurring.IS_NOT_NULL(),
+				mysql.OR(
+					tCalendarEntry.RecurringUntil.IS_NULL(),
+					tCalendarEntry.RecurringUntil.GT_EQ(mysql.TimestampT(rangeStart)),
+				),
+			),
+		),
 	)
 
 	regularCondition := condition.AND(mysql.OR(
@@ -445,7 +461,7 @@ func (s *Store) GetUpcomingEntries(
 		ctes,
 		rangeStart,
 		rangeEnd,
-		new(maxCalendarEntriesLimit),
+		nil,
 		includeDeleted,
 	)
 	if err != nil {
@@ -474,6 +490,7 @@ func (s *Store) GetEntry(
 	ctx context.Context,
 	userInfo *userinfo.UserInfo,
 	condition mysql.BoolExpression,
+	db ...qrm.DB,
 ) (*calendarentries.CalendarEntry, error) {
 	tCalendarEntry := table.FivenetCalendarEntries.AS("calendar_entry")
 	includeDeleted := userInfo.GetJobAdmin()
@@ -532,7 +549,11 @@ func (s *Store) GetEntry(
 		LIMIT(1)
 
 	dest := &calendarentries.CalendarEntry{}
-	if err := stmt.QueryContext(ctx, s.db, dest); err != nil {
+	var queryDB qrm.DB = s.db
+	if len(db) > 0 && db[0] != nil {
+		queryDB = db[0]
+	}
+	if err := stmt.QueryContext(ctx, queryDB, dest); err != nil {
 		if !errors.Is(err, qrm.ErrNoRows) {
 			return nil, err
 		}
@@ -1069,15 +1090,15 @@ func (s *Store) FilterUpcomingCalendarEntries(
 			continue
 		}
 
-		if entries[i].GetCreatorId() == userInfo.GetUserId() {
-			filtered = append(filtered, entries[i])
+		response := entries[i].GetRsvp().GetResponse()
+		if response == calendarentries.RsvpResponses_RSVP_RESPONSES_NO ||
+			response == calendarentries.RsvpResponses_RSVP_RESPONSES_HIDDEN {
 			continue
 		}
-
-		if entries[i].GetRsvp() != nil &&
-			entries[i].GetRsvp().
-				GetResponse() >
-				calendarentries.RsvpResponses_RSVP_RESPONSES_NO {
+		if entries[i].GetCreatorId() == userInfo.GetUserId() ||
+			response == calendarentries.RsvpResponses_RSVP_RESPONSES_INVITED ||
+			response == calendarentries.RsvpResponses_RSVP_RESPONSES_MAYBE ||
+			response == calendarentries.RsvpResponses_RSVP_RESPONSES_YES {
 			filtered = append(filtered, entries[i])
 		}
 	}

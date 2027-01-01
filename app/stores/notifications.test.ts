@@ -3,6 +3,8 @@ import type { AccountGroupsChanged } from '~~/gen/ts/resources/userinfo/userinfo
 import {
     handleAccountGroupsChangedEvent,
     refreshTokenForCurrentWorkContext,
+    shouldAnnounceBrowserDND,
+    shouldApplyAccountSettings,
     shouldRestartNotificationStream,
 } from './notifications';
 
@@ -188,5 +190,22 @@ describe('handleAccountGroupsChangedEvent', () => {
         staleAbort.abort();
 
         expect(shouldRestartNotificationStream(liveAbort, staleAbort)).toBe(false);
+    });
+});
+
+describe('account notification settings synchronization', () => {
+    it('accepts newer settings only for the active account', () => {
+        expect(shouldApplyAccountSettings(42, 42, -1, 0)).toBe(true);
+        expect(shouldApplyAccountSettings(42, 42, 4, 5)).toBe(true);
+        expect(shouldApplyAccountSettings(42, 42, 5, 5)).toBe(false);
+        expect(shouldApplyAccountSettings(42, 42, 5, 4)).toBe(false);
+        expect(shouldApplyAccountSettings(42, 99, 0, 100)).toBe(false);
+    });
+
+    it('announces only real browser DND changes after initialization', () => {
+        expect(shouldAnnounceBrowserDND(false, false, true)).toBe(false);
+        expect(shouldAnnounceBrowserDND(true, false, true)).toBe(true);
+        expect(shouldAnnounceBrowserDND(true, true, false)).toBe(true);
+        expect(shouldAnnounceBrowserDND(true, true, true)).toBe(false);
     });
 });

@@ -447,6 +447,174 @@ func (*userEvent_NotificationsUnreadCount) isUserEvent_Data() {}
 
 func (*userEvent_WorkContextJobsChanged) isUserEvent_Data() {}
 
+// Account-scoped notification settings, shared across characters and sessions.
+type AccountNotificationSettings struct {
+	state                   protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_BrowserDnd   bool                   `protobuf:"varint,1,opt,name=browser_dnd,json=browserDnd,proto3"`
+	xxx_hidden_DiscordDnd   bool                   `protobuf:"varint,2,opt,name=discord_dnd,json=discordDnd,proto3"`
+	xxx_hidden_DiscordOptIn bool                   `protobuf:"varint,3,opt,name=discord_opt_in,json=discordOptIn,proto3"`
+	xxx_hidden_Revision     int64                  `protobuf:"varint,4,opt,name=revision,proto3"`
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
+}
+
+func (x *AccountNotificationSettings) Reset() {
+	*x = AccountNotificationSettings{}
+	mi := &file_resources_notifications_events_events_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AccountNotificationSettings) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AccountNotificationSettings) ProtoMessage() {}
+
+func (x *AccountNotificationSettings) ProtoReflect() protoreflect.Message {
+	mi := &file_resources_notifications_events_events_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *AccountNotificationSettings) GetBrowserDnd() bool {
+	if x != nil {
+		return x.xxx_hidden_BrowserDnd
+	}
+	return false
+}
+
+func (x *AccountNotificationSettings) GetDiscordDnd() bool {
+	if x != nil {
+		return x.xxx_hidden_DiscordDnd
+	}
+	return false
+}
+
+func (x *AccountNotificationSettings) GetDiscordOptIn() bool {
+	if x != nil {
+		return x.xxx_hidden_DiscordOptIn
+	}
+	return false
+}
+
+func (x *AccountNotificationSettings) GetRevision() int64 {
+	if x != nil {
+		return x.xxx_hidden_Revision
+	}
+	return 0
+}
+
+func (x *AccountNotificationSettings) SetBrowserDnd(v bool) {
+	x.xxx_hidden_BrowserDnd = v
+}
+
+func (x *AccountNotificationSettings) SetDiscordDnd(v bool) {
+	x.xxx_hidden_DiscordDnd = v
+}
+
+func (x *AccountNotificationSettings) SetDiscordOptIn(v bool) {
+	x.xxx_hidden_DiscordOptIn = v
+}
+
+func (x *AccountNotificationSettings) SetRevision(v int64) {
+	x.xxx_hidden_Revision = v
+}
+
+type AccountNotificationSettings_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	BrowserDnd   bool
+	DiscordDnd   bool
+	DiscordOptIn bool
+	Revision     int64
+}
+
+func (b0 AccountNotificationSettings_builder) Build() *AccountNotificationSettings {
+	m0 := &AccountNotificationSettings{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_BrowserDnd = b.BrowserDnd
+	x.xxx_hidden_DiscordDnd = b.DiscordDnd
+	x.xxx_hidden_DiscordOptIn = b.DiscordOptIn
+	x.xxx_hidden_Revision = b.Revision
+	return m0
+}
+
+type AccountEvent struct {
+	state                           protoimpl.MessageState       `protogen:"opaque.v1"`
+	xxx_hidden_NotificationSettings *AccountNotificationSettings `protobuf:"bytes,1,opt,name=notification_settings,json=notificationSettings,proto3"`
+	unknownFields                   protoimpl.UnknownFields
+	sizeCache                       protoimpl.SizeCache
+}
+
+func (x *AccountEvent) Reset() {
+	*x = AccountEvent{}
+	mi := &file_resources_notifications_events_events_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AccountEvent) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AccountEvent) ProtoMessage() {}
+
+func (x *AccountEvent) ProtoReflect() protoreflect.Message {
+	mi := &file_resources_notifications_events_events_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *AccountEvent) GetNotificationSettings() *AccountNotificationSettings {
+	if x != nil {
+		return x.xxx_hidden_NotificationSettings
+	}
+	return nil
+}
+
+func (x *AccountEvent) SetNotificationSettings(v *AccountNotificationSettings) {
+	x.xxx_hidden_NotificationSettings = v
+}
+
+func (x *AccountEvent) HasNotificationSettings() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_NotificationSettings != nil
+}
+
+func (x *AccountEvent) ClearNotificationSettings() {
+	x.xxx_hidden_NotificationSettings = nil
+}
+
+type AccountEvent_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	NotificationSettings *AccountNotificationSettings
+}
+
+func (b0 AccountEvent_builder) Build() *AccountEvent {
+	m0 := &AccountEvent{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_NotificationSettings = b.NotificationSettings
+	return m0
+}
+
 // Job related events
 type JobEvent struct {
 	state           protoimpl.MessageState `protogen:"opaque.v1"`
@@ -457,7 +625,7 @@ type JobEvent struct {
 
 func (x *JobEvent) Reset() {
 	*x = JobEvent{}
-	mi := &file_resources_notifications_events_events_proto_msgTypes[1]
+	mi := &file_resources_notifications_events_events_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -469,7 +637,7 @@ func (x *JobEvent) String() string {
 func (*JobEvent) ProtoMessage() {}
 
 func (x *JobEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_resources_notifications_events_events_proto_msgTypes[1]
+	mi := &file_resources_notifications_events_events_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -558,7 +726,7 @@ func (b0 JobEvent_builder) Build() *JobEvent {
 type case_JobEvent_Data protoreflect.FieldNumber
 
 func (x case_JobEvent_Data) String() string {
-	md := file_resources_notifications_events_events_proto_msgTypes[1].Descriptor()
+	md := file_resources_notifications_events_events_proto_msgTypes[3].Descriptor()
 	if x == 0 {
 		return "not set"
 	}
@@ -585,7 +753,7 @@ type JobGradeEvent struct {
 
 func (x *JobGradeEvent) Reset() {
 	*x = JobGradeEvent{}
-	mi := &file_resources_notifications_events_events_proto_msgTypes[2]
+	mi := &file_resources_notifications_events_events_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -597,7 +765,7 @@ func (x *JobGradeEvent) String() string {
 func (*JobGradeEvent) ProtoMessage() {}
 
 func (x *JobGradeEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_resources_notifications_events_events_proto_msgTypes[2]
+	mi := &file_resources_notifications_events_events_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -682,7 +850,7 @@ func (b0 JobGradeEvent_builder) Build() *JobGradeEvent {
 type case_JobGradeEvent_Data protoreflect.FieldNumber
 
 func (x case_JobGradeEvent_Data) String() string {
-	md := file_resources_notifications_events_events_proto_msgTypes[2].Descriptor()
+	md := file_resources_notifications_events_events_proto_msgTypes[4].Descriptor()
 	if x == 0 {
 		return "not set"
 	}
@@ -709,7 +877,7 @@ type SystemEvent struct {
 
 func (x *SystemEvent) Reset() {
 	*x = SystemEvent{}
-	mi := &file_resources_notifications_events_events_proto_msgTypes[3]
+	mi := &file_resources_notifications_events_events_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -721,7 +889,7 @@ func (x *SystemEvent) String() string {
 func (*SystemEvent) ProtoMessage() {}
 
 func (x *SystemEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_resources_notifications_events_events_proto_msgTypes[3]
+	mi := &file_resources_notifications_events_events_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -846,7 +1014,7 @@ func (b0 SystemEvent_builder) Build() *SystemEvent {
 type case_SystemEvent_Data protoreflect.FieldNumber
 
 func (x case_SystemEvent_Data) String() string {
-	md := file_resources_notifications_events_events_proto_msgTypes[3].Descriptor()
+	md := file_resources_notifications_events_events_proto_msgTypes[5].Descriptor()
 	if x == 0 {
 		return "not set"
 	}
@@ -886,7 +1054,16 @@ const file_resources_notifications_events_events_proto_rawDesc = "" +
 	"\x1anotifications_unread_count\x18\x06 \x01(\x03H\x00R\x18notificationsUnreadCount\x12;\n" +
 	"\x19work_context_jobs_changed\x18\b \x01(\bH\x00R\x16workContextJobsChangedB\r\n" +
 	"\x04data\x12\x05\xbaH\x02\b\x01B\x0f\n" +
-	"\r_unread_count\"X\n" +
+	"\r_unread_count\"\xa1\x01\n" +
+	"\x1bAccountNotificationSettings\x12\x1f\n" +
+	"\vbrowser_dnd\x18\x01 \x01(\bR\n" +
+	"browserDnd\x12\x1f\n" +
+	"\vdiscord_dnd\x18\x02 \x01(\bR\n" +
+	"discordDnd\x12$\n" +
+	"\x0ediscord_opt_in\x18\x03 \x01(\bR\fdiscordOptIn\x12\x1a\n" +
+	"\brevision\x18\x04 \x01(\x03R\brevision\"\x80\x01\n" +
+	"\fAccountEvent\x12p\n" +
+	"\x15notification_settings\x18\x01 \x01(\v2;.resources.notifications.events.AccountNotificationSettingsR\x14notificationSettings\"X\n" +
 	"\bJobEvent\x12=\n" +
 	"\tjob_props\x18\x01 \x01(\v2\x1e.resources.jobs.props.JobPropsH\x00R\bjobPropsB\r\n" +
 	"\x04data\x12\x05\xbaH\x02\b\x01\"E\n" +
@@ -898,29 +1075,32 @@ const file_resources_notifications_events_events_proto_rawDesc = "" +
 	"\flaws_changed\x18\x02 \x01(\bH\x00R\vlawsChangedB\r\n" +
 	"\x04data\x12\x05\xbaH\x02\b\x01BfZdgithub.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/notifications/events;notificationseventsb\x06proto3"
 
-var file_resources_notifications_events_events_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_resources_notifications_events_events_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_resources_notifications_events_events_proto_goTypes = []any{
 	(*UserEvent)(nil),                     // 0: resources.notifications.events.UserEvent
-	(*JobEvent)(nil),                      // 1: resources.notifications.events.JobEvent
-	(*JobGradeEvent)(nil),                 // 2: resources.notifications.events.JobGradeEvent
-	(*SystemEvent)(nil),                   // 3: resources.notifications.events.SystemEvent
-	(*notifications.Notification)(nil),    // 4: resources.notifications.Notification
-	(*userinfo.UserInfoChanged)(nil),      // 5: resources.userinfo.UserInfoChanged
-	(*userinfo.AccountGroupsChanged)(nil), // 6: resources.userinfo.AccountGroupsChanged
-	(*props.JobProps)(nil),                // 7: resources.jobs.props.JobProps
-	(*clientconfig.ClientConfig)(nil),     // 8: resources.clientconfig.ClientConfig
+	(*AccountNotificationSettings)(nil),   // 1: resources.notifications.events.AccountNotificationSettings
+	(*AccountEvent)(nil),                  // 2: resources.notifications.events.AccountEvent
+	(*JobEvent)(nil),                      // 3: resources.notifications.events.JobEvent
+	(*JobGradeEvent)(nil),                 // 4: resources.notifications.events.JobGradeEvent
+	(*SystemEvent)(nil),                   // 5: resources.notifications.events.SystemEvent
+	(*notifications.Notification)(nil),    // 6: resources.notifications.Notification
+	(*userinfo.UserInfoChanged)(nil),      // 7: resources.userinfo.UserInfoChanged
+	(*userinfo.AccountGroupsChanged)(nil), // 8: resources.userinfo.AccountGroupsChanged
+	(*props.JobProps)(nil),                // 9: resources.jobs.props.JobProps
+	(*clientconfig.ClientConfig)(nil),     // 10: resources.clientconfig.ClientConfig
 }
 var file_resources_notifications_events_events_proto_depIdxs = []int32{
-	4, // 0: resources.notifications.events.UserEvent.notification:type_name -> resources.notifications.Notification
-	5, // 1: resources.notifications.events.UserEvent.user_info_changed:type_name -> resources.userinfo.UserInfoChanged
-	6, // 2: resources.notifications.events.UserEvent.account_groups_changed:type_name -> resources.userinfo.AccountGroupsChanged
-	7, // 3: resources.notifications.events.JobEvent.job_props:type_name -> resources.jobs.props.JobProps
-	8, // 4: resources.notifications.events.SystemEvent.client_config:type_name -> resources.clientconfig.ClientConfig
-	5, // [5:5] is the sub-list for method output_type
-	5, // [5:5] is the sub-list for method input_type
-	5, // [5:5] is the sub-list for extension type_name
-	5, // [5:5] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	6,  // 0: resources.notifications.events.UserEvent.notification:type_name -> resources.notifications.Notification
+	7,  // 1: resources.notifications.events.UserEvent.user_info_changed:type_name -> resources.userinfo.UserInfoChanged
+	8,  // 2: resources.notifications.events.UserEvent.account_groups_changed:type_name -> resources.userinfo.AccountGroupsChanged
+	1,  // 3: resources.notifications.events.AccountEvent.notification_settings:type_name -> resources.notifications.events.AccountNotificationSettings
+	9,  // 4: resources.notifications.events.JobEvent.job_props:type_name -> resources.jobs.props.JobProps
+	10, // 5: resources.notifications.events.SystemEvent.client_config:type_name -> resources.clientconfig.ClientConfig
+	6,  // [6:6] is the sub-list for method output_type
+	6,  // [6:6] is the sub-list for method input_type
+	6,  // [6:6] is the sub-list for extension type_name
+	6,  // [6:6] is the sub-list for extension extendee
+	0,  // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_resources_notifications_events_events_proto_init() }
@@ -937,13 +1117,13 @@ func file_resources_notifications_events_events_proto_init() {
 		(*userEvent_NotificationsUnreadCount)(nil),
 		(*userEvent_WorkContextJobsChanged)(nil),
 	}
-	file_resources_notifications_events_events_proto_msgTypes[1].OneofWrappers = []any{
+	file_resources_notifications_events_events_proto_msgTypes[3].OneofWrappers = []any{
 		(*jobEvent_JobProps)(nil),
 	}
-	file_resources_notifications_events_events_proto_msgTypes[2].OneofWrappers = []any{
+	file_resources_notifications_events_events_proto_msgTypes[4].OneofWrappers = []any{
 		(*jobGradeEvent_RefreshToken)(nil),
 	}
-	file_resources_notifications_events_events_proto_msgTypes[3].OneofWrappers = []any{
+	file_resources_notifications_events_events_proto_msgTypes[5].OneofWrappers = []any{
 		(*systemEvent_ClientConfig)(nil),
 		(*systemEvent_LawsChanged)(nil),
 	}
@@ -953,7 +1133,7 @@ func file_resources_notifications_events_events_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_resources_notifications_events_events_proto_rawDesc), len(file_resources_notifications_events_events_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   4,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

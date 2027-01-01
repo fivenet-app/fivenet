@@ -5,6 +5,25 @@ package notificationsevents
 
 // Sanitize sanitizes the message's fields, in case of complex types it calls
 // their Sanitize() method recursively.
+func (m *AccountEvent) Sanitize() error {
+	if m == nil {
+		return nil
+	}
+
+	// Field: NotificationSettings
+	if m.NotificationSettings != nil {
+		if v, ok := any(m.GetNotificationSettings()).(interface{ Sanitize() error }); ok {
+			if err := v.Sanitize(); err != nil {
+				return err
+			}
+		}
+	}
+
+	return nil
+}
+
+// Sanitize sanitizes the message's fields, in case of complex types it calls
+// their Sanitize() method recursively.
 func (m *JobEvent) Sanitize() error {
 	if m == nil {
 		return nil

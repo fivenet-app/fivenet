@@ -18,6 +18,7 @@ import (
 	"github.com/fivenet-app/fivenet/v2026/pkg/utils"
 	errorscalendar "github.com/fivenet-app/fivenet/v2026/services/calendar/errors"
 	"github.com/go-jet/jet/v2/mysql"
+	"github.com/go-jet/jet/v2/qrm"
 )
 
 func (s *Server) ShareCalendarEntry(
@@ -80,33 +81,36 @@ func (s *Server) ShareCalendarEntry(
 		return nil, errswrap.NewError(err, errorscalendar.ErrFailedQuery)
 	}
 
+	publish, err := s.prepareShareNotifications(ctx, tx, userInfo.GetUserId(), entry, newUsers)
+	if err != nil {
+		return nil, errswrap.NewError(err, errorscalendar.ErrFailedQuery)
+	}
 	if err := tx.Commit(); err != nil {
 		return nil, errswrap.NewError(err, errorscalendar.ErrFailedQuery)
 	}
-
-	if len(newUsers) > 0 {
-		if err := s.sendShareNotifications(ctx, userInfo.GetUserId(), entry, newUsers); err != nil {
-			return nil, errswrap.NewError(err, errorscalendar.ErrFailedQuery)
-		}
-	}
+	notifi.PublishAfterCommit(ctx, s.logger, "calendar_entry_shared", publish...)
 
 	grpc_audit.SetAction(ctx, audit.EventAction_EVENT_ACTION_UPDATED)
 
 	return resp, nil
 }
 
-func (s *Server) sendShareNotifications(
+func (s *Server) prepareShareNotifications(
 	ctx context.Context,
+	db qrm.DB,
 	sourceUserId int32,
 	entry *calendarentries.CalendarEntry,
 	targetCitizens []int32,
-) error {
+) ([]func(context.Context) error, error) {
+	if len(targetCitizens) == 0 {
+		return nil, nil
+	}
 	sourceUser, err := s.hydrator.GetBasicByUserID(ctx, nil, nil, sourceUserId)
 	if err != nil {
-		return errswrap.NewError(err, errorscalendar.ErrFailedQuery)
+		return nil, errswrap.NewError(err, errorscalendar.ErrFailedQuery)
 	}
 	if sourceUser == nil {
-		return errorscalendar.ErrFailedQuery
+		return nil, errorscalendar.ErrFailedQuery
 	}
 
 	// Clear user info that is not relevant for the notification
@@ -118,42 +122,52 @@ func (s *Server) sendShareNotifications(
 
 	entityType := "calendar.entry"
 	entryID := entry.GetId()
+	publishers := make([]func(context.Context) error, 0, len(targetCitizens))
 	for _, newUser := range targetCitizens {
-		if err := s.notif.NotifyUser(ctx, notifi.NewUserNotification(notifi.UserNotificationParams{
-			UserID:      newUser,
-			ActorUserID: &sourceUserId,
-			EntityType:  &entityType,
-			EntityID:    &entryID,
-			Title: &common.I18NItem{
-				Key: "notifications.calendar.entry_shared_with_you.title",
-				Parameters: map[string]string{
-					"title": entry.GetTitle(),
-					"name": fmt.Sprintf(
-						"%s %s",
-						sourceUser.GetFirstname(),
-						sourceUser.GetLastname(),
-					),
-				},
-			},
-			Content: &common.I18NItem{
-				Key:        "notifications.calendar.entry_shared_with_you.content",
-				Parameters: map[string]string{"title": entry.GetTitle()},
-			},
-			Category: notifications.NotificationCategory_NOTIFICATION_CATEGORY_CALENDAR,
-			Type:     notifications.NotificationType_NOTIFICATION_TYPE_INFO,
-			Data: &notifications.Data{
-				Link: &notifications.Link{
-					To: fmt.Sprintf("/calendar?entryId=%d", entry.GetId()),
-				},
-				CausedBy: sourceUser,
-				Calendar: &notifications.CalendarData{
-					CalendarEntryId: &entry.Id,
-				},
-			},
-		})); err != nil {
-			return errswrap.NewError(err, errorscalendar.ErrFailedQuery)
+		if newUser == sourceUserId {
+			continue
 		}
+		p, err := s.notif.PrepareUserNotification(
+			ctx,
+			db,
+			notifi.NewUserNotification(notifi.UserNotificationParams{
+				UserID:      newUser,
+				ActorUserID: &sourceUserId,
+				EntityType:  &entityType,
+				EntityID:    &entryID,
+				Title: &common.I18NItem{
+					Key: "notifications.calendar.entry_shared_with_you.title",
+					Parameters: map[string]string{
+						"title": entry.GetTitle(),
+						"name": fmt.Sprintf(
+							"%s %s",
+							sourceUser.GetFirstname(),
+							sourceUser.GetLastname(),
+						),
+					},
+				},
+				Content: &common.I18NItem{
+					Key:        "notifications.calendar.entry_shared_with_you.content",
+					Parameters: map[string]string{"title": entry.GetTitle()},
+				},
+				Category: notifications.NotificationCategory_NOTIFICATION_CATEGORY_CALENDAR,
+				Kind:     notifications.NotificationKind_NOTIFICATION_KIND_CALENDAR_ENTRY_SHARED,
+				Type:     notifications.NotificationType_NOTIFICATION_TYPE_INFO,
+				Data: &notifications.Data{
+					Link: &notifications.Link{
+						To: fmt.Sprintf("/calendar?entryId=%d", entry.GetId()),
+					},
+					CausedBy: sourceUser,
+					Calendar: &notifications.CalendarData{
+						CalendarEntryId: &entry.Id,
+					},
+				},
+			}),
+		)
+		if err != nil {
+			return nil, errswrap.NewError(err, errorscalendar.ErrFailedQuery)
+		}
+		publishers = append(publishers, p)
 	}
-
-	return nil
+	return publishers, nil
 }

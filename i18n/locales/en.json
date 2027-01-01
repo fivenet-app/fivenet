@@ -2261,6 +2261,8 @@
             "include_read": "Read Notifications",
             "unread": "Unread",
             "do_not_disturb": "Do Not Disturb",
+            "dnd_enabled": "Do Not Disturb enabled",
+            "dnd_disabled": "Do Not Disturb disabled",
             "mark_unread": "Mark as unread",
             "all_categories": "All Categories",
             "all": "All",
@@ -2568,11 +2570,18 @@
                 },
                 "notification_delivery": {
                     "title": "Notification Delivery",
-                    "description": "Choose which notification-center categories reach your inbox, show a toast, or may play the notification sound. Sound files and volume remain specific to this browser.",
+                    "description": "Choose how each notification is delivered. Discord DMs also require you to opt in using the bot’s /notifications command. Discord delivery is available for calendar, document, mail, jobs and qualification notifications.",
                     "all": "All notifications",
                     "inbox": "Inbox",
-                    "toast": "Toast",
-                    "sound": "Sound"
+                    "toast": "Pop-up",
+                    "sound": "Sound",
+                    "discord": "Discord",
+                    "explanation_title": "Delivery options",
+                    "explanation_inbox": "Saves the notification in your notification list.",
+                    "explanation_toast": "Briefly displays a pop-up in FiveNet.",
+                    "explanation_sound": "Plays a notification sound.",
+                    "explanation_discord": "Sends a direct message through the Discord bot.",
+                    "explanation_independent": "You can choose each delivery option independently."
                 },
                 "streamer_mode": {
                     "title": "Streamer Mode",
@@ -2588,7 +2597,7 @@
                 },
                 "calendar_notifications": {
                     "title": "Calendar Notifications",
-                    "description": "Set the reminder times for calendar events to which you have responded with \"Yes\" and \"Maybe\".",
+                    "description": "Choose reminder times for your appointments and invitations, including invitations you have not answered. Declined invitations and birthdays are excluded.",
                     "reminder_times": {
                         "name": "Reminders to send before the event",
                         "start": "Start of Event"
@@ -3861,6 +3870,10 @@
             }
         },
         "calendar": {
+            "personal_reminder": {
+                "title": "Appointment reminder",
+                "content": "Your appointment \"{title}\" is coming up."
+            },
             "entry_shared_with_you": {
                 "title": "Invited to \"{title}\" by {name}",
                 "content": "You have been invited to \"{title}\", check your calendar to respond."
@@ -3871,6 +3884,10 @@
             }
         },
         "mailer": {
+            "message_received": {
+                "title": "New email",
+                "content": "You received a new email."
+            },
             "new_email": {
                 "title": "New E-Mail received!",
                 "content": "\"{title}\" from \"{from}\""
@@ -3932,6 +3949,10 @@
                     "title": "Document Request updated!",
                     "content": "The document request has been successfully updated."
                 }
+            },
+            "document_access_granted": {
+                "title": "Document shared with you",
+                "content": "You have been given access to a document."
             },
             "document_relation_mentioned": {
                 "title": "Document: You have been mentioned",
@@ -5087,7 +5108,18 @@
                 "DOCUMENT_APPROVAL_ASSIGNED": "Document approval assigned",
                 "DOCUMENT_REQUEST_CREATED": "Document request created",
                 "DOCUMENT_REQUEST_DECIDED": "Document request decided",
-                "DOCUMENT_REQUEST_CANCELLED": "Document request cancelled"
+                "DOCUMENT_REQUEST_CANCELLED": "Document request cancelled",
+                "CALENDAR_ENTRY_SHARED": "Appointment shared with you",
+                "CALENDAR_ENTRY_REMINDER": "Appointment reminder",
+                "DOCUMENT_RELATION_MENTIONED": "Mentioned in a document",
+                "DOCUMENT_ACCESS_GRANTED": "Document shared with you",
+                "MAILER_MESSAGE_RECEIVED": "New email",
+                "QUALIFICATION_RESULT_UPDATED": "Qualification result updated",
+                "QUALIFICATION_RESULT_DELETED": "Qualification result deleted",
+                "QUALIFICATION_REQUEST_UPDATED": "Qualification request updated",
+                "QUALIFICATION_REQUEST_ACCEPTED": "Qualification request accepted",
+                "QUALIFICATION_REQUEST_DENIED": "Qualification request denied",
+                "QUALIFICATION_REQUEST_DELETED": "Qualification request deleted"
             }
         },
         "wiki": {
@@ -5319,7 +5351,93 @@
         "footer": "Type {key1} for citizens, {key2} for documents search."
     },
     "discord": {
+        "notifications": {
+            "open": "Open FiveNet",
+            "general": {
+                "title": "FiveNet notification",
+                "description": "You have a new notification in FiveNet."
+            },
+            "calendar": {
+                "title": "Calendar notification",
+                "description": "You have a calendar notification in FiveNet."
+            },
+            "calendar_shared": {
+                "title": "Appointment shared",
+                "description": "An appointment has been shared with you in FiveNet."
+            },
+            "calendar_reminder": {
+                "title": "Appointment reminder",
+                "description": "An appointment in FiveNet is coming up."
+            },
+            "document": {
+                "title": "Document notification",
+                "description": "You have a document notification in FiveNet."
+            },
+            "document_approval": {
+                "title": "Document approval",
+                "description": "A document approval was assigned to you in FiveNet."
+            },
+            "document_request": {
+                "title": "Document request",
+                "description": "You have a new document request in FiveNet."
+            },
+            "document_decided": {
+                "title": "Document request updated",
+                "description": "A document request was decided in FiveNet."
+            },
+            "document_cancelled": {
+                "title": "Document request cancelled",
+                "description": "A document request was cancelled in FiveNet."
+            },
+            "document_mentioned": {
+                "title": "Document mention",
+                "description": "You were mentioned in a document in FiveNet."
+            },
+            "document_access": {
+                "title": "Document shared",
+                "description": "A document has been shared with you in FiveNet."
+            },
+            "jobs": {
+                "title": "Group notification",
+                "description": "You have a group notification in FiveNet."
+            },
+            "qualifications": {
+                "title": "Qualification notification",
+                "description": "You have a qualification notification in FiveNet."
+            },
+            "qualification_result": {
+                "title": "Qualification result",
+                "description": "Your qualification result has changed in FiveNet."
+            },
+            "qualification_request": {
+                "title": "Qualification request",
+                "description": "Your qualification request has changed in FiveNet."
+            },
+            "mail": {
+                "title": "New email",
+                "description": "You have received a new email in FiveNet."
+            }
+        },
         "commands": {
+            "notifications": {
+                "desc": "Manage FiveNet direct message notifications",
+                "action": "Choose an action",
+                "enable": "Enable notifications",
+                "disable": "Disable notifications",
+                "pause": "Pause notifications",
+                "resume": "Resume notifications",
+                "status": "Show status",
+                "dm_only": "Use this command in a direct message with the bot.",
+                "not_linked": "Link your Discord account in FiveNet first.",
+                "failed": "Unable to update notification settings. Please try again.",
+                "status_disabled": "Discord notifications are disabled.",
+                "status_paused": "Discord notifications are enabled but paused.",
+                "status_enabled": "Discord notifications are enabled.",
+                "enable_done": "Discord notifications enabled.",
+                "disable_done": "Discord notifications disabled.",
+                "pause_done": "Discord notifications paused until you resume them.",
+                "resume_done": "Discord notifications resumed."
+            },
             "fivenet": {
                 "desc": "Link to the FiveNet web app.",
                 "summary": "FiveNet is also available in your browser! Link to the FiveNet web app.",
@@ -5513,8 +5631,8 @@
         "messages": {
             "private_message": {
                 "title": "👋 Hi! I'm an automated bot and not much of a conversation partner.",
-                "desc": "If you need help with FiveNet, use the Help button below or run `/help` on a server where the FiveNet Bot is installed.",
-                "help_button": "Help Command (/help)"
+                "desc": "If you need help with FiveNet, use the Help button below or run `/help` on a server where the FiveNet Bot is installed. Use `/notifications` here to enable, pause or resume direct messages.",
+                "help_button": "Help Command (`/help`)"
             }
         },
         "calendar": {

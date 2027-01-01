@@ -9,6 +9,7 @@ import (
 	database "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/common/database"
 	maileremails "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/mailer/emails"
 	resourcesnotifications "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/notifications"
+	notificationsevents "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/notifications/events"
 	pbuserinfo "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/userinfo"
 	pbnotifications "github.com/fivenet-app/fivenet/v2026/gen/go/proto/services/notifications"
 	"github.com/fivenet-app/fivenet/v2026/internal/tests/nats"
@@ -178,6 +179,7 @@ func TestStreamForwardsCanonicalAccountGroupsChanged(t *testing.T) {
 	require.NoError(t, err)
 	assert.ElementsMatch(t, []string{
 		"notifi.sys",
+		"notifi.account.42",
 		"notifi.user.7",
 		"notifi.job.ambulance",
 		"notifi.job_grade.ambulance.>",
@@ -360,6 +362,7 @@ func TestBuildSubjectsAccountOnly(t *testing.T) {
 
 	assert.Equal(t, []string{
 		"notifi.sys",
+		"notifi.account.42",
 	}, baseSubjects)
 	assert.Empty(t, additionalSubjects)
 }
@@ -387,6 +390,39 @@ func TestValidPreferenceScope(t *testing.T) {
 		Category: resourcesnotifications.NotificationCategory_NOTIFICATION_CATEGORY_DOCUMENT,
 		Kind:     resourcesnotifications.NotificationKind_NOTIFICATION_KIND_DOCUMENT_REQUEST_DECIDED,
 	}))
+	for _, test := range []struct {
+		kind     resourcesnotifications.NotificationKind
+		category resourcesnotifications.NotificationCategory
+	}{
+		{resourcesnotifications.NotificationKind_NOTIFICATION_KIND_CALENDAR_ENTRY_SHARED, resourcesnotifications.NotificationCategory_NOTIFICATION_CATEGORY_CALENDAR},
+		{resourcesnotifications.NotificationKind_NOTIFICATION_KIND_MAILER_MESSAGE_RECEIVED, resourcesnotifications.NotificationCategory_NOTIFICATION_CATEGORY_MAILER},
+		{resourcesnotifications.NotificationKind_NOTIFICATION_KIND_DOCUMENT_RELATION_MENTIONED, resourcesnotifications.NotificationCategory_NOTIFICATION_CATEGORY_DOCUMENT},
+		{resourcesnotifications.NotificationKind_NOTIFICATION_KIND_QUALIFICATION_RESULT_UPDATED, resourcesnotifications.NotificationCategory_NOTIFICATION_CATEGORY_QUALIFICATIONS},
+		{resourcesnotifications.NotificationKind_NOTIFICATION_KIND_QUALIFICATION_RESULT_DELETED, resourcesnotifications.NotificationCategory_NOTIFICATION_CATEGORY_QUALIFICATIONS},
+		{resourcesnotifications.NotificationKind_NOTIFICATION_KIND_QUALIFICATION_REQUEST_UPDATED, resourcesnotifications.NotificationCategory_NOTIFICATION_CATEGORY_QUALIFICATIONS},
+		{resourcesnotifications.NotificationKind_NOTIFICATION_KIND_QUALIFICATION_REQUEST_ACCEPTED, resourcesnotifications.NotificationCategory_NOTIFICATION_CATEGORY_QUALIFICATIONS},
+		{resourcesnotifications.NotificationKind_NOTIFICATION_KIND_QUALIFICATION_REQUEST_DENIED, resourcesnotifications.NotificationCategory_NOTIFICATION_CATEGORY_QUALIFICATIONS},
+		{resourcesnotifications.NotificationKind_NOTIFICATION_KIND_QUALIFICATION_REQUEST_DELETED, resourcesnotifications.NotificationCategory_NOTIFICATION_CATEGORY_QUALIFICATIONS},
+	} {
+		assert.True(
+			t,
+			validPreferenceScope(
+				&resourcesnotifications.NotificationPreference{
+					Category: test.category,
+					Kind:     test.kind,
+				},
+			),
+		)
+		assert.False(
+			t,
+			validPreferenceScope(
+				&resourcesnotifications.NotificationPreference{
+					Category: resourcesnotifications.NotificationCategory_NOTIFICATION_CATEGORY_JOBS,
+					Kind:     test.kind,
+				},
+			),
+		)
+	}
 	assert.False(t, validPreferenceScope(&resourcesnotifications.NotificationPreference{
 		Category: resourcesnotifications.NotificationCategory_NOTIFICATION_CATEGORY_DOCUMENT,
 		Kind:     resourcesnotifications.NotificationKind_NOTIFICATION_KIND_JOBS_GROUP_LEADERSHIP_ADDED,
@@ -405,7 +441,78 @@ func TestHasDeliveryPreferenceOverride(t *testing.T) {
 	assert.True(
 		t,
 		hasDeliveryPreferenceOverride(
+			&resourcesnotifications.NotificationPreference{DiscordEnabled: new(false)},
+		),
+	)
+	assert.True(
+		t,
+		hasDeliveryPreferenceOverride(
 			&resourcesnotifications.NotificationPreference{InboxEnabled: new(true)},
 		),
 	)
+}
+
+func TestStreamForwardsOnlyOwnAccountNotificationSettings(t *testing.T) {
+	t.Parallel()
+
+	ctx, cancel := context.WithCancel(
+		auth.ContextWithUserInfo(t.Context(), &pbuserinfo.UserInfo{AccountId: 42}),
+	)
+	defer cancel()
+	natsServer := nats.NewServer(t, nats.ServerOptions{InProcess: true})
+	js := natsServer.GetJS()
+	_, err := js.CreateOrUpdateStream(
+		ctx,
+		jetstream.StreamConfig{
+			Name:      notifi.StreamName,
+			Subjects:  []string{"notifi.>"},
+			Retention: jetstream.InterestPolicy,
+		},
+	)
+	require.NoError(t, err)
+	changes := &accountGroupsChangeSubscriberStub{
+		accountGroupsChanges: make(chan *pbuserinfo.AccountGroupsChanged, 1),
+	}
+	server := &Server{
+		js:              js,
+		store:           &notificationStoreStub{},
+		mailerStore:     &mailerStoreStub{},
+		userinfoChanges: changes,
+		metrics:         getNotificationMetrics(),
+	}
+	stream := &notificationsStreamServerStub{
+		ctx:  ctx,
+		sent: make(chan *pbnotifications.StreamResponse, 4),
+	}
+	done := make(chan error, 1)
+	go func() { done <- server.Stream(stream) }()
+	require.True(t, receiveStreamResponse(t, stream.sent).GetNotificationState())
+	_, err = js.PublishProto(
+		ctx,
+		"notifi.account.99",
+		&notificationsevents.AccountEvent{
+			NotificationSettings: &notificationsevents.AccountNotificationSettings{
+				BrowserDnd: false,
+				Revision:   8,
+			},
+		},
+	)
+	require.NoError(t, err)
+	_, err = js.PublishProto(
+		ctx,
+		"notifi.account.42",
+		&notificationsevents.AccountEvent{
+			NotificationSettings: &notificationsevents.AccountNotificationSettings{
+				BrowserDnd: true,
+				Revision:   9,
+			},
+		},
+	)
+	require.NoError(t, err)
+	response := receiveStreamResponse(t, stream.sent)
+	require.NotNil(t, response.GetAccountEvent())
+	require.True(t, response.GetAccountEvent().GetNotificationSettings().GetBrowserDnd())
+	require.Equal(t, int64(9), response.GetAccountEvent().GetNotificationSettings().GetRevision())
+	cancel()
+	require.NoError(t, <-done)
 }

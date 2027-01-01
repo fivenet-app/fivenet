@@ -547,8 +547,10 @@ type Discord struct {
 	Qualifications DiscordQualificationsSync `yaml:"qualifications"`
 	// Commands configures Discord command registration and availability.
 	Commands DiscordCommands `yaml:"commands"`
-	// CalendarReminders enables calendar reminders in Discord.
-	CalendarReminders bool `yaml:"calendarReminders" default:"true"`
+	// CalendarReminders configures calendar reminders in Discord channels.
+	CalendarReminders DiscordCalendarReminders `yaml:"calendarReminders"`
+	// UserNotifications configures notification DMs sent to linked users.
+	UserNotifications DiscordUserNotifications `yaml:"userNotifications"`
 }
 
 func (c *Discord) IsAnyEnabled() bool {
@@ -570,6 +572,20 @@ type DiscordGroupSync struct {
 type DiscordQualificationsSync struct {
 	// Enabled enables qualification-to-role synchronization.
 	Enabled bool `default:"false" yaml:"enabled"`
+}
+
+type DiscordCalendarReminders struct {
+	// Enabled enables calendar reminders in Discord channels.
+	Enabled bool `default:"true" yaml:"enabled"`
+}
+
+type DiscordUserNotifications struct {
+	// Enabled enables notification DMs and their delivery queue.
+	Enabled bool `yaml:"enabled" default:"true"`
+	// Retries is the number of retries after the first failed DM attempt.
+	Retries int `yaml:"retries" default:"1"`
+	// RetryDelaySeconds is the delay before retrying a failed DM.
+	RetryDelaySeconds int `yaml:"retryDelaySeconds" default:"60"`
 }
 
 type DiscordGroupRole struct {

@@ -43,6 +43,10 @@ export interface NotificationPreference {
      * @generated from protobuf field: optional bool sound_enabled = 5
      */
     soundEnabled?: boolean;
+    /**
+     * @generated from protobuf field: optional bool discord_enabled = 6
+     */
+    discordEnabled?: boolean;
 }
 /**
  * Delivery instructions are resolved server-side and are only attached to a
@@ -63,6 +67,10 @@ export interface NotificationDelivery {
      * @generated from protobuf field: bool sound_enabled = 3
      */
     soundEnabled: boolean;
+    /**
+     * @generated from protobuf field: bool discord_enabled = 4
+     */
+    discordEnabled: boolean;
 }
 /**
  * @generated from protobuf message resources.notifications.Notification
@@ -288,7 +296,51 @@ export enum NotificationKind {
     /**
      * @generated from protobuf enum value: NOTIFICATION_KIND_DOCUMENT_REQUEST_CANCELLED = 8;
      */
-    DOCUMENT_REQUEST_CANCELLED = 8
+    DOCUMENT_REQUEST_CANCELLED = 8,
+    /**
+     * @generated from protobuf enum value: NOTIFICATION_KIND_CALENDAR_ENTRY_SHARED = 9;
+     */
+    CALENDAR_ENTRY_SHARED = 9,
+    /**
+     * @generated from protobuf enum value: NOTIFICATION_KIND_DOCUMENT_RELATION_MENTIONED = 10;
+     */
+    DOCUMENT_RELATION_MENTIONED = 10,
+    /**
+     * @generated from protobuf enum value: NOTIFICATION_KIND_DOCUMENT_ACCESS_GRANTED = 11;
+     */
+    DOCUMENT_ACCESS_GRANTED = 11,
+    /**
+     * @generated from protobuf enum value: NOTIFICATION_KIND_MAILER_MESSAGE_RECEIVED = 12;
+     */
+    MAILER_MESSAGE_RECEIVED = 12,
+    /**
+     * @generated from protobuf enum value: NOTIFICATION_KIND_CALENDAR_ENTRY_REMINDER = 13;
+     */
+    CALENDAR_ENTRY_REMINDER = 13,
+    /**
+     * @generated from protobuf enum value: NOTIFICATION_KIND_QUALIFICATION_RESULT_UPDATED = 14;
+     */
+    QUALIFICATION_RESULT_UPDATED = 14,
+    /**
+     * @generated from protobuf enum value: NOTIFICATION_KIND_QUALIFICATION_RESULT_DELETED = 15;
+     */
+    QUALIFICATION_RESULT_DELETED = 15,
+    /**
+     * @generated from protobuf enum value: NOTIFICATION_KIND_QUALIFICATION_REQUEST_UPDATED = 16;
+     */
+    QUALIFICATION_REQUEST_UPDATED = 16,
+    /**
+     * @generated from protobuf enum value: NOTIFICATION_KIND_QUALIFICATION_REQUEST_ACCEPTED = 17;
+     */
+    QUALIFICATION_REQUEST_ACCEPTED = 17,
+    /**
+     * @generated from protobuf enum value: NOTIFICATION_KIND_QUALIFICATION_REQUEST_DENIED = 18;
+     */
+    QUALIFICATION_REQUEST_DENIED = 18,
+    /**
+     * @generated from protobuf enum value: NOTIFICATION_KIND_QUALIFICATION_REQUEST_DELETED = 19;
+     */
+    QUALIFICATION_REQUEST_DELETED = 19
 }
 // @generated message type with reflection information, may provide speed optimized methods
 class NotificationPreference$Type extends MessageType<NotificationPreference> {
@@ -298,7 +350,8 @@ class NotificationPreference$Type extends MessageType<NotificationPreference> {
             { no: 2, name: "kind", kind: "enum", T: () => ["resources.notifications.NotificationKind", NotificationKind, "NOTIFICATION_KIND_"], options: { "buf.validate.field": { enum: { definedOnly: true } } } },
             { no: 3, name: "inbox_enabled", kind: "scalar", opt: true, T: 8 /*ScalarType.BOOL*/ },
             { no: 4, name: "toast_enabled", kind: "scalar", opt: true, T: 8 /*ScalarType.BOOL*/ },
-            { no: 5, name: "sound_enabled", kind: "scalar", opt: true, T: 8 /*ScalarType.BOOL*/ }
+            { no: 5, name: "sound_enabled", kind: "scalar", opt: true, T: 8 /*ScalarType.BOOL*/ },
+            { no: 6, name: "discord_enabled", kind: "scalar", opt: true, T: 8 /*ScalarType.BOOL*/ }
         ]);
     }
     create(value?: PartialMessage<NotificationPreference>): NotificationPreference {
@@ -329,6 +382,9 @@ class NotificationPreference$Type extends MessageType<NotificationPreference> {
                 case /* optional bool sound_enabled */ 5:
                     message.soundEnabled = reader.bool();
                     break;
+                case /* optional bool discord_enabled */ 6:
+                    message.discordEnabled = reader.bool();
+                    break;
                 default:
                     let u = options.readUnknownField;
                     if (u === "throw")
@@ -356,6 +412,9 @@ class NotificationPreference$Type extends MessageType<NotificationPreference> {
         /* optional bool sound_enabled = 5; */
         if (message.soundEnabled !== undefined)
             writer.tag(5, WireType.Varint).bool(message.soundEnabled);
+        /* optional bool discord_enabled = 6; */
+        if (message.discordEnabled !== undefined)
+            writer.tag(6, WireType.Varint).bool(message.discordEnabled);
         let u = options.writeUnknownFields;
         if (u !== false)
             (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
@@ -372,7 +431,8 @@ class NotificationDelivery$Type extends MessageType<NotificationDelivery> {
         super("resources.notifications.NotificationDelivery", [
             { no: 1, name: "inbox_enabled", kind: "scalar", T: 8 /*ScalarType.BOOL*/ },
             { no: 2, name: "toast_enabled", kind: "scalar", T: 8 /*ScalarType.BOOL*/ },
-            { no: 3, name: "sound_enabled", kind: "scalar", T: 8 /*ScalarType.BOOL*/ }
+            { no: 3, name: "sound_enabled", kind: "scalar", T: 8 /*ScalarType.BOOL*/ },
+            { no: 4, name: "discord_enabled", kind: "scalar", T: 8 /*ScalarType.BOOL*/ }
         ]);
     }
     create(value?: PartialMessage<NotificationDelivery>): NotificationDelivery {
@@ -380,6 +440,7 @@ class NotificationDelivery$Type extends MessageType<NotificationDelivery> {
         message.inboxEnabled = false;
         message.toastEnabled = false;
         message.soundEnabled = false;
+        message.discordEnabled = false;
         if (value !== undefined)
             reflectionMergePartial<NotificationDelivery>(this, message, value);
         return message;
@@ -397,6 +458,9 @@ class NotificationDelivery$Type extends MessageType<NotificationDelivery> {
                     break;
                 case /* bool sound_enabled */ 3:
                     message.soundEnabled = reader.bool();
+                    break;
+                case /* bool discord_enabled */ 4:
+                    message.discordEnabled = reader.bool();
                     break;
                 default:
                     let u = options.readUnknownField;
@@ -419,6 +483,9 @@ class NotificationDelivery$Type extends MessageType<NotificationDelivery> {
         /* bool sound_enabled = 3; */
         if (message.soundEnabled !== false)
             writer.tag(3, WireType.Varint).bool(message.soundEnabled);
+        /* bool discord_enabled = 4; */
+        if (message.discordEnabled !== false)
+            writer.tag(4, WireType.Varint).bool(message.discordEnabled);
         let u = options.writeUnknownFields;
         if (u !== false)
             (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);

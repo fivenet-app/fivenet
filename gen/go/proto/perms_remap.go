@@ -96,7 +96,7 @@ var PermsRemap = map[string][]perms.PermissionRef{
 	"calendar.EntriesService/GetCalendarEntry": {
 		perms.PermAnyRef,
 	},
-	"calendar.EntriesService/GetUpcomingEntries": {
+	"calendar.EntriesService/GetCalendarReminderSettings": {
 		perms.PermAnyRef,
 	},
 	"calendar.EntriesService/ListCalendarEntries": {
@@ -106,6 +106,9 @@ var PermsRemap = map[string][]perms.PermissionRef{
 		perms.PermAnyRef,
 	},
 	"calendar.EntriesService/RSVPCalendarEntry": {
+		perms.PermAnyRef,
+	},
+	"calendar.EntriesService/SetCalendarReminderSettings": {
 		perms.PermAnyRef,
 	},
 	"calendar.EntriesService/ShareCalendarEntry": {
@@ -479,6 +482,9 @@ var PermsRemap = map[string][]perms.PermissionRef{
 	},
 
 	// Service: notifications.NotificationsService
+	"notifications.NotificationsService/GetAccountNotificationSettings": {
+		perms.PermAnyRef,
+	},
 	"notifications.NotificationsService/GetNotificationPreferences": {
 		perms.PermAnyRef,
 	},
@@ -489,6 +495,9 @@ var PermsRemap = map[string][]perms.PermissionRef{
 		perms.PermAnyRef,
 	},
 	"notifications.NotificationsService/Stream": {
+		perms.PermAnyRef,
+	},
+	"notifications.NotificationsService/UpdateAccountNotificationSettings": {
 		perms.PermAnyRef,
 	},
 	"notifications.NotificationsService/UpdateNotificationPreference": {

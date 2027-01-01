@@ -88,6 +88,38 @@ export interface UserEvent {
     };
 }
 /**
+ * Account-scoped notification settings, shared across characters and sessions.
+ *
+ * @generated from protobuf message resources.notifications.events.AccountNotificationSettings
+ */
+export interface AccountNotificationSettings {
+    /**
+     * @generated from protobuf field: bool browser_dnd = 1
+     */
+    browserDnd: boolean;
+    /**
+     * @generated from protobuf field: bool discord_dnd = 2
+     */
+    discordDnd: boolean;
+    /**
+     * @generated from protobuf field: bool discord_opt_in = 3
+     */
+    discordOptIn: boolean;
+    /**
+     * @generated from protobuf field: int64 revision = 4
+     */
+    revision: number;
+}
+/**
+ * @generated from protobuf message resources.notifications.events.AccountEvent
+ */
+export interface AccountEvent {
+    /**
+     * @generated from protobuf field: resources.notifications.events.AccountNotificationSettings notification_settings = 1
+     */
+    notificationSettings?: AccountNotificationSettings;
+}
+/**
  * Job related events
  *
  * @generated from protobuf message resources.notifications.events.JobEvent
@@ -271,6 +303,123 @@ class UserEvent$Type extends MessageType<UserEvent> {
  * @generated MessageType for protobuf message resources.notifications.events.UserEvent
  */
 export const UserEvent = new UserEvent$Type();
+// @generated message type with reflection information, may provide speed optimized methods
+class AccountNotificationSettings$Type extends MessageType<AccountNotificationSettings> {
+    constructor() {
+        super("resources.notifications.events.AccountNotificationSettings", [
+            { no: 1, name: "browser_dnd", kind: "scalar", T: 8 /*ScalarType.BOOL*/ },
+            { no: 2, name: "discord_dnd", kind: "scalar", T: 8 /*ScalarType.BOOL*/ },
+            { no: 3, name: "discord_opt_in", kind: "scalar", T: 8 /*ScalarType.BOOL*/ },
+            { no: 4, name: "revision", kind: "scalar", T: 3 /*ScalarType.INT64*/, L: 2 /*LongType.NUMBER*/ }
+        ]);
+    }
+    create(value?: PartialMessage<AccountNotificationSettings>): AccountNotificationSettings {
+        const message = globalThis.Object.create((this.messagePrototype!));
+        message.browserDnd = false;
+        message.discordDnd = false;
+        message.discordOptIn = false;
+        message.revision = 0;
+        if (value !== undefined)
+            reflectionMergePartial<AccountNotificationSettings>(this, message, value);
+        return message;
+    }
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: AccountNotificationSettings): AccountNotificationSettings {
+        let message = target ?? this.create(), end = reader.pos + length;
+        while (reader.pos < end) {
+            let [fieldNo, wireType] = reader.tag();
+            switch (fieldNo) {
+                case /* bool browser_dnd */ 1:
+                    message.browserDnd = reader.bool();
+                    break;
+                case /* bool discord_dnd */ 2:
+                    message.discordDnd = reader.bool();
+                    break;
+                case /* bool discord_opt_in */ 3:
+                    message.discordOptIn = reader.bool();
+                    break;
+                case /* int64 revision */ 4:
+                    message.revision = reader.int64().toNumber();
+                    break;
+                default:
+                    let u = options.readUnknownField;
+                    if (u === "throw")
+                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
+                    let d = reader.skip(wireType);
+                    if (u !== false)
+                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
+            }
+        }
+        return message;
+    }
+    internalBinaryWrite(message: AccountNotificationSettings, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
+        /* bool browser_dnd = 1; */
+        if (message.browserDnd !== false)
+            writer.tag(1, WireType.Varint).bool(message.browserDnd);
+        /* bool discord_dnd = 2; */
+        if (message.discordDnd !== false)
+            writer.tag(2, WireType.Varint).bool(message.discordDnd);
+        /* bool discord_opt_in = 3; */
+        if (message.discordOptIn !== false)
+            writer.tag(3, WireType.Varint).bool(message.discordOptIn);
+        /* int64 revision = 4; */
+        if (message.revision !== 0)
+            writer.tag(4, WireType.Varint).int64(message.revision);
+        let u = options.writeUnknownFields;
+        if (u !== false)
+            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
+        return writer;
+    }
+}
+/**
+ * @generated MessageType for protobuf message resources.notifications.events.AccountNotificationSettings
+ */
+export const AccountNotificationSettings = new AccountNotificationSettings$Type();
+// @generated message type with reflection information, may provide speed optimized methods
+class AccountEvent$Type extends MessageType<AccountEvent> {
+    constructor() {
+        super("resources.notifications.events.AccountEvent", [
+            { no: 1, name: "notification_settings", kind: "message", T: () => AccountNotificationSettings }
+        ]);
+    }
+    create(value?: PartialMessage<AccountEvent>): AccountEvent {
+        const message = globalThis.Object.create((this.messagePrototype!));
+        if (value !== undefined)
+            reflectionMergePartial<AccountEvent>(this, message, value);
+        return message;
+    }
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: AccountEvent): AccountEvent {
+        let message = target ?? this.create(), end = reader.pos + length;
+        while (reader.pos < end) {
+            let [fieldNo, wireType] = reader.tag();
+            switch (fieldNo) {
+                case /* resources.notifications.events.AccountNotificationSettings notification_settings */ 1:
+                    message.notificationSettings = AccountNotificationSettings.internalBinaryRead(reader, reader.uint32(), options, message.notificationSettings);
+                    break;
+                default:
+                    let u = options.readUnknownField;
+                    if (u === "throw")
+                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
+                    let d = reader.skip(wireType);
+                    if (u !== false)
+                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
+            }
+        }
+        return message;
+    }
+    internalBinaryWrite(message: AccountEvent, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
+        /* resources.notifications.events.AccountNotificationSettings notification_settings = 1; */
+        if (message.notificationSettings)
+            AccountNotificationSettings.internalBinaryWrite(message.notificationSettings, writer.tag(1, WireType.LengthDelimited).fork(), options).join();
+        let u = options.writeUnknownFields;
+        if (u !== false)
+            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
+        return writer;
+    }
+}
+/**
+ * @generated MessageType for protobuf message resources.notifications.events.AccountEvent
+ */
+export const AccountEvent = new AccountEvent$Type();
 // @generated message type with reflection information, may provide speed optimized methods
 class JobEvent$Type extends MessageType<JobEvent> {
     constructor() {

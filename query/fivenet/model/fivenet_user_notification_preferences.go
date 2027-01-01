@@ -12,12 +12,13 @@ import (
 )
 
 type FivenetUserNotificationPreferences struct {
-	UserID       int32     `sql:"primary_key" json:"user_id"`
-	Category     int16     `sql:"primary_key" json:"category"`
-	Kind         int16     `sql:"primary_key" json:"kind"`
-	InboxEnabled *bool     `json:"inbox_enabled"`
-	ToastEnabled *bool     `json:"toast_enabled"`
-	SoundEnabled *bool     `json:"sound_enabled"`
-	CreatedAt    time.Time `json:"created_at"`
-	UpdatedAt    time.Time `json:"updated_at"`
+	UserID         int32     `sql:"primary_key" json:"user_id"`
+	Category       int16     `sql:"primary_key" json:"category"`
+	Kind           int16     `sql:"primary_key" json:"kind"`
+	InboxEnabled   *bool     `json:"inbox_enabled"`
+	ToastEnabled   *bool     `json:"toast_enabled"`
+	SoundEnabled   *bool     `json:"sound_enabled"`
+	DiscordEnabled *bool     `json:"discord_enabled"`
+	CreatedAt      time.Time `json:"created_at"`
+	UpdatedAt      time.Time `json:"updated_at"`
 }

@@ -43,6 +43,17 @@ enum NotificationKind {
   NOTIFICATION_KIND_DOCUMENT_REQUEST_CREATED = 6;
   NOTIFICATION_KIND_DOCUMENT_REQUEST_DECIDED = 7;
   NOTIFICATION_KIND_DOCUMENT_REQUEST_CANCELLED = 8;
+  NOTIFICATION_KIND_CALENDAR_ENTRY_SHARED = 9;
+  NOTIFICATION_KIND_DOCUMENT_RELATION_MENTIONED = 10;
+  NOTIFICATION_KIND_DOCUMENT_ACCESS_GRANTED = 11;
+  NOTIFICATION_KIND_MAILER_MESSAGE_RECEIVED = 12;
+  NOTIFICATION_KIND_CALENDAR_ENTRY_REMINDER = 13;
+  NOTIFICATION_KIND_QUALIFICATION_RESULT_UPDATED = 14;
+  NOTIFICATION_KIND_QUALIFICATION_RESULT_DELETED = 15;
+  NOTIFICATION_KIND_QUALIFICATION_REQUEST_UPDATED = 16;
+  NOTIFICATION_KIND_QUALIFICATION_REQUEST_ACCEPTED = 17;
+  NOTIFICATION_KIND_QUALIFICATION_REQUEST_DENIED = 18;
+  NOTIFICATION_KIND_QUALIFICATION_REQUEST_DELETED = 19;
 }
 
 // A per-user override for notification delivery. An unspecified category and
@@ -55,6 +66,7 @@ message NotificationPreference {
   optional bool inbox_enabled = 3;
   optional bool toast_enabled = 4;
   optional bool sound_enabled = 5;
+  optional bool discord_enabled = 6;
 }
 
 // Delivery instructions are resolved server-side and are only attached to a
@@ -63,6 +75,7 @@ message NotificationDelivery {
   bool inbox_enabled = 1;
   bool toast_enabled = 2;
   bool sound_enabled = 3;
+  bool discord_enabled = 4;
 }
 
 message Notification {

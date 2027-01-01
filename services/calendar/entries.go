@@ -6,13 +6,13 @@ import (
 	"github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/audit"
 	calendarresource "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/calendar"
 	calendaraccess "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/calendar/access"
-	calendarentries "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/calendar/entries"
 	"github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/timestamp"
 	usershort "github.com/fivenet-app/fivenet/v2026/gen/go/proto/resources/users/short"
 	pbcalendar "github.com/fivenet-app/fivenet/v2026/gen/go/proto/services/calendar"
 	"github.com/fivenet-app/fivenet/v2026/pkg/grpc/auth"
 	"github.com/fivenet-app/fivenet/v2026/pkg/grpc/errswrap"
 	grpc_audit "github.com/fivenet-app/fivenet/v2026/pkg/grpc/interceptors/audit"
+	"github.com/fivenet-app/fivenet/v2026/pkg/notifi"
 	"github.com/fivenet-app/fivenet/v2026/query/fivenet/table"
 	errorscalendar "github.com/fivenet-app/fivenet/v2026/services/calendar/errors"
 	calendarstore "github.com/fivenet-app/fivenet/v2026/stores/calendar"
@@ -53,38 +53,6 @@ func (s *Server) ListCalendarEntries(
 	return &pbcalendar.ListCalendarEntriesResponse{
 		Entries: entries,
 	}, nil
-}
-
-func (s *Server) GetUpcomingEntries(
-	ctx context.Context,
-	req *pbcalendar.GetUpcomingEntriesRequest,
-) (*pbcalendar.GetUpcomingEntriesResponse, error) {
-	userInfo := auth.MustGetUserInfoFromContext(ctx)
-
-	resp := &pbcalendar.GetUpcomingEntriesResponse{
-		Entries: []*calendarentries.CalendarEntry{},
-	}
-	entries, err := s.store.GetUpcomingEntries(
-		ctx,
-		userInfo,
-		calendarstore.GetUpcomingEntriesOptions{Seconds: int64(req.GetSeconds())},
-	)
-	if err != nil {
-		return nil, errswrap.NewError(err, errorscalendar.ErrFailedQuery)
-	}
-
-	entries, err = s.finalizeCalendarEntries(
-		ctx,
-		entries,
-		userInfo,
-	)
-	if err != nil {
-		return nil, errswrap.NewError(err, errorscalendar.ErrFailedQuery)
-	}
-
-	resp.Entries = s.store.FilterUpcomingCalendarEntries(entries, userInfo)
-
-	return resp, nil
 }
 
 func (s *Server) GetCalendarEntry(
@@ -233,6 +201,7 @@ func (s *Server) CreateOrUpdateCalendarEntry(
 		ctx,
 		userInfo,
 		tCalendarEntry.AS("calendar_entry").ID.EQ(mysql.Int64(req.GetEntry().GetId())),
+		tx,
 	)
 	if err != nil {
 		return nil, errswrap.NewError(err, errorscalendar.ErrFailedQuery)
@@ -249,15 +218,14 @@ func (s *Server) CreateOrUpdateCalendarEntry(
 		}
 	}
 
-	if len(newUsers) > 0 {
-		if err := s.sendShareNotifications(ctx, userInfo.GetUserId(), entry, newUsers); err != nil {
-			return nil, errswrap.NewError(err, errorscalendar.ErrFailedQuery)
-		}
+	publish, err := s.prepareShareNotifications(ctx, tx, userInfo.GetUserId(), entry, newUsers)
+	if err != nil {
+		return nil, errswrap.NewError(err, errorscalendar.ErrFailedQuery)
 	}
-
 	if err := tx.Commit(); err != nil {
 		return nil, errswrap.NewError(err, errorscalendar.ErrFailedQuery)
 	}
+	notifi.PublishAfterCommit(ctx, s.logger, "calendar_entry_shared", publish...)
 
 	return &pbcalendar.CreateOrUpdateCalendarEntryResponse{
 		Entry: entry,

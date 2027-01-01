@@ -229,122 +229,6 @@ func (b0 ListCalendarEntriesResponse_builder) Build() *ListCalendarEntriesRespon
 	return m0
 }
 
-type GetUpcomingEntriesRequest struct {
-	state              protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Seconds int32                  `protobuf:"varint,1,opt,name=seconds,proto3"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
-}
-
-func (x *GetUpcomingEntriesRequest) Reset() {
-	*x = GetUpcomingEntriesRequest{}
-	mi := &file_services_calendar_entries_proto_msgTypes[2]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetUpcomingEntriesRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetUpcomingEntriesRequest) ProtoMessage() {}
-
-func (x *GetUpcomingEntriesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_services_calendar_entries_proto_msgTypes[2]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *GetUpcomingEntriesRequest) GetSeconds() int32 {
-	if x != nil {
-		return x.xxx_hidden_Seconds
-	}
-	return 0
-}
-
-func (x *GetUpcomingEntriesRequest) SetSeconds(v int32) {
-	x.xxx_hidden_Seconds = v
-}
-
-type GetUpcomingEntriesRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Seconds int32
-}
-
-func (b0 GetUpcomingEntriesRequest_builder) Build() *GetUpcomingEntriesRequest {
-	m0 := &GetUpcomingEntriesRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Seconds = b.Seconds
-	return m0
-}
-
-type GetUpcomingEntriesResponse struct {
-	state              protoimpl.MessageState    `protogen:"opaque.v1"`
-	xxx_hidden_Entries *[]*entries.CalendarEntry `protobuf:"bytes,1,rep,name=entries,proto3"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
-}
-
-func (x *GetUpcomingEntriesResponse) Reset() {
-	*x = GetUpcomingEntriesResponse{}
-	mi := &file_services_calendar_entries_proto_msgTypes[3]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetUpcomingEntriesResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetUpcomingEntriesResponse) ProtoMessage() {}
-
-func (x *GetUpcomingEntriesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_services_calendar_entries_proto_msgTypes[3]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *GetUpcomingEntriesResponse) GetEntries() []*entries.CalendarEntry {
-	if x != nil {
-		if x.xxx_hidden_Entries != nil {
-			return *x.xxx_hidden_Entries
-		}
-	}
-	return nil
-}
-
-func (x *GetUpcomingEntriesResponse) SetEntries(v []*entries.CalendarEntry) {
-	x.xxx_hidden_Entries = &v
-}
-
-type GetUpcomingEntriesResponse_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Entries []*entries.CalendarEntry
-}
-
-func (b0 GetUpcomingEntriesResponse_builder) Build() *GetUpcomingEntriesResponse {
-	m0 := &GetUpcomingEntriesResponse{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Entries = &b.Entries
-	return m0
-}
-
 type GetCalendarEntryRequest struct {
 	state              protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_EntryId int64                  `protobuf:"varint,1,opt,name=entry_id,json=entryId,proto3"`
@@ -354,7 +238,7 @@ type GetCalendarEntryRequest struct {
 
 func (x *GetCalendarEntryRequest) Reset() {
 	*x = GetCalendarEntryRequest{}
-	mi := &file_services_calendar_entries_proto_msgTypes[4]
+	mi := &file_services_calendar_entries_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -366,7 +250,7 @@ func (x *GetCalendarEntryRequest) String() string {
 func (*GetCalendarEntryRequest) ProtoMessage() {}
 
 func (x *GetCalendarEntryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_services_calendar_entries_proto_msgTypes[4]
+	mi := &file_services_calendar_entries_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -411,7 +295,7 @@ type GetCalendarEntryResponse struct {
 
 func (x *GetCalendarEntryResponse) Reset() {
 	*x = GetCalendarEntryResponse{}
-	mi := &file_services_calendar_entries_proto_msgTypes[5]
+	mi := &file_services_calendar_entries_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -423,7 +307,7 @@ func (x *GetCalendarEntryResponse) String() string {
 func (*GetCalendarEntryResponse) ProtoMessage() {}
 
 func (x *GetCalendarEntryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_services_calendar_entries_proto_msgTypes[5]
+	mi := &file_services_calendar_entries_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -480,7 +364,7 @@ type CreateOrUpdateCalendarEntryRequest struct {
 
 func (x *CreateOrUpdateCalendarEntryRequest) Reset() {
 	*x = CreateOrUpdateCalendarEntryRequest{}
-	mi := &file_services_calendar_entries_proto_msgTypes[6]
+	mi := &file_services_calendar_entries_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -492,7 +376,7 @@ func (x *CreateOrUpdateCalendarEntryRequest) String() string {
 func (*CreateOrUpdateCalendarEntryRequest) ProtoMessage() {}
 
 func (x *CreateOrUpdateCalendarEntryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_services_calendar_entries_proto_msgTypes[6]
+	mi := &file_services_calendar_entries_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -561,7 +445,7 @@ type CreateOrUpdateCalendarEntryResponse struct {
 
 func (x *CreateOrUpdateCalendarEntryResponse) Reset() {
 	*x = CreateOrUpdateCalendarEntryResponse{}
-	mi := &file_services_calendar_entries_proto_msgTypes[7]
+	mi := &file_services_calendar_entries_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -573,7 +457,7 @@ func (x *CreateOrUpdateCalendarEntryResponse) String() string {
 func (*CreateOrUpdateCalendarEntryResponse) ProtoMessage() {}
 
 func (x *CreateOrUpdateCalendarEntryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_services_calendar_entries_proto_msgTypes[7]
+	mi := &file_services_calendar_entries_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -629,7 +513,7 @@ type DeleteCalendarEntryRequest struct {
 
 func (x *DeleteCalendarEntryRequest) Reset() {
 	*x = DeleteCalendarEntryRequest{}
-	mi := &file_services_calendar_entries_proto_msgTypes[8]
+	mi := &file_services_calendar_entries_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -641,7 +525,7 @@ func (x *DeleteCalendarEntryRequest) String() string {
 func (*DeleteCalendarEntryRequest) ProtoMessage() {}
 
 func (x *DeleteCalendarEntryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_services_calendar_entries_proto_msgTypes[8]
+	mi := &file_services_calendar_entries_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -685,7 +569,7 @@ type DeleteCalendarEntryResponse struct {
 
 func (x *DeleteCalendarEntryResponse) Reset() {
 	*x = DeleteCalendarEntryResponse{}
-	mi := &file_services_calendar_entries_proto_msgTypes[9]
+	mi := &file_services_calendar_entries_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -697,7 +581,7 @@ func (x *DeleteCalendarEntryResponse) String() string {
 func (*DeleteCalendarEntryResponse) ProtoMessage() {}
 
 func (x *DeleteCalendarEntryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_services_calendar_entries_proto_msgTypes[9]
+	mi := &file_services_calendar_entries_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -730,7 +614,7 @@ type ShareCalendarEntryRequest struct {
 
 func (x *ShareCalendarEntryRequest) Reset() {
 	*x = ShareCalendarEntryRequest{}
-	mi := &file_services_calendar_entries_proto_msgTypes[10]
+	mi := &file_services_calendar_entries_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -742,7 +626,7 @@ func (x *ShareCalendarEntryRequest) String() string {
 func (*ShareCalendarEntryRequest) ProtoMessage() {}
 
 func (x *ShareCalendarEntryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_services_calendar_entries_proto_msgTypes[10]
+	mi := &file_services_calendar_entries_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -799,7 +683,7 @@ type ShareCalendarEntryResponse struct {
 
 func (x *ShareCalendarEntryResponse) Reset() {
 	*x = ShareCalendarEntryResponse{}
-	mi := &file_services_calendar_entries_proto_msgTypes[11]
+	mi := &file_services_calendar_entries_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -811,7 +695,7 @@ func (x *ShareCalendarEntryResponse) String() string {
 func (*ShareCalendarEntryResponse) ProtoMessage() {}
 
 func (x *ShareCalendarEntryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_services_calendar_entries_proto_msgTypes[11]
+	mi := &file_services_calendar_entries_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -834,6 +718,250 @@ func (b0 ShareCalendarEntryResponse_builder) Build() *ShareCalendarEntryResponse
 	return m0
 }
 
+// Personal reminder settings are scoped to the currently selected character.
+type GetCalendarReminderSettingsRequest struct {
+	state         protoimpl.MessageState `protogen:"opaque.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetCalendarReminderSettingsRequest) Reset() {
+	*x = GetCalendarReminderSettingsRequest{}
+	mi := &file_services_calendar_entries_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetCalendarReminderSettingsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetCalendarReminderSettingsRequest) ProtoMessage() {}
+
+func (x *GetCalendarReminderSettingsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_services_calendar_entries_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+type GetCalendarReminderSettingsRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+}
+
+func (b0 GetCalendarReminderSettingsRequest_builder) Build() *GetCalendarReminderSettingsRequest {
+	m0 := &GetCalendarReminderSettingsRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	return m0
+}
+
+type GetCalendarReminderSettingsResponse struct {
+	state                    protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_ReminderTimes []int32                `protobuf:"varint,1,rep,packed,name=reminder_times,json=reminderTimes,proto3"`
+	xxx_hidden_Initialized   bool                   `protobuf:"varint,2,opt,name=initialized,proto3"`
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
+}
+
+func (x *GetCalendarReminderSettingsResponse) Reset() {
+	*x = GetCalendarReminderSettingsResponse{}
+	mi := &file_services_calendar_entries_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetCalendarReminderSettingsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetCalendarReminderSettingsResponse) ProtoMessage() {}
+
+func (x *GetCalendarReminderSettingsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_services_calendar_entries_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *GetCalendarReminderSettingsResponse) GetReminderTimes() []int32 {
+	if x != nil {
+		return x.xxx_hidden_ReminderTimes
+	}
+	return nil
+}
+
+func (x *GetCalendarReminderSettingsResponse) GetInitialized() bool {
+	if x != nil {
+		return x.xxx_hidden_Initialized
+	}
+	return false
+}
+
+func (x *GetCalendarReminderSettingsResponse) SetReminderTimes(v []int32) {
+	x.xxx_hidden_ReminderTimes = v
+}
+
+func (x *GetCalendarReminderSettingsResponse) SetInitialized(v bool) {
+	x.xxx_hidden_Initialized = v
+}
+
+type GetCalendarReminderSettingsResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	ReminderTimes []int32
+	Initialized   bool
+}
+
+func (b0 GetCalendarReminderSettingsResponse_builder) Build() *GetCalendarReminderSettingsResponse {
+	m0 := &GetCalendarReminderSettingsResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_ReminderTimes = b.ReminderTimes
+	x.xxx_hidden_Initialized = b.Initialized
+	return m0
+}
+
+type SetCalendarReminderSettingsRequest struct {
+	state                     protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_ReminderTimes  []int32                `protobuf:"varint,1,rep,packed,name=reminder_times,json=reminderTimes,proto3"`
+	xxx_hidden_InitializeOnly bool                   `protobuf:"varint,2,opt,name=initialize_only,json=initializeOnly,proto3"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
+}
+
+func (x *SetCalendarReminderSettingsRequest) Reset() {
+	*x = SetCalendarReminderSettingsRequest{}
+	mi := &file_services_calendar_entries_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetCalendarReminderSettingsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetCalendarReminderSettingsRequest) ProtoMessage() {}
+
+func (x *SetCalendarReminderSettingsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_services_calendar_entries_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *SetCalendarReminderSettingsRequest) GetReminderTimes() []int32 {
+	if x != nil {
+		return x.xxx_hidden_ReminderTimes
+	}
+	return nil
+}
+
+func (x *SetCalendarReminderSettingsRequest) GetInitializeOnly() bool {
+	if x != nil {
+		return x.xxx_hidden_InitializeOnly
+	}
+	return false
+}
+
+func (x *SetCalendarReminderSettingsRequest) SetReminderTimes(v []int32) {
+	x.xxx_hidden_ReminderTimes = v
+}
+
+func (x *SetCalendarReminderSettingsRequest) SetInitializeOnly(v bool) {
+	x.xxx_hidden_InitializeOnly = v
+}
+
+type SetCalendarReminderSettingsRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	ReminderTimes []int32
+	// When set, initialize only if no settings row exists (for local migration).
+	InitializeOnly bool
+}
+
+func (b0 SetCalendarReminderSettingsRequest_builder) Build() *SetCalendarReminderSettingsRequest {
+	m0 := &SetCalendarReminderSettingsRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_ReminderTimes = b.ReminderTimes
+	x.xxx_hidden_InitializeOnly = b.InitializeOnly
+	return m0
+}
+
+type SetCalendarReminderSettingsResponse struct {
+	state                    protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_ReminderTimes []int32                `protobuf:"varint,1,rep,packed,name=reminder_times,json=reminderTimes,proto3"`
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
+}
+
+func (x *SetCalendarReminderSettingsResponse) Reset() {
+	*x = SetCalendarReminderSettingsResponse{}
+	mi := &file_services_calendar_entries_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetCalendarReminderSettingsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetCalendarReminderSettingsResponse) ProtoMessage() {}
+
+func (x *SetCalendarReminderSettingsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_services_calendar_entries_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *SetCalendarReminderSettingsResponse) GetReminderTimes() []int32 {
+	if x != nil {
+		return x.xxx_hidden_ReminderTimes
+	}
+	return nil
+}
+
+func (x *SetCalendarReminderSettingsResponse) SetReminderTimes(v []int32) {
+	x.xxx_hidden_ReminderTimes = v
+}
+
+type SetCalendarReminderSettingsResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	ReminderTimes []int32
+}
+
+func (b0 SetCalendarReminderSettingsResponse_builder) Build() *SetCalendarReminderSettingsResponse {
+	m0 := &SetCalendarReminderSettingsResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_ReminderTimes = b.ReminderTimes
+	return m0
+}
+
 type ListCalendarEntryRSVPRequest struct {
 	state                 protoimpl.MessageState      `protogen:"opaque.v1"`
 	xxx_hidden_Pagination *database.PaginationRequest `protobuf:"bytes,1,opt,name=pagination,proto3"`
@@ -844,7 +972,7 @@ type ListCalendarEntryRSVPRequest struct {
 
 func (x *ListCalendarEntryRSVPRequest) Reset() {
 	*x = ListCalendarEntryRSVPRequest{}
-	mi := &file_services_calendar_entries_proto_msgTypes[12]
+	mi := &file_services_calendar_entries_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -856,7 +984,7 @@ func (x *ListCalendarEntryRSVPRequest) String() string {
 func (*ListCalendarEntryRSVPRequest) ProtoMessage() {}
 
 func (x *ListCalendarEntryRSVPRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_services_calendar_entries_proto_msgTypes[12]
+	mi := &file_services_calendar_entries_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -926,7 +1054,7 @@ type ListCalendarEntryRSVPResponse struct {
 
 func (x *ListCalendarEntryRSVPResponse) Reset() {
 	*x = ListCalendarEntryRSVPResponse{}
-	mi := &file_services_calendar_entries_proto_msgTypes[13]
+	mi := &file_services_calendar_entries_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -938,7 +1066,7 @@ func (x *ListCalendarEntryRSVPResponse) String() string {
 func (*ListCalendarEntryRSVPResponse) ProtoMessage() {}
 
 func (x *ListCalendarEntryRSVPResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_services_calendar_entries_proto_msgTypes[13]
+	mi := &file_services_calendar_entries_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1014,7 +1142,7 @@ type RSVPCalendarEntryRequest struct {
 
 func (x *RSVPCalendarEntryRequest) Reset() {
 	*x = RSVPCalendarEntryRequest{}
-	mi := &file_services_calendar_entries_proto_msgTypes[14]
+	mi := &file_services_calendar_entries_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1026,7 +1154,7 @@ func (x *RSVPCalendarEntryRequest) String() string {
 func (*RSVPCalendarEntryRequest) ProtoMessage() {}
 
 func (x *RSVPCalendarEntryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_services_calendar_entries_proto_msgTypes[14]
+	mi := &file_services_calendar_entries_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1156,7 +1284,7 @@ type RSVPCalendarEntryResponse struct {
 
 func (x *RSVPCalendarEntryResponse) Reset() {
 	*x = RSVPCalendarEntryResponse{}
-	mi := &file_services_calendar_entries_proto_msgTypes[15]
+	mi := &file_services_calendar_entries_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1168,7 +1296,7 @@ func (x *RSVPCalendarEntryResponse) String() string {
 func (*RSVPCalendarEntryResponse) ProtoMessage() {}
 
 func (x *RSVPCalendarEntryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_services_calendar_entries_proto_msgTypes[15]
+	mi := &file_services_calendar_entries_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1230,10 +1358,6 @@ const file_services_calendar_entries_proto_rawDesc = "" +
 	"\f_show_hiddenB\b\n" +
 	"\x06_after\"b\n" +
 	"\x1bListCalendarEntriesResponse\x12C\n" +
-	"\aentries\x18\x01 \x03(\v2).resources.calendar.entries.CalendarEntryR\aentries\"5\n" +
-	"\x19GetUpcomingEntriesRequest\x12\x18\n" +
-	"\aseconds\x18\x01 \x01(\x05R\aseconds\"a\n" +
-	"\x1aGetUpcomingEntriesResponse\x12C\n" +
 	"\aentries\x18\x01 \x03(\v2).resources.calendar.entries.CalendarEntryR\aentries\"4\n" +
 	"\x17GetCalendarEntryRequest\x12\x19\n" +
 	"\bentry_id\x18\x01 \x01(\x03R\aentryId\"[\n" +
@@ -1250,7 +1374,16 @@ const file_services_calendar_entries_proto_rawDesc = "" +
 	"\x19ShareCalendarEntryRequest\x12\x19\n" +
 	"\bentry_id\x18\x01 \x01(\x03R\aentryId\x12#\n" +
 	"\buser_ids\x18\x02 \x03(\x05B\b\xbaH\x05\x92\x01\x02\x10\x19R\auserIds\"\x1c\n" +
-	"\x1aShareCalendarEntryResponse\"\x8f\x01\n" +
+	"\x1aShareCalendarEntryResponse\"$\n" +
+	"\"GetCalendarReminderSettingsRequest\"n\n" +
+	"#GetCalendarReminderSettingsResponse\x12%\n" +
+	"\x0ereminder_times\x18\x01 \x03(\x05R\rreminderTimes\x12 \n" +
+	"\vinitialized\x18\x02 \x01(\bR\vinitialized\"~\n" +
+	"\"SetCalendarReminderSettingsRequest\x12/\n" +
+	"\x0ereminder_times\x18\x01 \x03(\x05B\b\xbaH\x05\x92\x01\x02\x10\x06R\rreminderTimes\x12'\n" +
+	"\x0finitialize_only\x18\x02 \x01(\bR\x0einitializeOnly\"L\n" +
+	"#SetCalendarReminderSettingsResponse\x12%\n" +
+	"\x0ereminder_times\x18\x01 \x03(\x05R\rreminderTimes\"\x8f\x01\n" +
 	"\x1cListCalendarEntryRSVPRequest\x12T\n" +
 	"\n" +
 	"pagination\x18\x01 \x01(\v2,.resources.common.database.PaginationRequestB\x06\xbaH\x03\xc8\x01\x01R\n" +
@@ -1270,10 +1403,12 @@ const file_services_calendar_entries_proto_rawDesc = "" +
 	"\x0f_occurrence_key\"o\n" +
 	"\x19RSVPCalendarEntryResponse\x12H\n" +
 	"\x05entry\x18\x01 \x01(\v2-.resources.calendar.entries.CalendarEntryRSVPH\x00R\x05entry\x88\x01\x01B\b\n" +
-	"\x06_entry2\xd6\b\n" +
-	"\x0eEntriesService\x12\x81\x01\n" +
-	"\x13ListCalendarEntries\x12-.services.calendar.ListCalendarEntriesRequest\x1a..services.calendar.ListCalendarEntriesResponse\"\v\xd2\xf3\x18\a\b\x01\"\x03Any\x12~\n" +
-	"\x12GetUpcomingEntries\x12,.services.calendar.GetUpcomingEntriesRequest\x1a-.services.calendar.GetUpcomingEntriesResponse\"\v\xd2\xf3\x18\a\b\x01\"\x03Any\x12x\n" +
+	"\x06_entry2\x8e\n" +
+	"\n" +
+	"\x0eEntriesService\x12\x99\x01\n" +
+	"\x1bGetCalendarReminderSettings\x125.services.calendar.GetCalendarReminderSettingsRequest\x1a6.services.calendar.GetCalendarReminderSettingsResponse\"\v\xd2\xf3\x18\a\b\x01\"\x03Any\x12\x99\x01\n" +
+	"\x1bSetCalendarReminderSettings\x125.services.calendar.SetCalendarReminderSettingsRequest\x1a6.services.calendar.SetCalendarReminderSettingsResponse\"\v\xd2\xf3\x18\a\b\x01\"\x03Any\x12\x81\x01\n" +
+	"\x13ListCalendarEntries\x12-.services.calendar.ListCalendarEntriesRequest\x1a..services.calendar.ListCalendarEntriesResponse\"\v\xd2\xf3\x18\a\b\x01\"\x03Any\x12x\n" +
 	"\x10GetCalendarEntry\x12*.services.calendar.GetCalendarEntryRequest\x1a+.services.calendar.GetCalendarEntryResponse\"\v\xd2\xf3\x18\a\b\x01\"\x03Any\x12\x99\x01\n" +
 	"\x1bCreateOrUpdateCalendarEntry\x125.services.calendar.CreateOrUpdateCalendarEntryRequest\x1a6.services.calendar.CreateOrUpdateCalendarEntryResponse\"\v\xd2\xf3\x18\a\b\x01\"\x03Any\x12\x81\x01\n" +
 	"\x13DeleteCalendarEntry\x12-.services.calendar.DeleteCalendarEntryRequest\x1a..services.calendar.DeleteCalendarEntryResponse\"\v\xd2\xf3\x18\a\b\x01\"\x03Any\x12~\n" +
@@ -1281,63 +1416,66 @@ const file_services_calendar_entries_proto_rawDesc = "" +
 	"\x15ListCalendarEntryRSVP\x12/.services.calendar.ListCalendarEntryRSVPRequest\x1a0.services.calendar.ListCalendarEntryRSVPResponse\"\v\xd2\xf3\x18\a\b\x01\"\x03Any\x12{\n" +
 	"\x11RSVPCalendarEntry\x12+.services.calendar.RSVPCalendarEntryRequest\x1a,.services.calendar.RSVPCalendarEntryResponse\"\v\xd2\xf3\x18\a\b\x01\"\x03Any\x1a\x1f\xea\xf3\x18\x1b\x1a\bcalendar\"\x0fCalendarServiceBNZLgithub.com/fivenet-app/fivenet/v2026/gen/go/proto/services/calendar;calendarb\x06proto3"
 
-var file_services_calendar_entries_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
+var file_services_calendar_entries_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
 var file_services_calendar_entries_proto_goTypes = []any{
 	(*ListCalendarEntriesRequest)(nil),          // 0: services.calendar.ListCalendarEntriesRequest
 	(*ListCalendarEntriesResponse)(nil),         // 1: services.calendar.ListCalendarEntriesResponse
-	(*GetUpcomingEntriesRequest)(nil),           // 2: services.calendar.GetUpcomingEntriesRequest
-	(*GetUpcomingEntriesResponse)(nil),          // 3: services.calendar.GetUpcomingEntriesResponse
-	(*GetCalendarEntryRequest)(nil),             // 4: services.calendar.GetCalendarEntryRequest
-	(*GetCalendarEntryResponse)(nil),            // 5: services.calendar.GetCalendarEntryResponse
-	(*CreateOrUpdateCalendarEntryRequest)(nil),  // 6: services.calendar.CreateOrUpdateCalendarEntryRequest
-	(*CreateOrUpdateCalendarEntryResponse)(nil), // 7: services.calendar.CreateOrUpdateCalendarEntryResponse
-	(*DeleteCalendarEntryRequest)(nil),          // 8: services.calendar.DeleteCalendarEntryRequest
-	(*DeleteCalendarEntryResponse)(nil),         // 9: services.calendar.DeleteCalendarEntryResponse
-	(*ShareCalendarEntryRequest)(nil),           // 10: services.calendar.ShareCalendarEntryRequest
-	(*ShareCalendarEntryResponse)(nil),          // 11: services.calendar.ShareCalendarEntryResponse
-	(*ListCalendarEntryRSVPRequest)(nil),        // 12: services.calendar.ListCalendarEntryRSVPRequest
-	(*ListCalendarEntryRSVPResponse)(nil),       // 13: services.calendar.ListCalendarEntryRSVPResponse
-	(*RSVPCalendarEntryRequest)(nil),            // 14: services.calendar.RSVPCalendarEntryRequest
-	(*RSVPCalendarEntryResponse)(nil),           // 15: services.calendar.RSVPCalendarEntryResponse
-	(*timestamp.Timestamp)(nil),                 // 16: resources.timestamp.Timestamp
-	(*entries.CalendarEntry)(nil),               // 17: resources.calendar.entries.CalendarEntry
-	(*database.PaginationRequest)(nil),          // 18: resources.common.database.PaginationRequest
-	(*database.PaginationResponse)(nil),         // 19: resources.common.database.PaginationResponse
-	(*entries.CalendarEntryRSVP)(nil),           // 20: resources.calendar.entries.CalendarEntryRSVP
+	(*GetCalendarEntryRequest)(nil),             // 2: services.calendar.GetCalendarEntryRequest
+	(*GetCalendarEntryResponse)(nil),            // 3: services.calendar.GetCalendarEntryResponse
+	(*CreateOrUpdateCalendarEntryRequest)(nil),  // 4: services.calendar.CreateOrUpdateCalendarEntryRequest
+	(*CreateOrUpdateCalendarEntryResponse)(nil), // 5: services.calendar.CreateOrUpdateCalendarEntryResponse
+	(*DeleteCalendarEntryRequest)(nil),          // 6: services.calendar.DeleteCalendarEntryRequest
+	(*DeleteCalendarEntryResponse)(nil),         // 7: services.calendar.DeleteCalendarEntryResponse
+	(*ShareCalendarEntryRequest)(nil),           // 8: services.calendar.ShareCalendarEntryRequest
+	(*ShareCalendarEntryResponse)(nil),          // 9: services.calendar.ShareCalendarEntryResponse
+	(*GetCalendarReminderSettingsRequest)(nil),  // 10: services.calendar.GetCalendarReminderSettingsRequest
+	(*GetCalendarReminderSettingsResponse)(nil), // 11: services.calendar.GetCalendarReminderSettingsResponse
+	(*SetCalendarReminderSettingsRequest)(nil),  // 12: services.calendar.SetCalendarReminderSettingsRequest
+	(*SetCalendarReminderSettingsResponse)(nil), // 13: services.calendar.SetCalendarReminderSettingsResponse
+	(*ListCalendarEntryRSVPRequest)(nil),        // 14: services.calendar.ListCalendarEntryRSVPRequest
+	(*ListCalendarEntryRSVPResponse)(nil),       // 15: services.calendar.ListCalendarEntryRSVPResponse
+	(*RSVPCalendarEntryRequest)(nil),            // 16: services.calendar.RSVPCalendarEntryRequest
+	(*RSVPCalendarEntryResponse)(nil),           // 17: services.calendar.RSVPCalendarEntryResponse
+	(*timestamp.Timestamp)(nil),                 // 18: resources.timestamp.Timestamp
+	(*entries.CalendarEntry)(nil),               // 19: resources.calendar.entries.CalendarEntry
+	(*database.PaginationRequest)(nil),          // 20: resources.common.database.PaginationRequest
+	(*database.PaginationResponse)(nil),         // 21: resources.common.database.PaginationResponse
+	(*entries.CalendarEntryRSVP)(nil),           // 22: resources.calendar.entries.CalendarEntryRSVP
 }
 var file_services_calendar_entries_proto_depIdxs = []int32{
-	16, // 0: services.calendar.ListCalendarEntriesRequest.after:type_name -> resources.timestamp.Timestamp
-	17, // 1: services.calendar.ListCalendarEntriesResponse.entries:type_name -> resources.calendar.entries.CalendarEntry
-	17, // 2: services.calendar.GetUpcomingEntriesResponse.entries:type_name -> resources.calendar.entries.CalendarEntry
-	17, // 3: services.calendar.GetCalendarEntryResponse.entry:type_name -> resources.calendar.entries.CalendarEntry
-	17, // 4: services.calendar.CreateOrUpdateCalendarEntryRequest.entry:type_name -> resources.calendar.entries.CalendarEntry
-	17, // 5: services.calendar.CreateOrUpdateCalendarEntryResponse.entry:type_name -> resources.calendar.entries.CalendarEntry
-	18, // 6: services.calendar.ListCalendarEntryRSVPRequest.pagination:type_name -> resources.common.database.PaginationRequest
-	19, // 7: services.calendar.ListCalendarEntryRSVPResponse.pagination:type_name -> resources.common.database.PaginationResponse
-	20, // 8: services.calendar.ListCalendarEntryRSVPResponse.entries:type_name -> resources.calendar.entries.CalendarEntryRSVP
-	20, // 9: services.calendar.RSVPCalendarEntryRequest.entry:type_name -> resources.calendar.entries.CalendarEntryRSVP
-	20, // 10: services.calendar.RSVPCalendarEntryResponse.entry:type_name -> resources.calendar.entries.CalendarEntryRSVP
-	0,  // 11: services.calendar.EntriesService.ListCalendarEntries:input_type -> services.calendar.ListCalendarEntriesRequest
-	2,  // 12: services.calendar.EntriesService.GetUpcomingEntries:input_type -> services.calendar.GetUpcomingEntriesRequest
-	4,  // 13: services.calendar.EntriesService.GetCalendarEntry:input_type -> services.calendar.GetCalendarEntryRequest
-	6,  // 14: services.calendar.EntriesService.CreateOrUpdateCalendarEntry:input_type -> services.calendar.CreateOrUpdateCalendarEntryRequest
-	8,  // 15: services.calendar.EntriesService.DeleteCalendarEntry:input_type -> services.calendar.DeleteCalendarEntryRequest
-	10, // 16: services.calendar.EntriesService.ShareCalendarEntry:input_type -> services.calendar.ShareCalendarEntryRequest
-	12, // 17: services.calendar.EntriesService.ListCalendarEntryRSVP:input_type -> services.calendar.ListCalendarEntryRSVPRequest
-	14, // 18: services.calendar.EntriesService.RSVPCalendarEntry:input_type -> services.calendar.RSVPCalendarEntryRequest
-	1,  // 19: services.calendar.EntriesService.ListCalendarEntries:output_type -> services.calendar.ListCalendarEntriesResponse
-	3,  // 20: services.calendar.EntriesService.GetUpcomingEntries:output_type -> services.calendar.GetUpcomingEntriesResponse
-	5,  // 21: services.calendar.EntriesService.GetCalendarEntry:output_type -> services.calendar.GetCalendarEntryResponse
-	7,  // 22: services.calendar.EntriesService.CreateOrUpdateCalendarEntry:output_type -> services.calendar.CreateOrUpdateCalendarEntryResponse
-	9,  // 23: services.calendar.EntriesService.DeleteCalendarEntry:output_type -> services.calendar.DeleteCalendarEntryResponse
-	11, // 24: services.calendar.EntriesService.ShareCalendarEntry:output_type -> services.calendar.ShareCalendarEntryResponse
-	13, // 25: services.calendar.EntriesService.ListCalendarEntryRSVP:output_type -> services.calendar.ListCalendarEntryRSVPResponse
-	15, // 26: services.calendar.EntriesService.RSVPCalendarEntry:output_type -> services.calendar.RSVPCalendarEntryResponse
-	19, // [19:27] is the sub-list for method output_type
-	11, // [11:19] is the sub-list for method input_type
-	11, // [11:11] is the sub-list for extension type_name
-	11, // [11:11] is the sub-list for extension extendee
-	0,  // [0:11] is the sub-list for field type_name
+	18, // 0: services.calendar.ListCalendarEntriesRequest.after:type_name -> resources.timestamp.Timestamp
+	19, // 1: services.calendar.ListCalendarEntriesResponse.entries:type_name -> resources.calendar.entries.CalendarEntry
+	19, // 2: services.calendar.GetCalendarEntryResponse.entry:type_name -> resources.calendar.entries.CalendarEntry
+	19, // 3: services.calendar.CreateOrUpdateCalendarEntryRequest.entry:type_name -> resources.calendar.entries.CalendarEntry
+	19, // 4: services.calendar.CreateOrUpdateCalendarEntryResponse.entry:type_name -> resources.calendar.entries.CalendarEntry
+	20, // 5: services.calendar.ListCalendarEntryRSVPRequest.pagination:type_name -> resources.common.database.PaginationRequest
+	21, // 6: services.calendar.ListCalendarEntryRSVPResponse.pagination:type_name -> resources.common.database.PaginationResponse
+	22, // 7: services.calendar.ListCalendarEntryRSVPResponse.entries:type_name -> resources.calendar.entries.CalendarEntryRSVP
+	22, // 8: services.calendar.RSVPCalendarEntryRequest.entry:type_name -> resources.calendar.entries.CalendarEntryRSVP
+	22, // 9: services.calendar.RSVPCalendarEntryResponse.entry:type_name -> resources.calendar.entries.CalendarEntryRSVP
+	10, // 10: services.calendar.EntriesService.GetCalendarReminderSettings:input_type -> services.calendar.GetCalendarReminderSettingsRequest
+	12, // 11: services.calendar.EntriesService.SetCalendarReminderSettings:input_type -> services.calendar.SetCalendarReminderSettingsRequest
+	0,  // 12: services.calendar.EntriesService.ListCalendarEntries:input_type -> services.calendar.ListCalendarEntriesRequest
+	2,  // 13: services.calendar.EntriesService.GetCalendarEntry:input_type -> services.calendar.GetCalendarEntryRequest
+	4,  // 14: services.calendar.EntriesService.CreateOrUpdateCalendarEntry:input_type -> services.calendar.CreateOrUpdateCalendarEntryRequest
+	6,  // 15: services.calendar.EntriesService.DeleteCalendarEntry:input_type -> services.calendar.DeleteCalendarEntryRequest
+	8,  // 16: services.calendar.EntriesService.ShareCalendarEntry:input_type -> services.calendar.ShareCalendarEntryRequest
+	14, // 17: services.calendar.EntriesService.ListCalendarEntryRSVP:input_type -> services.calendar.ListCalendarEntryRSVPRequest
+	16, // 18: services.calendar.EntriesService.RSVPCalendarEntry:input_type -> services.calendar.RSVPCalendarEntryRequest
+	11, // 19: services.calendar.EntriesService.GetCalendarReminderSettings:output_type -> services.calendar.GetCalendarReminderSettingsResponse
+	13, // 20: services.calendar.EntriesService.SetCalendarReminderSettings:output_type -> services.calendar.SetCalendarReminderSettingsResponse
+	1,  // 21: services.calendar.EntriesService.ListCalendarEntries:output_type -> services.calendar.ListCalendarEntriesResponse
+	3,  // 22: services.calendar.EntriesService.GetCalendarEntry:output_type -> services.calendar.GetCalendarEntryResponse
+	5,  // 23: services.calendar.EntriesService.CreateOrUpdateCalendarEntry:output_type -> services.calendar.CreateOrUpdateCalendarEntryResponse
+	7,  // 24: services.calendar.EntriesService.DeleteCalendarEntry:output_type -> services.calendar.DeleteCalendarEntryResponse
+	9,  // 25: services.calendar.EntriesService.ShareCalendarEntry:output_type -> services.calendar.ShareCalendarEntryResponse
+	15, // 26: services.calendar.EntriesService.ListCalendarEntryRSVP:output_type -> services.calendar.ListCalendarEntryRSVPResponse
+	17, // 27: services.calendar.EntriesService.RSVPCalendarEntry:output_type -> services.calendar.RSVPCalendarEntryResponse
+	19, // [19:28] is the sub-list for method output_type
+	10, // [10:19] is the sub-list for method input_type
+	10, // [10:10] is the sub-list for extension type_name
+	10, // [10:10] is the sub-list for extension extendee
+	0,  // [0:10] is the sub-list for field type_name
 }
 
 func init() { file_services_calendar_entries_proto_init() }
@@ -1346,15 +1484,15 @@ func file_services_calendar_entries_proto_init() {
 		return
 	}
 	file_services_calendar_entries_proto_msgTypes[0].OneofWrappers = []any{}
-	file_services_calendar_entries_proto_msgTypes[14].OneofWrappers = []any{}
-	file_services_calendar_entries_proto_msgTypes[15].OneofWrappers = []any{}
+	file_services_calendar_entries_proto_msgTypes[16].OneofWrappers = []any{}
+	file_services_calendar_entries_proto_msgTypes[17].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_services_calendar_entries_proto_rawDesc), len(file_services_calendar_entries_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   16,
+			NumMessages:   18,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

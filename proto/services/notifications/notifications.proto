@@ -88,6 +88,17 @@ message UpdateNotificationPreferenceResponse {
   repeated resources.notifications.NotificationPreference preferences = 1 [(codegen.itemslen.enabled) = true];
 }
 
+message GetAccountNotificationSettingsRequest {}
+message GetAccountNotificationSettingsResponse {
+  resources.notifications.events.AccountNotificationSettings settings = 1;
+}
+message UpdateAccountNotificationSettingsRequest {
+  optional bool browser_dnd = 1;
+}
+message UpdateAccountNotificationSettingsResponse {
+  resources.notifications.events.AccountNotificationSettings settings = 1;
+}
+
 message StreamRequest {
   oneof data {
     option (buf.validate.oneof).required = true;
@@ -112,6 +123,7 @@ message StreamResponse {
     // Sent immediately after a stream is established so clients can render
     // notification state without waiting for a later event.
     bool notification_state = 9;
+    resources.notifications.events.AccountEvent account_event = 10;
   }
 }
 
@@ -141,6 +153,19 @@ service NotificationsService {
     };
   }
   rpc UpdateNotificationPreference(UpdateNotificationPreferenceRequest) returns (UpdateNotificationPreferenceResponse) {
+    option (codegen.perms.perms) = {
+      enabled: true
+      name: "Any"
+    };
+  }
+
+  rpc GetAccountNotificationSettings(GetAccountNotificationSettingsRequest) returns (GetAccountNotificationSettingsResponse) {
+    option (codegen.perms.perms) = {
+      enabled: true
+      name: "Any"
+    };
+  }
+  rpc UpdateAccountNotificationSettings(UpdateAccountNotificationSettingsRequest) returns (UpdateAccountNotificationSettingsResponse) {
     option (codegen.perms.perms) = {
       enabled: true
       name: "Any"

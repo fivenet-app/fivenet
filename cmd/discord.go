@@ -6,6 +6,7 @@ import (
 	"github.com/fivenet-app/fivenet/v2026/pkg/discord"
 	discordcalendarreminders "github.com/fivenet-app/fivenet/v2026/pkg/discord/calendarreminders"
 	"github.com/fivenet-app/fivenet/v2026/pkg/discord/commands"
+	discorddmnotifications "github.com/fivenet-app/fivenet/v2026/pkg/discord/dmnotifications"
 	"github.com/fivenet-app/fivenet/v2026/pkg/utils/instance"
 	"go.uber.org/fx"
 )
@@ -22,6 +23,7 @@ func (c *DiscordCmd) Run(cli *CLI) error {
 		fx.Invoke(func(*discord.Bot) {}),
 		fx.Invoke(func(*commands.Cmds) {}),
 		fx.Invoke(func(*discordcalendarreminders.Worker) {}),
+		fx.Invoke(func(*discorddmnotifications.Worker) {}),
 	)
 
 	if c.ModuleCronAgent {
