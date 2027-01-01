@@ -185,7 +185,7 @@ func (ps *Perms) clearUserCanCacheForJob(job string) {
 	}
 
 	ps.userCanCache.ComputeRange(
-		func(key userCacheKey, _ *cache.ItemInfo[bool]) (newValue *cache.ItemInfo[bool], op xsync.ComputeOp) {
+		func(key userCacheKey, _ *cache.ItemInfo[bool]) (*cache.ItemInfo[bool], xsync.ComputeOp) {
 			if key.job == job {
 				return nil, xsync.DeleteOp
 			}

@@ -660,10 +660,10 @@ var PermsRemap = map[string][]perms.PermissionRef{
 		permssettings.SettingsService.GetRoles.Perm,
 	},
 	"settings.SettingsService/ListDiscordChannels": {
-		permssettings.SettingsService.SetJobProps.Perm,
+		permssettings.SettingsService.SetJobDiscordSettings.Perm,
 	},
 	"settings.SettingsService/ListUserGuilds": {
-		permssettings.SettingsService.SetJobProps.Perm,
+		permssettings.SettingsService.SetJobDiscordSettings.Perm,
 	},
 	"settings.SettingsService/UploadJobLogo": {
 		permssettings.SettingsService.SetJobProps.Perm,

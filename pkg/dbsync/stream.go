@@ -53,7 +53,13 @@ func (s *Sync) runStream(ctx context.Context) error {
 		return fmt.Errorf("failed to send initial stream request. %w", err)
 	}
 
-	return s.runStreamSession(streamCtx, cancel, stream, s.cfg.Load().GetSyncStateInterval(), s.buildStreamRequest)
+	return s.runStreamSession(
+		streamCtx,
+		cancel,
+		stream,
+		s.cfg.Load().GetSyncStateInterval(),
+		s.buildStreamRequest,
+	)
 }
 
 func (s *Sync) runStreamSession(
@@ -105,7 +111,10 @@ func (s *Sync) runStreamSession(
 					return fmt.Errorf("stream unavailable. %w", err)
 
 				case codes.Unknown:
-					if strings.Contains(st.Message(), "malformed header: missing HTTP content-type") {
+					if strings.Contains(
+						st.Message(),
+						"malformed header: missing HTTP content-type",
+					) {
 						s.logger.Warn("gRPC response missing HTTP content-type", zap.Error(err))
 					}
 					if strings.Contains(

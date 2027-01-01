@@ -58,8 +58,14 @@ func (s *Server) generateEmailProposals(
 			return nil, nil, errorsmailer.ErrFailedQuery
 		}
 
-		domains = append(domains, fmt.Sprintf("%s.%s", utils.SlugWithDots(job.GetName()), defaultDomain))
-		domains = append(domains, fmt.Sprintf("%s.%s", utils.SlugWithDots(job.GetLabel()), defaultDomain))
+		domains = append(
+			domains,
+			fmt.Sprintf("%s.%s", utils.SlugWithDots(job.GetName()), defaultDomain),
+		)
+		domains = append(
+			domains,
+			fmt.Sprintf("%s.%s", utils.SlugWithDots(job.GetLabel()), defaultDomain),
+		)
 		if strings.Contains(job.GetLabel(), " ") {
 			labelSplit := strings.Split(job.GetLabel(), " ")
 			if len(labelSplit) < 3 {

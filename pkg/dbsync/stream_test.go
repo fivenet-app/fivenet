@@ -54,6 +54,7 @@ func TestProcessUserSyncRequestProcessesIDsAndIdentifiers(t *testing.T) {
 // closedSyncStream simulates a stream whose receive side has terminated.
 type closedSyncStream struct {
 	grpc.ClientStream
+
 	err error
 }
 
@@ -61,8 +62,16 @@ func (s *closedSyncStream) Send(*pbsync.StreamRequest) error      { return io.EO
 func (s *closedSyncStream) Recv() (*pbsync.StreamResponse, error) { return nil, s.err }
 
 func TestStreamSessionExitsWhenReceiveEnds(t *testing.T) {
-	for _, recvErr := range []error{io.EOF, status.Error(codes.Unknown, "malformed header: missing HTTP content-type"), status.Error(codes.Unknown, "unexpected HTTP status code received from server: 524")} {
+	t.Parallel()
+
+	for _, recvErr := range []error{
+		io.EOF,
+		status.Error(codes.Unknown, "malformed header: missing HTTP content-type"),
+		status.Error(codes.Unknown, "unexpected HTTP status code received from server: 524"),
+	} {
 		t.Run(recvErr.Error(), func(t *testing.T) {
+			t.Parallel()
+
 			ctx, cancel := context.WithCancel(t.Context())
 			defer cancel()
 			s := &Sync{logger: zap.NewNop()}

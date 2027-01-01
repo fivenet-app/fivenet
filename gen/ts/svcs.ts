@@ -537,6 +537,8 @@ export const grpcMethods = [
 	'settings.PropertyService/SetSystemPropertyPlacement',
 	'settings.SettingsService/GetJobProps',
 	'settings.SettingsService/SetJobProps',
+	'settings.SettingsService/GetJobDiscordSettings',
+	'settings.SettingsService/SetJobDiscordSettings',
 	'settings.SettingsService/GetRoles',
 	'settings.SettingsService/GetRole',
 	'settings.SettingsService/CreateRole',

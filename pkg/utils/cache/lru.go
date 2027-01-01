@@ -119,11 +119,7 @@ func (c *LRUCache[K, V]) Range(fn func(K, V) bool) {
 func (c *LRUCache[K, V]) ComputeRange(
 	fn func(key K, value *ItemInfo[V]) (newValue *ItemInfo[V], op xsync.ComputeOp),
 ) {
-	c.store.ComputeRange(
-		func(key K, value *ItemInfo[V]) (newValue *ItemInfo[V], op xsync.ComputeOp) {
-			return fn(key, value)
-		},
-	)
+	c.store.ComputeRange(fn)
 }
 
 // Len reports the current number of items, including any yet-uncollected
@@ -156,7 +152,7 @@ func (c *LRUCache[K, V]) StartJanitor(ctx context.Context, sweepInterval time.Du
 func (c *LRUCache[K, V]) cleanupExpired() {
 	now := time.Now()
 	c.store.ComputeRange(
-		func(key K, value *ItemInfo[V]) (newValue *ItemInfo[V], op xsync.ComputeOp) {
+		func(key K, value *ItemInfo[V]) (*ItemInfo[V], xsync.ComputeOp) {
 			if value == nil {
 				return nil, xsync.CancelOp
 			}

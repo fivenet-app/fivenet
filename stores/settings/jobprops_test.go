@@ -50,14 +50,21 @@ func TestJobSettingsWritesUseSeparateColumns(t *testing.T) {
 			write:  func(s IStore) error { return s.SetJobProps(t.Context(), &jobsprops.JobProps{Job: "police"}) },
 		},
 		{
-			name:   "discord",
-			want:   []string{"discord_guild_id", "discord_sync_settings"},
-			forbid: []string{"livemap_marker_color", "quick_buttons", "radio_frequency", "logo_file_id"},
-			write:  func(s IStore) error { return s.SetJobDiscordSettings(t.Context(), &jobsprops.JobProps{Job: "police"}) },
+			name: "discord",
+			want: []string{"discord_guild_id", "discord_sync_settings"},
+			forbid: []string{
+				"livemap_marker_color",
+				"quick_buttons",
+				"radio_frequency",
+				"logo_file_id",
+			},
+			write: func(s IStore) error { return s.SetJobDiscordSettings(t.Context(), &jobsprops.JobProps{Job: "police"}) },
 		},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
 			matcher := sqlmock.QueryMatcherFunc(func(_, actual string) error {
 				for _, col := range tc.want {
 					if !strings.Contains(actual, col) {

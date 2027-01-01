@@ -1,7 +1,6 @@
 package settings
 
 import (
-	"context"
 	"testing"
 
 	pbsettings "github.com/fivenet-app/fivenet/v2026/gen/go/proto/services/settings"
@@ -12,8 +11,8 @@ import (
 func TestJobDiscordSettingsDisabled(t *testing.T) {
 	t.Parallel()
 	s := &Server{}
-	_, err := s.GetJobDiscordSettings(context.Background(), &pbsettings.GetJobDiscordSettingsRequest{})
+	_, err := s.GetJobDiscordSettings(t.Context(), &pbsettings.GetJobDiscordSettingsRequest{})
 	require.Equal(t, errorssettings.ErrDiscordNotEnabled, err)
-	_, err = s.SetJobDiscordSettings(context.Background(), &pbsettings.SetJobDiscordSettingsRequest{})
+	_, err = s.SetJobDiscordSettings(t.Context(), &pbsettings.SetJobDiscordSettingsRequest{})
 	require.Equal(t, errorssettings.ErrDiscordNotEnabled, err)
 }

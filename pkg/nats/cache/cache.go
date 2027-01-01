@@ -240,7 +240,7 @@ func (c *Cache[T, U]) Start(ctx context.Context, wait bool) error {
 // entries after a watcher restart.
 func (c *Cache[T, U]) reconcileWatcherSnapshot(seen map[string]struct{}) {
 	c.data.ComputeRange(
-		func(key string, value *EntryWrapper[T, U]) (newValue *EntryWrapper[T, U], op xsync.ComputeOp) {
+		func(key string, value *EntryWrapper[T, U]) (*EntryWrapper[T, U], xsync.ComputeOp) {
 			if c.ignoredKeys != nil && slices.Contains(c.ignoredKeys, key) {
 				return value, xsync.CancelOp
 			}

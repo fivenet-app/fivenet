@@ -110,13 +110,15 @@ func FilterCondition(
 			return nil, ErrInvalidFilter
 		}
 		operator, escape = "LIKE", " ESCAPE '!'"
-		value = "%" + strings.NewReplacer("!", "!!", "%", "!%", "_", "!_").Replace(fmt.Sprint(value)) + "%"
+		value = "%" + strings.NewReplacer("!", "!!", "%", "!%", "_", "!_").
+			Replace(fmt.Sprint(value)) +
+			"%"
 	default:
 		return nil, ErrInvalidFilter
 	}
 
 	tDefinitions := table.FivenetPropertyDefinitions
-	var definitionCheck mysql.BoolExpression = mysql.EXISTS(
+	definitionCheck := mysql.EXISTS(
 		mysql.SELECT(mysql.Int(1)).FROM(tDefinitions).WHERE(
 			tDefinitions.Scope.EQ(mysql.String(config.ScopeName)).
 				AND(tDefinitions.PropertyKey.EQ(mysql.String(filter.GetKey()))).
@@ -155,7 +157,9 @@ func FilterCondition(
 	default:
 		return nil, ErrInvalidFilter
 	}
-	comparison := mysql.BoolExp(mysql.CustomExpression(column, mysql.Token(" "+operator+" "), literal, mysql.Token(escape)))
+	comparison := mysql.BoolExp(
+		mysql.CustomExpression(column, mysql.Token(" "+operator+" "), literal, mysql.Token(escape)),
+	)
 	return mysql.EXISTS(
 		mysql.SELECT(mysql.Int(1)).FROM(config.ValuesTable).WHERE(
 			config.ParentMatch.AND(config.PropertyKey.EQ(mysql.String(filter.GetKey()))).

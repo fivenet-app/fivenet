@@ -257,7 +257,7 @@ func (s *Server) refreshMarkers(ctx context.Context) error {
 	}
 
 	s.markersCache.ComputeRange(
-		func(key string, value []*livemapmarkers.MarkerMarker) (newValue []*livemapmarkers.MarkerMarker, op xsync.ComputeOp) {
+		func(key string, value []*livemapmarkers.MarkerMarker) ([]*livemapmarkers.MarkerMarker, xsync.ComputeOp) {
 			if _, ok := markers[key]; !ok {
 				return nil, xsync.DeleteOp
 			}
@@ -307,7 +307,7 @@ func (s *Server) refreshDeletedMarkers(ctx context.Context) ([]int64, error) {
 	}
 
 	s.markersDeletedCache.ComputeRange(
-		func(key string, value []int64) (newValue []int64, op xsync.ComputeOp) {
+		func(key string, value []int64) ([]int64, xsync.ComputeOp) {
 			if _, ok := deletedMarkers[key]; !ok {
 				return nil, xsync.DeleteOp
 			}

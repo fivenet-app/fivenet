@@ -266,7 +266,7 @@ func (ps *Perms) loadRolePermissions(ctx context.Context, roleId int64) error {
 			continue
 		}
 
-		perms.ComputeRange(func(permId int64, value bool) (newValue bool, op xsync.ComputeOp) {
+		perms.ComputeRange(func(permId int64, value bool) (bool, xsync.ComputeOp) {
 			if !slices.Contains(list, permId) {
 				return false, xsync.DeleteOp
 			}
@@ -337,7 +337,7 @@ func (ps *Perms) loadRoleAttributes(ctx context.Context, roleId int64) error {
 		}
 
 		attrRoleMap.ComputeRange(
-			func(attrId int64, value *cacheRoleAttr) (newValue *cacheRoleAttr, op xsync.ComputeOp) {
+			func(attrId int64, value *cacheRoleAttr) (*cacheRoleAttr, xsync.ComputeOp) {
 				if !slices.Contains(list, attrId) {
 					return nil, xsync.DeleteOp
 				}
