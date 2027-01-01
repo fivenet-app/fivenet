@@ -162,6 +162,12 @@ func (c *DebugUserCommand) HandleCommand(
 	if debug.GroupSyncEnabled && len(debug.MappedGroups) == 0 {
 		causes = append(causes, t("discord.commands.debug-user.results.causes.no_group", nil))
 	}
+	if len(debug.SameJobSkippedGroups) > 0 {
+		causes = append(
+			causes,
+			t("discord.commands.debug-user.results.causes.same_job_skipped", nil),
+		)
+	}
 	if len(debug.MissingRoles) > 0 {
 		causes = append(causes, t("discord.commands.debug-user.results.causes.missing_role", nil))
 	}
@@ -203,6 +209,11 @@ func (c *DebugUserCommand) HandleCommand(
 				"**%s:** %s",
 				t("discord.commands.debug-user.results.mapped_groups", nil),
 				listOrNone(t, debug.MappedGroups),
+			),
+			fmt.Sprintf(
+				"**%s:** %s",
+				t("discord.commands.debug-user.results.same_job_skipped_groups", nil),
+				listOrNone(t, debug.SameJobSkippedGroups),
 			),
 			fmt.Sprintf(
 				"**%s:** %s",

@@ -456,7 +456,7 @@ func TestDebugUserMapsGroupsAndActualRoles(t *testing.T) {
 	})
 	mock.ExpectQuery("SELECT .*fivenet_user_jobs.*").WillReturnRows(
 		sqlmock.NewRows([]string{"groups", "enabled", "user_id", "job", "job_grade"}).
-			AddRow([]byte(`["admins"]`), true, int32(42), "police", int32(3)),
+			AddRow([]byte(`["admins", "supporter"]`), true, int32(42), "police", int32(3)),
 	)
 
 	guildID := discord.GuildID(123)
@@ -477,7 +477,10 @@ func TestDebugUserMapsGroupsAndActualRoles(t *testing.T) {
 		dcCfg: &config.Discord{
 			GroupSync: config.DiscordGroupSync{
 				Enabled: true,
-				Mapping: map[string]config.DiscordGroupRole{"admins": {RoleName: "Admin"}},
+				Mapping: map[string]config.DiscordGroupRole{
+					"admins":    {RoleName: "Admin"},
+					"supporter": {RoleName: "Supporter", NotSameJob: true},
+				},
 			},
 		},
 		activeGuilds: xsync.NewMap[discord.GuildID, *Guild](),
@@ -486,7 +489,9 @@ func TestDebugUserMapsGroupsAndActualRoles(t *testing.T) {
 
 	got, err := b.DebugUser(t.Context(), guildID, userID)
 	require.NoError(t, err)
-	require.Equal(t, []string{"admins"}, got.MappedGroups)
+	require.ElementsMatch(t, []string{"admins", "supporter"}, got.MappedGroups)
+	require.Equal(t, []string{"supporter"}, got.SameJobSkippedGroups)
+	require.Equal(t, []string{"Admin"}, got.ExpectedRoles)
 	require.Equal(t, []string{"Admin"}, got.ActualRoles)
 	require.Empty(t, got.MissingRoles)
 }

@@ -5490,6 +5490,7 @@
                     "grade": "Current grade",
                     "groups": "FiveNet groups",
                     "mapped_groups": "Mapped groups",
+                    "same_job_skipped_groups": "Groups skipped due to matching job",
                     "missing_roles": "Missing roles",
                     "yes": "Yes",
                     "no": "No",
@@ -5502,6 +5503,7 @@
                         "account_inactive": "The FiveNet account is inactive or unavailable.",
                         "not_job": "User is not part of this guild's configured job.",
                         "no_group": "User belongs to no configured group-sync group.",
+                        "same_job_skipped": "A group role is not assigned because the user belongs to this server's job. The role is configured to exclude job members to prevent them from gaining higher access through it.",
                         "missing_role": "One or more expected Discord roles are missing.",
                         "none": "No obvious cause found."
                     }

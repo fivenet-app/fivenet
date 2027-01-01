@@ -5490,6 +5490,7 @@
                     "grade": "Aktueller Rang",
                     "groups": "FiveNet-Gruppen",
                     "mapped_groups": "Zugeordnete Gruppen",
+                    "same_job_skipped_groups": "Wegen übereinstimmendem Job übersprungene Gruppen",
                     "missing_roles": "Fehlende Rollen",
                     "yes": "Ja",
                     "no": "Nein",
@@ -5502,6 +5503,7 @@
                         "account_inactive": "Das FiveNet-Konto ist inaktiv oder nicht verfügbar.",
                         "not_job": "Der Benutzer gehört nicht zum konfigurierten Job dieses Servers.",
                         "no_group": "Der Benutzer gehört zu keiner konfigurierten Gruppen-Sync-Gruppe.",
+                        "same_job_skipped": "Eine Gruppenrolle wird nicht zugewiesen, weil der Benutzer zum Job dieses Servers gehört. Die Rolle ist so konfiguriert, dass Jobmitglieder ausgeschlossen werden, damit sie dadurch keine höheren Zugriffsrechte erhalten.",
                         "missing_role": "Eine oder mehrere erwartete Discord-Rollen fehlen.",
                         "none": "Keine offensichtliche Ursache gefunden."
                     }

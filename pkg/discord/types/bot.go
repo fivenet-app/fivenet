@@ -39,11 +39,12 @@ type UserDebug struct {
 	JobGrade  int32
 	PartOfJob bool
 
-	Groups        []string
-	MappedGroups  []string
-	MissingRoles  []string
-	ActualRoles   []string
-	ExpectedRoles []string
+	Groups               []string
+	MappedGroups         []string
+	SameJobSkippedGroups []string
+	MissingRoles         []string
+	ActualRoles          []string
+	ExpectedRoles        []string
 
 	GroupSyncEnabled bool
 	UserInfoEnabled  bool

@@ -699,6 +699,8 @@ func (b *Bot) DebugUser(
 				result.MappedGroups = append(result.MappedGroups, group)
 				if !mapping.NotSameJob || !result.PartOfJob {
 					result.ExpectedRoles = append(result.ExpectedRoles, mapping.RoleName)
+				} else {
+					result.SameJobSkippedGroups = append(result.SameJobSkippedGroups, group)
 				}
 			}
 		}
