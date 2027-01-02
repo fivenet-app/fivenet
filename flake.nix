@@ -3,12 +3,11 @@
   description = "Basic flake for FiveNet development";
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs?ref=release-26.05";
-    nixpkgs-unstable.url = "github:nixos/nixpkgs?ref=nixos-unstable";
+    nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
   };
 
   outputs =
-    { self, nixpkgs, nixpkgs-unstable }:
+    { self, nixpkgs }:
     let
       goMajorVersion = 1;
       goMinorVersion = 27; # Change this to update the whole stack
@@ -28,7 +27,6 @@
               inherit system;
               overlays = [ self.overlays.default ];
             };
-            unstablePkgs = import nixpkgs-unstable { inherit system; };
           }
         );
     in
@@ -38,7 +36,7 @@
       };
 
       devShells = forEachSupportedSystem (
-        { pkgs, unstablePkgs }: {
+        { pkgs }: {
           default = pkgs.mkShell {
             # Workaround CGO issue https://nixos.wiki/wiki/Go#Using_cgo_on_NixOS
             hardeningDisable = [ "fortify" ];
@@ -50,7 +48,7 @@
               gotools
               gofumpt
               ## https://github.com/golangci/golangci-lint
-              unstablePkgs.golangci-lint
+              golangci-lint
               ## Debugging
               delve
 
